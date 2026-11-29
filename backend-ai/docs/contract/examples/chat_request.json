@@ -1,0 +1,13 @@
+{
+  "question": "apa yang harus diperbaiki?",
+  "context": {
+    "issue_codes": ["LOW_METRIC_USAGE"],
+    "dimensions": [
+      {"key": "structure", "score": 100, "available": true},
+      {"key": "language", "score": null, "available": false},
+      {"key": "impact", "score": 20, "available": true},
+      {"key": "skill_relevance", "score": null, "available": false},
+      {"key": "profile_completeness", "score": 100, "available": true}
+    ]
+  }
+}
