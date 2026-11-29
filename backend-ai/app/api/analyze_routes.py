@@ -1,3 +1,4 @@
+import logging
 import tempfile
 from pathlib import Path
 from typing import Optional
@@ -6,11 +7,14 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from app.api.security import require_internal_token
 from app.config import MAX_FILE_SIZE_BYTES, SUPPORTED_EXTENSIONS
+from app.contract.public_dimensions import to_public_dimensions
 from app.contract.schemas import AnalyzeResponse
 from app.embedding.gemini_embedder import GeminiEmbedder
 from app.ingestion.dispatcher import UnsupportedFileError, extract
 from app.llm.gemini_provider import get_provider
 from app.pipeline import analyze_document, build_advice
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/internal/v1/cv",
@@ -63,17 +67,40 @@ async def analyze(
         if advice_error and "Kuota" in advice_error
         else "unavailable"
     )
-    # Embedding CV dari teks yang sudah disanitasi, bukan teks asli
+
+    if advice is None:
+        advice_source = "unavailable"
+    elif advice.is_mock:
+        advice_source = "rules"
+    else:
+        advice_source = "gemini"
+
+    # Embedding opsional: kegagalan tidak menggagalkan hasil ATS.
+    # Teks yang dikirim ke embedding adalah teks yang sudah disanitasi.
+    cv_embedding: list[float] = []
+    matches_status = "unavailable"
     try:
         cv_embedding = GeminiEmbedder().embed([out.sanitized_text])[0]
+        matches_status = "ready_vector"
     except Exception:
-        raise HTTPException(status_code=503, detail="Layanan embedding sedang tidak tersedia")
+        # Tidak mencatat isi CV, hanya fakta kegagalannya
+        logger.warning("Embedding CV gagal; pencocokan vektor dilewati")
+
+    ats_dict = out.ats.model_dump(mode="json")
+    public = to_public_dimensions(
+        ats_dict["dimensions"],
+        out.sanitized_text,
+        relevance=None,
+    )
 
     return AnalyzeResponse(
-        ats=out.ats.model_dump(mode="json"),
+        ats=ats_dict,
         advice=advice.model_dump(mode="json") if advice else None,
         advice_status=advice_status,
+        advice_source=advice_source,
         advice_message=advice_error,
         cv_embedding=cv_embedding,
+        matches_status=matches_status,
         sanitized_text=out.sanitized_text,
+        public_dimensions=public,
     )
