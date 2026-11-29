@@ -1,0 +1,559 @@
+[
+  {
+    "cv_id": "CV-01",
+    "track": "backend_python",
+    "language": "id",
+    "layout": "docx_ats",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker",
+      "git",
+      "linux",
+      "rest_api"
+    ],
+    "expected_best_job_ids": [
+      "JOB-001",
+      "JOB-021",
+      "JOB-041"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-01 (backend_python, layout=docx_ats, tier=high)"
+  },
+  {
+    "cv_id": "CV-02",
+    "track": "backend_node",
+    "language": "en",
+    "layout": "pdf_1col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql",
+      "prisma",
+      "jest",
+      "git",
+      "github",
+      "rest_api"
+    ],
+    "expected_best_job_ids": [
+      "JOB-002",
+      "JOB-022",
+      "JOB-042"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-008",
+      "JOB-028"
+    ],
+    "annotator_notes": "Golden benchmark CV-02 (backend_node, layout=pdf_1col, tier=high)"
+  },
+  {
+    "cv_id": "CV-03",
+    "track": "frontend_react",
+    "language": "id",
+    "layout": "docx_table",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind",
+      "html_css",
+      "figma",
+      "cypress",
+      "git"
+    ],
+    "expected_best_job_ids": [
+      "JOB-003",
+      "JOB-023",
+      "JOB-043"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-03 (frontend_react, layout=docx_table, tier=high)"
+  },
+  {
+    "cv_id": "CV-04",
+    "track": "data_analyst",
+    "language": "id",
+    "layout": "pdf_2col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "expected_best_job_ids": [
+      "JOB-004",
+      "JOB-024",
+      "JOB-044"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-006",
+      "JOB-026"
+    ],
+    "annotator_notes": "Golden benchmark CV-04 (data_analyst, layout=pdf_2col, tier=high)"
+  },
+  {
+    "cv_id": "CV-05",
+    "track": "ml_ai",
+    "language": "en",
+    "layout": "docx_header",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi",
+      "docker",
+      "aws",
+      "sql",
+      "git"
+    ],
+    "expected_best_job_ids": [
+      "JOB-005",
+      "JOB-025",
+      "JOB-045"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-05 (ml_ai, layout=docx_header, tier=high)"
+  },
+  {
+    "cv_id": "CV-06",
+    "track": "ui_ux",
+    "language": "id",
+    "layout": "docx_ats",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi",
+      "scrum"
+    ],
+    "expected_best_job_ids": [
+      "JOB-006",
+      "JOB-026",
+      "JOB-046"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-001",
+      "JOB-021"
+    ],
+    "annotator_notes": "Golden benchmark CV-06 (ui_ux, layout=docx_ats, tier=high)"
+  },
+  {
+    "cv_id": "CV-07",
+    "track": "digital_marketing",
+    "language": "id",
+    "layout": "pdf_1col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva",
+      "excel",
+      "komunikasi"
+    ],
+    "expected_best_job_ids": [
+      "JOB-007",
+      "JOB-027",
+      "JOB-047"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-010",
+      "JOB-030"
+    ],
+    "annotator_notes": "Golden benchmark CV-07 (digital_marketing, layout=pdf_1col, tier=high)"
+  },
+  {
+    "cv_id": "CV-08",
+    "track": "accounting",
+    "language": "id",
+    "layout": "docx_table",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel",
+      "microsoft_office"
+    ],
+    "expected_best_job_ids": [
+      "JOB-008",
+      "JOB-028",
+      "JOB-048"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-009",
+      "JOB-029"
+    ],
+    "annotator_notes": "Golden benchmark CV-08 (accounting, layout=docx_table, tier=high)"
+  },
+  {
+    "cv_id": "CV-09",
+    "track": "mobile_flutter",
+    "language": "id",
+    "layout": "pdf_2col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git",
+      "scrum"
+    ],
+    "expected_best_job_ids": [
+      "JOB-009",
+      "JOB-029",
+      "JOB-049"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-008",
+      "JOB-028"
+    ],
+    "annotator_notes": "Golden benchmark CV-09 (mobile_flutter, layout=pdf_2col, tier=high)"
+  },
+  {
+    "cv_id": "CV-10",
+    "track": "devops",
+    "language": "en",
+    "layout": "docx_header",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git",
+      "github",
+      "python",
+      "postgresql",
+      "redis"
+    ],
+    "expected_best_job_ids": [
+      "JOB-010",
+      "JOB-030",
+      "JOB-050"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-10 (devops, layout=docx_header, tier=high)"
+  },
+  {
+    "cv_id": "CV-11",
+    "track": "nursing",
+    "language": "id",
+    "layout": "docx_ats",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "expected_best_job_ids": [
+      "JOB-011",
+      "JOB-031",
+      "JOB-051"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-010",
+      "JOB-030"
+    ],
+    "annotator_notes": "Golden benchmark CV-11 (nursing, layout=docx_ats, tier=high)"
+  },
+  {
+    "cv_id": "CV-12",
+    "track": "hr_recruitment",
+    "language": "id",
+    "layout": "pdf_1col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office",
+      "powerpoint",
+      "bahasa_inggris"
+    ],
+    "expected_best_job_ids": [
+      "JOB-012",
+      "JOB-032",
+      "JOB-052"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-001",
+      "JOB-021"
+    ],
+    "annotator_notes": "Golden benchmark CV-12 (hr_recruitment, layout=pdf_1col, tier=high)"
+  },
+  {
+    "cv_id": "CV-13",
+    "track": "product_pm",
+    "language": "en",
+    "layout": "docx_table",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql",
+      "data_analysis",
+      "figma",
+      "powerpoint",
+      "bahasa_inggris"
+    ],
+    "expected_best_job_ids": [
+      "JOB-013",
+      "JOB-033",
+      "JOB-053"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-13 (product_pm, layout=docx_table, tier=high)"
+  },
+  {
+    "cv_id": "CV-14",
+    "track": "laravel_fullstack",
+    "language": "id",
+    "layout": "pdf_2col",
+    "expected_tier": "high",
+    "expected_score_min": 65,
+    "expected_score_max": 100,
+    "expected_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind",
+      "mysql",
+      "rest_api",
+      "linux",
+      "git"
+    ],
+    "expected_best_job_ids": [
+      "JOB-014",
+      "JOB-034",
+      "JOB-054"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-14 (laravel_fullstack, layout=pdf_2col, tier=high)"
+  },
+  {
+    "cv_id": "CV-15",
+    "track": "sales_cs",
+    "language": "id",
+    "layout": "docx_header",
+    "expected_tier": "medium",
+    "expected_score_min": 50,
+    "expected_score_max": 95,
+    "expected_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint",
+      "excel"
+    ],
+    "expected_best_job_ids": [
+      "JOB-015",
+      "JOB-035",
+      "JOB-055"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-005",
+      "JOB-025"
+    ],
+    "annotator_notes": "Golden benchmark CV-15 (sales_cs, layout=docx_header, tier=medium)"
+  },
+  {
+    "cv_id": "CV-16",
+    "track": "java_golang",
+    "language": "en",
+    "layout": "docx_ats",
+    "expected_tier": "medium",
+    "expected_score_min": 50,
+    "expected_score_max": 95,
+    "expected_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker",
+      "git",
+      "sql"
+    ],
+    "expected_best_job_ids": [
+      "JOB-016",
+      "JOB-036",
+      "JOB-056"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-007",
+      "JOB-027"
+    ],
+    "annotator_notes": "Golden benchmark CV-16 (java_golang, layout=docx_ats, tier=medium)"
+  },
+  {
+    "cv_id": "CV-17",
+    "track": "dotnet_supabase",
+    "language": "en",
+    "layout": "pdf_1col",
+    "expected_tier": "medium",
+    "expected_score_min": 50,
+    "expected_score_max": 95,
+    "expected_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git",
+      "rest_api"
+    ],
+    "expected_best_job_ids": [
+      "JOB-017",
+      "JOB-037",
+      "JOB-057"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-008",
+      "JOB-028"
+    ],
+    "annotator_notes": "Golden benchmark CV-17 (dotnet_supabase, layout=pdf_1col, tier=medium)"
+  },
+  {
+    "cv_id": "CV-18",
+    "track": "office_admin",
+    "language": "id",
+    "layout": "docx_table",
+    "expected_tier": "medium",
+    "expected_score_min": 50,
+    "expected_score_max": 95,
+    "expected_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "expected_best_job_ids": [
+      "JOB-018",
+      "JOB-038",
+      "JOB-058"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-005",
+      "JOB-025"
+    ],
+    "annotator_notes": "Golden benchmark CV-18 (office_admin, layout=docx_table, tier=medium)"
+  },
+  {
+    "cv_id": "CV-19",
+    "track": "django_flask",
+    "language": "en",
+    "layout": "pdf_2col",
+    "expected_tier": "low",
+    "expected_score_min": 20,
+    "expected_score_max": 75,
+    "expected_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "expected_best_job_ids": [
+      "JOB-019",
+      "JOB-039",
+      "JOB-059"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-011",
+      "JOB-031"
+    ],
+    "annotator_notes": "Golden benchmark CV-19 (django_flask, layout=pdf_2col, tier=low)"
+  },
+  {
+    "cv_id": "CV-20",
+    "track": "fresh_grad_weak",
+    "language": "id",
+    "layout": "docx_header",
+    "expected_tier": "low",
+    "expected_score_min": 20,
+    "expected_score_max": 75,
+    "expected_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "expected_best_job_ids": [
+      "JOB-018",
+      "JOB-038",
+      "JOB-058"
+    ],
+    "expected_irrelevant_job_ids": [
+      "JOB-010",
+      "JOB-030"
+    ],
+    "annotator_notes": "Golden benchmark CV-20 (fresh_grad_weak, layout=docx_header, tier=low)"
+  }
+]

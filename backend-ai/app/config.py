@@ -22,3 +22,8 @@ LLM_TIMEOUT_SECONDS = 60
 LLM_ALLOW_MOCK = os.getenv("LLM_ALLOW_MOCK", "false").strip().lower() in {"1", "true", "yes"}
 
 INTERNAL_TOKEN = os.getenv("INTERNAL_TOKEN", "").strip()
+
+JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
+JOOBLE_API_BASE_URL = os.getenv("JOOBLE_API_BASE_URL", "https://jooble.org/api").strip().rstrip("/")
+BACKEND_API_URL = os.getenv("BACKEND_API_URL", "").strip().rstrip("/")
+JOOBLE_SYNC_INTERVAL_MINUTES = int(os.getenv("JOOBLE_SYNC_INTERVAL_MINUTES", "360") or 360)

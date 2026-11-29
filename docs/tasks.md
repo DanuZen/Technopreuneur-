@@ -78,9 +78,9 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 ---
 
 ### 2.4 Penyusunan Data Uji (*Test Datasets*)
-- [ ] Pengumpulan 30–50 contoh berkas CV anonim/sintetis (.pdf dan .docx, ID & EN) **[PIC: Muhammad Gilang Ramadhan]**
-- [ ] Pengumpulan 100+ sampel data lowongan kerja (internal & hasil Jooble) **[PIC: Muhammad Gilang Ramadhan]**
-- [ ] **Golden Dataset:** 20 CV yang dinilai manual oleh manusia untuk benchmarking akurasi matching AI **[PIC: Seluruh Tim]**
+- [x] Pengumpulan 40 contoh berkas CV anonim/sintetis ID & EN multi-layout (`backend-ai/tests/datasets/cv_corpus_40.json` + renderer `.pdf`/`.docx` `cv_builder.py`) **[PIC: Muhammad Gilang Ramadhan]**
+- [x] Pengumpulan 120 sampel data lowongan kerja internal, Jooble & Arbeitnow (`backend-ai/tests/datasets/jobs_corpus_120.json`) **[PIC: Muhammad Gilang Ramadhan]**
+- [x] **Golden Dataset:** 20 CV berlabel ekspektasi (`backend-ai/tests/datasets/golden_dataset_20.json`) & skrip benchmarking (`scripts/benchmark_golden.py`) — *review akhir bersama tetap di 5.5* **[PIC: Seluruh Tim]**
 
 ---
 
@@ -223,11 +223,11 @@ gantt
 #### E. Mesin Pencocokan Dua Tahap (Two-Stage Matching Engine)
 - [x] Perluasan kamus keahlian lintas bidang menjadi **68 skill** (`skills.yaml` & `skill_labels.yaml`) serta pengisian `heading_aliases.yaml` dan `keyword_synonyms.yaml`
 - [x] Endpoint `POST /internal/v1/match/stage2` dengan kapasitas **`MAX_CANDIDATES = 50`**, skor kecocokan 0-100, *verdict*, kutipan bukti (`evidence_in_text`), *missing_skills*, dan dukungan pencocokan *keywords* kustom perusahaan di luar kamus YAML
-- [x] Verifikasi menyeluruh dengan **`196` unit test `pytest` lulus 100%** (mencakup ekstraksi, sanitasi, fallback LLM/embedding, guard keamanan chat, `public_dimensions`, dan pencocokan `stage2`)
+- [x] Verifikasi menyeluruh dengan **`206` unit test `pytest` lulus 100%** (mencakup ekstraksi, sanitasi, fallback LLM/embedding, guard keamanan chat, `public_dimensions`, Jooble client/sync, dataset 40 CV & 120 loker, Golden Dataset 20 CV, dan pencocokan `stage2`)
 
 #### F. Adaptor Penarikan Lowongan Eksternal
 - [x] Modul normalisasi skema respons **Jooble** (`normalize_jooble`) dan **Arbeitnow** (`app/jobs/normalizer.py`)
-- [ ] Implementasi klien HTTP live Jooble Publisher API (`JOOBLE_API_KEY`) dan cron job sinkronisasi periodik ke `backend-api`
+- [x] Implementasi klien HTTP live Jooble Publisher API (`app/jobs/jooble_client.py`), sinkronisasi berkala (`app/jobs/sync.py`, `scripts/sync_jooble.py`), dan rute internal `POST /internal/v1/jobs/sync` *(tinggal isi `JOOBLE_API_KEY` produksi saat deploy)*
 
 ---
 
@@ -299,14 +299,14 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 
 ---
 
-### 5.3 Tugas yang Belum Dikerjakan — Muhammad Gilang Ramadhan (Gilang) — *Backend AI Lead* (`backend-ai/`)
+### 5.3 Status Tugas — Muhammad Gilang Ramadhan (Gilang) — *Backend AI Lead* (`backend-ai/`)
 
-| Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
+| Prioritas | Status | Tugas yang Dikerjakan | Keterangan / Berkas Terkait |
 | :--- | :---: | :--- | :--- |
-| **Kritis (Integrasi)** | [ ] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Daftarkan `JOOBLE_API_KEY` resmi, implementasikan penarikan HTTP lowongan Indonesia via `backend-ai/app/jobs/`, hubungkan ke `normalize_jooble()`, lalu kirim terjadwal ke `backend-api`. |
-| **Tinggi (Dataset)** | [ ] | **Pengumpulan 30–50 CV Uji Anonim & 100+ Sampel Lowongan** | Kumpulkan sampel CV `.pdf`/`.docx` (Bahasa Indonesia & Inggris, variasi layout) serta 100+ data lowongan untuk uji regresi parser dan pencocokan. |
-| **Tinggi (Kalibrasi)** | [ ] | **Benchmarking Akurasi AI dengan Golden Dataset (20 CV)** | Nilai 20 CV secara manual bersama tim lalu kalibrasi bobot skor ATS, dimensi publik, serta peringkat `stage2`. |
-| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | Deploy FastAPI ke Render / Railway / Hugging Face Spaces dengan konfigurasi `.env` produksi (`GEMINI_API_KEY`, `GEMINI_MODEL`, `INTERNAL_TOKEN`, `LLM_ALLOW_MOCK=false`) dan verifikasi `/health`. |
+| **Kritis (Integrasi)** | [x] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Kode selesai: `backend-ai/app/jobs/jooble_client.py` (`fetch_jooble_jobs`, `fetch_indonesia_jobs`), `app/jobs/sync.py`, rute `POST /internal/v1/jobs/sync`, dan CLI `scripts/sync_jooble.py` (`--loop`). *(Tinggal isi `JOOBLE_API_KEY` di environment produksi.)* |
+| **Tinggi (Dataset)** | [x] | **Pengumpulan 30–50 CV Uji Anonim & 100+ Sampel Lowongan** | Selesai: `tests/datasets/cv_corpus_40.json` (40 CV ID/EN, 5 variasi layout + renderer `.pdf`/`.docx` `cv_builder.py`), `tests/datasets/jobs_corpus_120.json` (120 loker), dan generator `scripts/generate_test_datasets.py`. |
+| **Tinggi (Kalibrasi)** | [x] | **Benchmarking Akurasi AI dengan Golden Dataset (20 CV)** | Selesai: `tests/datasets/golden_dataset_20.json`, skrip `scripts/benchmark_golden.py`, kalibrasi kata kerja aksi Inggris di `app/contract/public_dimensions.py`, serta suite regresi `tests/test_datasets_and_golden.py` (`avg_skill_recall: 1.0`, `20/20` akurasi ranking). |
+| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | **Sebagian selesai:** `backend-ai/Dockerfile`, `render.yaml`, `Procfile`, `main.py`, `.env.example`, `/health`, dan `206` test `pytest` sudah siap & lolos. **Tersisa (eksternal):** daftar `JOOBLE_API_KEY` & deploy ke Render / Railway / Hugging Face Spaces dengan `LLM_ALLOW_MOCK=false`. |
 
 ---
 

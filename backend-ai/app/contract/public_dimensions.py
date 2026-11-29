@@ -5,6 +5,10 @@ ACTION_VERBS = frozenset({
     "menurunkan", "meningkatkan", "menyusun", "menangani", "mengintegrasikan",
     "mengimplementasikan", "menerapkan", "mengoptimalkan", "menganalisis",
     "menyelesaikan", "melatih", "mengkoordinasikan", "mengatur",
+    "built", "developed", "designed", "managed", "led", "reduced",
+    "increased", "improved", "implemented", "automated", "maintained",
+    "configured", "analyzed", "facilitated", "refactored", "created",
+    "delivered", "launched", "optimized", "assisted",
 })
 BULLET_RE = re.compile(r"^\s*[•\-*]\s+")
 MIN_BULLETS = 3

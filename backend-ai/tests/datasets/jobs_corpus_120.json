@@ -1,0 +1,2258 @@
+[
+  {
+    "id": "JOB-001",
+    "external_id": "jooble-backend_python-001",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #1",
+    "company": "PT Mitra Karya 001",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Jakarta. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-002",
+    "external_id": "jooble-backend_node-002",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #1",
+    "company": "PT Mitra Karya 002",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Bandung. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-003",
+    "external_id": "arbeitnow-frontend_react-003",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #1",
+    "company": "PT Mitra Karya 003",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Surabaya. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-004",
+    "external_id": "internal-data_analyst-004",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #1",
+    "company": "PT Mitra Karya 004",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan Data Analyst (SQL & Python) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-005",
+    "external_id": "jooble-ml_ai-005",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #1",
+    "company": "PT Mitra Karya 005",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan Machine Learning Engineer di Semarang. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-006",
+    "external_id": "jooble-ui_ux-006",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #1",
+    "company": "PT Mitra Karya 006",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan UI/UX Product Designer di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-007",
+    "external_id": "arbeitnow-digital_marketing-007",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #1",
+    "company": "PT Mitra Karya 007",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Jakarta. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-008",
+    "external_id": "internal-accounting-008",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #1",
+    "company": "PT Mitra Karya 008",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Bandung. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-009",
+    "external_id": "jooble-mobile_flutter-009",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #1",
+    "company": "PT Mitra Karya 009",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan Flutter Mobile Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-010",
+    "external_id": "jooble-devops-010",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #1",
+    "company": "PT Mitra Karya 010",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Yogyakarta. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-011",
+    "external_id": "arbeitnow-nursing-011",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #1",
+    "company": "PT Mitra Karya 011",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Semarang. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-012",
+    "external_id": "internal-hr_recruitment-012",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #1",
+    "company": "PT Mitra Karya 012",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan HR Recruitment Specialist di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-013",
+    "external_id": "jooble-product_pm-013",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #1",
+    "company": "PT Mitra Karya 013",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Product & Scrum Project Manager di Jakarta. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-014",
+    "external_id": "jooble-laravel_fullstack-014",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #1",
+    "company": "PT Mitra Karya 014",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Bandung. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-015",
+    "external_id": "arbeitnow-sales_cs-015",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #1",
+    "company": "PT Mitra Karya 015",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan B2B Sales & Customer Success di Surabaya. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-016",
+    "external_id": "internal-java_golang-016",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #1",
+    "company": "PT Mitra Karya 016",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan Software Engineer (Java/Golang) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-017",
+    "external_id": "jooble-dotnet_supabase-017",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #1",
+    "company": "PT Mitra Karya 017",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan .NET C# & Cloud Developer di Semarang. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-018",
+    "external_id": "jooble-office_admin-018",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #1",
+    "company": "PT Mitra Karya 018",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Staff Administrasi Perkantoran di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-019",
+    "external_id": "arbeitnow-django_flask-019",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #1",
+    "company": "PT Mitra Karya 019",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Junior Python Web Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-020",
+    "external_id": "internal-fresh_grad_weak-020",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #1",
+    "company": "PT Mitra Karya 020",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Management Trainee Administrasi di Bandung. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #1.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-021",
+    "external_id": "jooble-backend_python-021",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #2",
+    "company": "PT Mitra Karya 021",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Surabaya. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-022",
+    "external_id": "jooble-backend_node-022",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #2",
+    "company": "PT Mitra Karya 022",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-023",
+    "external_id": "arbeitnow-frontend_react-023",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #2",
+    "company": "PT Mitra Karya 023",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Semarang. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-024",
+    "external_id": "internal-data_analyst-024",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #2",
+    "company": "PT Mitra Karya 024",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Data Analyst (SQL & Python) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-025",
+    "external_id": "jooble-ml_ai-025",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #2",
+    "company": "PT Mitra Karya 025",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Machine Learning Engineer di Jakarta. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-026",
+    "external_id": "jooble-ui_ux-026",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #2",
+    "company": "PT Mitra Karya 026",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan UI/UX Product Designer di Bandung. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-027",
+    "external_id": "arbeitnow-digital_marketing-027",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #2",
+    "company": "PT Mitra Karya 027",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Surabaya. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-028",
+    "external_id": "internal-accounting-028",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #2",
+    "company": "PT Mitra Karya 028",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Yogyakarta. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-029",
+    "external_id": "jooble-mobile_flutter-029",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #2",
+    "company": "PT Mitra Karya 029",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Flutter Mobile Developer di Semarang. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-030",
+    "external_id": "jooble-devops-030",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #2",
+    "company": "PT Mitra Karya 030",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-031",
+    "external_id": "arbeitnow-nursing-031",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #2",
+    "company": "PT Mitra Karya 031",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Jakarta. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-032",
+    "external_id": "internal-hr_recruitment-032",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #2",
+    "company": "PT Mitra Karya 032",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan HR Recruitment Specialist di Bandung. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-033",
+    "external_id": "jooble-product_pm-033",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #2",
+    "company": "PT Mitra Karya 033",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Product & Scrum Project Manager di Surabaya. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-034",
+    "external_id": "jooble-laravel_fullstack-034",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #2",
+    "company": "PT Mitra Karya 034",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-035",
+    "external_id": "arbeitnow-sales_cs-035",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #2",
+    "company": "PT Mitra Karya 035",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan B2B Sales & Customer Success di Semarang. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-036",
+    "external_id": "internal-java_golang-036",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #2",
+    "company": "PT Mitra Karya 036",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Software Engineer (Java/Golang) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-037",
+    "external_id": "jooble-dotnet_supabase-037",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #2",
+    "company": "PT Mitra Karya 037",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan .NET C# & Cloud Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-038",
+    "external_id": "jooble-office_admin-038",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #2",
+    "company": "PT Mitra Karya 038",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Staff Administrasi Perkantoran di Bandung. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-039",
+    "external_id": "arbeitnow-django_flask-039",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #2",
+    "company": "PT Mitra Karya 039",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Junior Python Web Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-040",
+    "external_id": "internal-fresh_grad_weak-040",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #2",
+    "company": "PT Mitra Karya 040",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Management Trainee Administrasi di Yogyakarta. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #2.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-041",
+    "external_id": "jooble-backend_python-041",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #3",
+    "company": "PT Mitra Karya 041",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Semarang. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-042",
+    "external_id": "jooble-backend_node-042",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #3",
+    "company": "PT Mitra Karya 042",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-043",
+    "external_id": "arbeitnow-frontend_react-043",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #3",
+    "company": "PT Mitra Karya 043",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Jakarta. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-044",
+    "external_id": "internal-data_analyst-044",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #3",
+    "company": "PT Mitra Karya 044",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Data Analyst (SQL & Python) di Bandung. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-045",
+    "external_id": "jooble-ml_ai-045",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #3",
+    "company": "PT Mitra Karya 045",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Machine Learning Engineer di Surabaya. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-046",
+    "external_id": "jooble-ui_ux-046",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #3",
+    "company": "PT Mitra Karya 046",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan UI/UX Product Designer di Yogyakarta. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-047",
+    "external_id": "arbeitnow-digital_marketing-047",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #3",
+    "company": "PT Mitra Karya 047",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Semarang. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-048",
+    "external_id": "internal-accounting-048",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #3",
+    "company": "PT Mitra Karya 048",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-049",
+    "external_id": "jooble-mobile_flutter-049",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #3",
+    "company": "PT Mitra Karya 049",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Flutter Mobile Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-050",
+    "external_id": "jooble-devops-050",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #3",
+    "company": "PT Mitra Karya 050",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Bandung. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-051",
+    "external_id": "arbeitnow-nursing-051",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #3",
+    "company": "PT Mitra Karya 051",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Surabaya. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-052",
+    "external_id": "internal-hr_recruitment-052",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #3",
+    "company": "PT Mitra Karya 052",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan HR Recruitment Specialist di Yogyakarta. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-053",
+    "external_id": "jooble-product_pm-053",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #3",
+    "company": "PT Mitra Karya 053",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Product & Scrum Project Manager di Semarang. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-054",
+    "external_id": "jooble-laravel_fullstack-054",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #3",
+    "company": "PT Mitra Karya 054",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-055",
+    "external_id": "arbeitnow-sales_cs-055",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #3",
+    "company": "PT Mitra Karya 055",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan B2B Sales & Customer Success di Jakarta. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-056",
+    "external_id": "internal-java_golang-056",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #3",
+    "company": "PT Mitra Karya 056",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Software Engineer (Java/Golang) di Bandung. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-057",
+    "external_id": "jooble-dotnet_supabase-057",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #3",
+    "company": "PT Mitra Karya 057",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan .NET C# & Cloud Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-058",
+    "external_id": "jooble-office_admin-058",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #3",
+    "company": "PT Mitra Karya 058",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Staff Administrasi Perkantoran di Yogyakarta. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-059",
+    "external_id": "arbeitnow-django_flask-059",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #3",
+    "company": "PT Mitra Karya 059",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Junior Python Web Developer di Semarang. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-060",
+    "external_id": "internal-fresh_grad_weak-060",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #3",
+    "company": "PT Mitra Karya 060",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Management Trainee Administrasi di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #3.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-061",
+    "external_id": "jooble-backend_python-061",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #4",
+    "company": "PT Mitra Karya 061",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Jakarta. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-062",
+    "external_id": "jooble-backend_node-062",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #4",
+    "company": "PT Mitra Karya 062",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Bandung. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-063",
+    "external_id": "arbeitnow-frontend_react-063",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #4",
+    "company": "PT Mitra Karya 063",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Surabaya. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-064",
+    "external_id": "internal-data_analyst-064",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #4",
+    "company": "PT Mitra Karya 064",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan Data Analyst (SQL & Python) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-065",
+    "external_id": "jooble-ml_ai-065",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #4",
+    "company": "PT Mitra Karya 065",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan Machine Learning Engineer di Semarang. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-066",
+    "external_id": "jooble-ui_ux-066",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #4",
+    "company": "PT Mitra Karya 066",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan UI/UX Product Designer di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-067",
+    "external_id": "arbeitnow-digital_marketing-067",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #4",
+    "company": "PT Mitra Karya 067",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Jakarta. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-068",
+    "external_id": "internal-accounting-068",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #4",
+    "company": "PT Mitra Karya 068",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Bandung. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-069",
+    "external_id": "jooble-mobile_flutter-069",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #4",
+    "company": "PT Mitra Karya 069",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan Flutter Mobile Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-070",
+    "external_id": "jooble-devops-070",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #4",
+    "company": "PT Mitra Karya 070",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Yogyakarta. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-071",
+    "external_id": "arbeitnow-nursing-071",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #4",
+    "company": "PT Mitra Karya 071",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Semarang. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-072",
+    "external_id": "internal-hr_recruitment-072",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #4",
+    "company": "PT Mitra Karya 072",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan HR Recruitment Specialist di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-073",
+    "external_id": "jooble-product_pm-073",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #4",
+    "company": "PT Mitra Karya 073",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Product & Scrum Project Manager di Jakarta. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-074",
+    "external_id": "jooble-laravel_fullstack-074",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #4",
+    "company": "PT Mitra Karya 074",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Bandung. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-075",
+    "external_id": "arbeitnow-sales_cs-075",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #4",
+    "company": "PT Mitra Karya 075",
+    "location": "Surabaya",
+    "remote": true,
+    "description": "Lowongan B2B Sales & Customer Success di Surabaya. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-076",
+    "external_id": "internal-java_golang-076",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #4",
+    "company": "PT Mitra Karya 076",
+    "location": "Yogyakarta",
+    "remote": true,
+    "description": "Lowongan Software Engineer (Java/Golang) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-077",
+    "external_id": "jooble-dotnet_supabase-077",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #4",
+    "company": "PT Mitra Karya 077",
+    "location": "Semarang",
+    "remote": true,
+    "description": "Lowongan .NET C# & Cloud Developer di Semarang. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-078",
+    "external_id": "jooble-office_admin-078",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #4",
+    "company": "PT Mitra Karya 078",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Staff Administrasi Perkantoran di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-079",
+    "external_id": "arbeitnow-django_flask-079",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #4",
+    "company": "PT Mitra Karya 079",
+    "location": "Jakarta",
+    "remote": true,
+    "description": "Lowongan Junior Python Web Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-080",
+    "external_id": "internal-fresh_grad_weak-080",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #4",
+    "company": "PT Mitra Karya 080",
+    "location": "Bandung",
+    "remote": true,
+    "description": "Lowongan Management Trainee Administrasi di Bandung. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #4.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-081",
+    "external_id": "jooble-backend_python-081",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #5",
+    "company": "PT Mitra Karya 081",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Surabaya. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-082",
+    "external_id": "jooble-backend_node-082",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #5",
+    "company": "PT Mitra Karya 082",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-083",
+    "external_id": "arbeitnow-frontend_react-083",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #5",
+    "company": "PT Mitra Karya 083",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Semarang. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-084",
+    "external_id": "internal-data_analyst-084",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #5",
+    "company": "PT Mitra Karya 084",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Data Analyst (SQL & Python) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-085",
+    "external_id": "jooble-ml_ai-085",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #5",
+    "company": "PT Mitra Karya 085",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Machine Learning Engineer di Jakarta. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-086",
+    "external_id": "jooble-ui_ux-086",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #5",
+    "company": "PT Mitra Karya 086",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan UI/UX Product Designer di Bandung. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-087",
+    "external_id": "arbeitnow-digital_marketing-087",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #5",
+    "company": "PT Mitra Karya 087",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Surabaya. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-088",
+    "external_id": "internal-accounting-088",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #5",
+    "company": "PT Mitra Karya 088",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Yogyakarta. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-089",
+    "external_id": "jooble-mobile_flutter-089",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #5",
+    "company": "PT Mitra Karya 089",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Flutter Mobile Developer di Semarang. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-090",
+    "external_id": "jooble-devops-090",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #5",
+    "company": "PT Mitra Karya 090",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-091",
+    "external_id": "arbeitnow-nursing-091",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #5",
+    "company": "PT Mitra Karya 091",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Jakarta. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-092",
+    "external_id": "internal-hr_recruitment-092",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #5",
+    "company": "PT Mitra Karya 092",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan HR Recruitment Specialist di Bandung. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-093",
+    "external_id": "jooble-product_pm-093",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #5",
+    "company": "PT Mitra Karya 093",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Product & Scrum Project Manager di Surabaya. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-094",
+    "external_id": "jooble-laravel_fullstack-094",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #5",
+    "company": "PT Mitra Karya 094",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Yogyakarta. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-095",
+    "external_id": "arbeitnow-sales_cs-095",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #5",
+    "company": "PT Mitra Karya 095",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan B2B Sales & Customer Success di Semarang. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-096",
+    "external_id": "internal-java_golang-096",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #5",
+    "company": "PT Mitra Karya 096",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Software Engineer (Java/Golang) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-097",
+    "external_id": "jooble-dotnet_supabase-097",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #5",
+    "company": "PT Mitra Karya 097",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan .NET C# & Cloud Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-098",
+    "external_id": "jooble-office_admin-098",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #5",
+    "company": "PT Mitra Karya 098",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Staff Administrasi Perkantoran di Bandung. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-099",
+    "external_id": "arbeitnow-django_flask-099",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #5",
+    "company": "PT Mitra Karya 099",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Junior Python Web Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-100",
+    "external_id": "internal-fresh_grad_weak-100",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #5",
+    "company": "PT Mitra Karya 100",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Management Trainee Administrasi di Yogyakarta. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #5.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-101",
+    "external_id": "jooble-backend_python-101",
+    "source": "jooble",
+    "track": "backend_python",
+    "title": "Backend Engineer (Python/FastAPI) #6",
+    "company": "PT Mitra Karya 101",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Backend Engineer (Python/FastAPI) di Semarang. Kualifikasi utama mencakup pengalaman pada python, fastapi, postgresql, redis, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "redis",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-102",
+    "external_id": "jooble-backend_node-102",
+    "source": "jooble",
+    "track": "backend_node",
+    "title": "Backend Developer (Node.js/TypeScript) #6",
+    "company": "PT Mitra Karya 102",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Backend Developer (Node.js/TypeScript) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada nodejs, express, typescript, javascript, postgresql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "nodejs",
+      "express",
+      "typescript",
+      "javascript",
+      "postgresql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-103",
+    "external_id": "arbeitnow-frontend_react-103",
+    "source": "arbeitnow",
+    "track": "frontend_react",
+    "title": "Frontend Developer (React/Next.js) #6",
+    "company": "PT Mitra Karya 103",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Frontend Developer (React/Next.js) di Jakarta. Kualifikasi utama mencakup pengalaman pada react, nextjs, typescript, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "react",
+      "nextjs",
+      "typescript",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-104",
+    "external_id": "internal-data_analyst-104",
+    "source": "internal",
+    "track": "data_analyst",
+    "title": "Data Analyst (SQL & Python) #6",
+    "company": "PT Mitra Karya 104",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Data Analyst (SQL & Python) di Bandung. Kualifikasi utama mencakup pengalaman pada python, sql, pandas, data_analysis, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "python",
+      "sql",
+      "pandas",
+      "data_analysis",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-105",
+    "external_id": "jooble-ml_ai-105",
+    "source": "jooble",
+    "track": "ml_ai",
+    "title": "Machine Learning Engineer #6",
+    "company": "PT Mitra Karya 105",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Machine Learning Engineer di Surabaya. Kualifikasi utama mencakup pengalaman pada python, machine_learning, mlflow, pandas, fastapi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "python",
+      "machine_learning",
+      "mlflow",
+      "pandas",
+      "fastapi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-106",
+    "external_id": "jooble-ui_ux-106",
+    "source": "jooble",
+    "track": "ui_ux",
+    "title": "UI/UX Product Designer #6",
+    "company": "PT Mitra Karya 106",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan UI/UX Product Designer di Yogyakarta. Kualifikasi utama mencakup pengalaman pada figma, ui_ux, canva, html_css, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "figma",
+      "ui_ux",
+      "canva",
+      "html_css",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-107",
+    "external_id": "arbeitnow-digital_marketing-107",
+    "source": "arbeitnow",
+    "track": "digital_marketing",
+    "title": "Digital Marketing & SEO Specialist #6",
+    "company": "PT Mitra Karya 107",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Digital Marketing & SEO Specialist di Semarang. Kualifikasi utama mencakup pengalaman pada digital_marketing, pemasaran, seo, copywriting, canva. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "digital_marketing",
+      "pemasaran",
+      "seo",
+      "copywriting",
+      "canva"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-108",
+    "external_id": "internal-accounting-108",
+    "source": "internal",
+    "track": "accounting",
+    "title": "Staff Akuntansi & Perpajakan #6",
+    "company": "PT Mitra Karya 108",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Staff Akuntansi & Perpajakan di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada akuntansi, keuangan, perpajakan, audit, excel. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "akuntansi",
+      "keuangan",
+      "perpajakan",
+      "audit",
+      "excel"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-109",
+    "external_id": "jooble-mobile_flutter-109",
+    "source": "jooble",
+    "track": "mobile_flutter",
+    "title": "Flutter Mobile Developer #6",
+    "company": "PT Mitra Karya 109",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan Flutter Mobile Developer di Jakarta. Kualifikasi utama mencakup pengalaman pada flutter, kotlin, firebase, rest_api, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "flutter",
+      "kotlin",
+      "firebase",
+      "rest_api",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-110",
+    "external_id": "jooble-devops-110",
+    "source": "jooble",
+    "track": "devops",
+    "title": "DevOps / Cloud Infrastructure Engineer #6",
+    "company": "PT Mitra Karya 110",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan DevOps / Cloud Infrastructure Engineer di Bandung. Kualifikasi utama mencakup pengalaman pada docker, kubernetes, aws, linux, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "docker",
+      "kubernetes",
+      "aws",
+      "linux",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-111",
+    "external_id": "arbeitnow-nursing-111",
+    "source": "arbeitnow",
+    "track": "nursing",
+    "title": "Perawat UGD & Rawat Inap #6",
+    "company": "PT Mitra Karya 111",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan Perawat UGD & Rawat Inap di Surabaya. Kualifikasi utama mencakup pengalaman pada keperawatan, perawatan_pasien, komunikasi, administrasi, kepemimpinan. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "keperawatan",
+      "perawatan_pasien",
+      "komunikasi",
+      "administrasi",
+      "kepemimpinan"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-112",
+    "external_id": "internal-hr_recruitment-112",
+    "source": "internal",
+    "track": "hr_recruitment",
+    "title": "HR Recruitment Specialist #6",
+    "company": "PT Mitra Karya 112",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan HR Recruitment Specialist di Yogyakarta. Kualifikasi utama mencakup pengalaman pada rekrutmen, komunikasi, kepemimpinan, administrasi, microsoft_office. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "rekrutmen",
+      "komunikasi",
+      "kepemimpinan",
+      "administrasi",
+      "microsoft_office"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-113",
+    "external_id": "jooble-product_pm-113",
+    "source": "jooble",
+    "track": "product_pm",
+    "title": "Product & Scrum Project Manager #6",
+    "company": "PT Mitra Karya 113",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Product & Scrum Project Manager di Semarang. Kualifikasi utama mencakup pengalaman pada project_management, scrum, kepemimpinan, komunikasi, sql. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "project_management",
+      "scrum",
+      "kepemimpinan",
+      "komunikasi",
+      "sql"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-114",
+    "external_id": "jooble-laravel_fullstack-114",
+    "source": "jooble",
+    "track": "laravel_fullstack",
+    "title": "Fullstack Developer (Laravel/Vue) #6",
+    "company": "PT Mitra Karya 114",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Fullstack Developer (Laravel/Vue) di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada php, laravel, vue, javascript, tailwind. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "php",
+      "laravel",
+      "vue",
+      "javascript",
+      "tailwind"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-115",
+    "external_id": "arbeitnow-sales_cs-115",
+    "source": "arbeitnow",
+    "track": "sales_cs",
+    "title": "B2B Sales & Customer Success #6",
+    "company": "PT Mitra Karya 115",
+    "location": "Jakarta",
+    "remote": false,
+    "description": "Lowongan B2B Sales & Customer Success di Jakarta. Kualifikasi utama mencakup pengalaman pada penjualan, layanan_pelanggan, komunikasi, microsoft_office, powerpoint. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "penjualan",
+      "layanan_pelanggan",
+      "komunikasi",
+      "microsoft_office",
+      "powerpoint"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-116",
+    "external_id": "internal-java_golang-116",
+    "source": "internal",
+    "track": "java_golang",
+    "title": "Software Engineer (Java/Golang) #6",
+    "company": "PT Mitra Karya 116",
+    "location": "Bandung",
+    "remote": false,
+    "description": "Lowongan Software Engineer (Java/Golang) di Bandung. Kualifikasi utama mencakup pengalaman pada java, golang, graphql, mongodb, docker. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "java",
+      "golang",
+      "graphql",
+      "mongodb",
+      "docker"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-117",
+    "external_id": "jooble-dotnet_supabase-117",
+    "source": "jooble",
+    "track": "dotnet_supabase",
+    "title": ".NET C# & Cloud Developer #6",
+    "company": "PT Mitra Karya 117",
+    "location": "Surabaya",
+    "remote": false,
+    "description": "Lowongan .NET C# & Cloud Developer di Surabaya. Kualifikasi utama mencakup pengalaman pada c#, swift, supabase, sql, git. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "c#",
+      "swift",
+      "supabase",
+      "sql",
+      "git"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-118",
+    "external_id": "jooble-office_admin-118",
+    "source": "jooble",
+    "track": "office_admin",
+    "title": "Staff Administrasi Perkantoran #6",
+    "company": "PT Mitra Karya 118",
+    "location": "Yogyakarta",
+    "remote": false,
+    "description": "Lowongan Staff Administrasi Perkantoran di Yogyakarta. Kualifikasi utama mencakup pengalaman pada administrasi, microsoft_office, excel, powerpoint, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "administrasi",
+      "microsoft_office",
+      "excel",
+      "powerpoint",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-119",
+    "external_id": "arbeitnow-django_flask-119",
+    "source": "arbeitnow",
+    "track": "django_flask",
+    "title": "Junior Python Web Developer #6",
+    "company": "PT Mitra Karya 119",
+    "location": "Semarang",
+    "remote": false,
+    "description": "Lowongan Junior Python Web Developer di Semarang. Kualifikasi utama mencakup pengalaman pada python, django, flask, html_css. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "python",
+      "django",
+      "flask",
+      "html_css"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  },
+  {
+    "id": "JOB-120",
+    "external_id": "internal-fresh_grad_weak-120",
+    "source": "internal",
+    "track": "fresh_grad_weak",
+    "title": "Management Trainee Administrasi #6",
+    "company": "PT Mitra Karya 120",
+    "location": "Remote Indonesia",
+    "remote": true,
+    "description": "Lowongan Management Trainee Administrasi di Remote Indonesia. Kualifikasi utama mencakup pengalaman pada microsoft_office, komunikasi. Kandidat akan berkolaborasi lintas tim untuk target kuartalan #6.",
+    "required_skills": [
+      "microsoft_office",
+      "komunikasi"
+    ],
+    "posted_at": "2026-11-28T09:00:00+00:00"
+  }
+]
