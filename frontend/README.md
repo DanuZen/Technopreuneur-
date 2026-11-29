@@ -4,14 +4,12 @@
 > **Teknologi:** Next.js (App Router, TypeScript), Tailwind CSS, Lucide React
 
 ## Ruang Lingkup Tanggung Jawab
-1. Desain antarmuka mobile-first responsif berpedoman pada `docs/styleguide.md`.
-2. Halaman Autentikasi (Login, Register dengan role selection, Modal persetujuan UU PDP).
-3. Komponen Dropzone Drag-and-Drop file CV (.pdf/.docx, maks 5 MB, deteksi teks scan kosong).
-4. Visualisasi skor kualitas CV radial (0–100) dan kartu 5 dimensi breakdown nilai.
-5. Halaman koreksi manual profil hasil ekstraksi AI sebelum verifikasi.
-6. Feed rekomendasi lowongan kerja berurut skor dengan kartu *missing skills* & alasan kecocokan.
-7. Alur pelamaran lowongan internal (*Quick Apply*) dan pengalihan ke sumber eksternal (*Jooble*).
-8. Dashboard Employer: Pembuatan lowongan dan peninjauan daftar pelamar terurut skor.
+1. Desain antarmuka mobile-first responsif berpedoman pada `docs/styleguide.md`, termasuk landing page full-slide *fit-to-viewport* non-scrollable (`360px–430px`) dan *Reveal Sidebar*.
+2. Halaman Autentikasi (`/login`, `/register` dengan seleksi role & tautan UU PDP) serta halaman legal `/privacy` dan `/terms`.
+3. Komponen Dropzone Drag-and-Drop file CV (`.pdf`/`.docx`, maks 5 MB, deteksi scan kosong) dengan modal *Consent Form* persetujuan UU PDP sebelum unggah CV pertama kali.
+4. Evaluasi CV, kuesioner onboarding 5 langkah, visualisasi skor 5 dimensi, konsultasi chatbot AI, dan ekspor PDF A4 berformat **Harvard ATS CV Template**.
+5. Feed rekomendasi & pencocokan lowongan kerja dengan kartu *missing skills*, bukti kutipan, serta sinkronisasi bookmark (`/api/saved-jobs`) dan lamaran (`/apply/[id]`).
+6. Dashboard 3 role (`user`, `company`, dan `admin`), termasuk manajemen lowongan, *blind screening* pelamar, dan audit legalitas mitra.
 
 ## Cara Menjalankan Aplikasi Lokal
 
@@ -28,7 +26,7 @@
 3. Konfigurasi file environment:
    ```bash
    copy .env.example .env.local
-   # Sesuaikan NEXT_PUBLIC_API_URL dan NEXT_PUBLIC_AI_URL
+   # Sesuaikan NEXT_PUBLIC_API_URL (dan BACKEND_API_URL untuk rewrite produksi di Vercel)
    ```
 
 4. Jalankan server pengembangan Next.js:

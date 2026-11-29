@@ -6,8 +6,8 @@
 > **Nama Produk (Sementara):** CareerMatch AI  
 > **Tim Pengembang:**
 > - **Wira Fikri Ramadanu (23343023)** — Frontend Lead (`frontend/`)
-> - **Muhammad Gilang Ramadhan (23346013)** — Backend Lead (`backend-api/`)
-> - **Florensius Panca Gati (23343006)** — Backend AI Lead (`backend-ai/`)
+> - **Muhammad Gilang Ramadhan (23346013)** — Backend AI Lead (`backend-ai/`)
+> - **Florensius Panca Gati (23343006)** — Backend Lead (`backend-api/`)
 
 ---
 

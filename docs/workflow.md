@@ -187,16 +187,16 @@ flowchart TD
 - **Frontend (`frontend/` - Wira Fikri Ramadanu):**
   - Next.js (App Router, TypeScript) + Tailwind CSS + Lucide React + TanStack Query.
   - Mobile-first responsive UI, visualisasi skor radial, formulir koreksi interaktif.
-- **Backend API (`backend-api/` - Muhammad Gilang Ramadhan):**
-  - Node.js + Express (TypeScript), Prisma ORM / pg node driver.
+- **Backend API (`backend-api/` - Florensius Panca Gati):**
+  - Node.js + Express (TypeScript), Prisma ORM, pg node driver, dan PostgreSQL RLS (*Row-Level Security*).
   - PostgreSQL $\ge 15$ dengan ekstensi `pgvector`.
   - Autentikasi JWT / Sessions, RBAC role middleware, Pre-signed Storage URL handler.
-- **Backend AI (`backend-ai/` - Florensius Panca Gati):**
+- **Backend AI (`backend-ai/` - Muhammad Gilang Ramadhan):**
   - Python 3.11+ dengan **FastAPI**, Pydantic v2, Uvicorn.
   - Ekstraksi Dokumen: `pdfplumber` dan `python-docx` (deteksi scan, tabel, multi-kolom, serta *List Bullet* Word).
   - AI Orchestration: Google GenAI SDK (`gemini-2.5-flash` dengan fallback otomatis, sanitasi UU PDP, chatbot evaluasi, dan ekstraktor profil terstruktur).
   - Vector & Embedding: `gemini-embedding-001` 1536-dimensi (`POST /internal/v1/embed`), matching tahap 2 hingga `50` kandidat dengan dukungan *keywords* kustom perusahaan.
-  - Integrasi API Eksternal: Modul normalisasi **Jooble** (`normalize_jooble`) & **Arbeitnow** (`app/jobs/normalizer.py`).
+  - Integrasi API Eksternal: Normalizer & klien live **Jooble** (`jooble_client.py`, `sync.py`, `POST /internal/v1/jobs/sync`) serta **Arbeitnow** (`app/jobs/normalizer.py`).
 
 ---
 

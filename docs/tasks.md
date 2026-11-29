@@ -5,8 +5,8 @@ Dokumen ini memuat rincian daftar tugas (*work breakdown structure*), status pro
 - **Muhammad Gilang Ramadhan (NIM: 23346013)** - *Backend AI Lead* (`backend-ai/`)
 - **Florensius Panca Gati (NIM: 23343006)** - *Backend Lead* (`backend-api/`)
 
-> **Status Integrasi Terkini (Update 29 Nov 2026):**
-> Ketiga layanan utama (`frontend/` port `3000`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terintegrasi penuh secara lokal (`local-json-vault` + Gemini API + **`196` unit test `pytest` lulus** + `0` error TypeScript), termasuk pembaruan **Harvard ATS CV Template**, penyeragaman popup (`ModalShell`), serta integrasi PR #2 (`public_dimensions`, *graceful embedding fallback*, dan guard injeksi/demografis chatbot).
+> **Status Integrasi Terkini (Update 30 Nov 2026):**
+> Ketiga layanan utama (`frontend/` port `3000`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terintegrasi penuh secara lokal (`local-json-vault` + Gemini API + **`206` unit test `pytest` lulus** + `0` error TypeScript & Next.js build bersih). Pembaruan mencakup **Harvard ATS CV Template**, penyeragaman popup (`ModalShell`), halaman legal `/privacy` & `/terms` berstandar UU PDP + modal *Consent Form* unggah CV, sinkronisasi bookmark `/api/saved-jobs`, landing mobile *fit-to-viewport* non-scrollable, klien live Jooble + 40-CV/120-loker & 20 Golden Dataset (`avg_skill_recall: 1.0`, `20/20` akurasi ranking), serta kesiapan kontainer/deploy `backend-ai` (`Dockerfile`, `render.yaml`).
 >
 > **Ringkasan Bagian yang Belum & Harus Dikerjakan:** lihat langsung bagian **[5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)](#5-daftar-tugas-yang-belum--harus-dikerjakan-per-anggota-tim)** di bawah.
 
@@ -159,12 +159,13 @@ gantt
 - [x] Implementasi responsivitas mobile-first (touch area minimal $44 \times 44\text{ px}$, navbar drawer/menu)
 
 #### B. Modul Autentikasi & Akun Pengguna
-- [x] Halaman Pendaftaran (*Register* di `/register`) dengan opsi seleksi role: `jobseeker` vs `employer`
+- [x] Halaman Pendaftaran (*Register* di `/register`) dengan opsi seleksi role: `jobseeker` vs `employer` serta tautan `/privacy` & `/terms`
 - [x] Halaman Masuk (*Login* di `/login`) dengan email/password
-- [x] Modal dialog Persetujuan Consent Pemrosesan Data Pribadi (UU PDP) sebelum unggah CV
+- [x] Halaman Kebijakan Privasi (`/privacy`) & Syarat Ketentuan (`/terms`) berstandar UU PDP No. 27/2022 beserta modal dialog Persetujuan Consent Pemrosesan Data Pribadi sebelum unggah CV pertama kali (`cv-dropzone.tsx`)
 - [x] Tab **Privasi & CV** pada popup profil pengguna: tombol hapus permanen dokumen CV (`DELETE /api/cvs/:id`) dan hapus akun permanen (`DELETE /api/users/me`, *Right to be Forgotten*)
 
 #### C. Modul Pencari Kerja (Job Seeker)
+- [x] Landing page full-slide responsif mobile (`360px–430px`) *fit-to-viewport* non-scrollable (`page.tsx` & `app-shell.tsx`) serta deployment Vercel
 - [x] Routing dashboard berbasis role (`/[role]/dashboard/*` untuk `user`, `company`, dan `admin` beserta sub-route `evaluasi`, `onboarding`, `dokumen`, `lowongan`, dan `riwayat/[id]`)
 - [x] Halaman Evaluasi CV (`/user/dashboard/evaluasi`) dengan Drag-and-Drop Dropzone (.pdf / .docx maks 5 MB), validasi scan gambar, dan pintasan menuju Onboarding CV
 - [x] Halaman Onboarding CV (`/user/dashboard/onboarding`) dengan halaman pengantar terpisah sebelum memulai *Multi-step Form Wizard* 5 langkah (Identitas, Pendidikan, Target Peran, Skill, Pengalaman/Proyek)
