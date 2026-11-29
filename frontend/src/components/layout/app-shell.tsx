@@ -64,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
 
   if (isFullSlidePage) {
     return (
-      <div className="flex h-dvh w-full overflow-hidden bg-[#edf2f9] lg:bg-[#fefefd] text-primary select-none relative">
+      <div className="flex h-dvh w-full overflow-hidden overscroll-none bg-[#edf2f9] lg:bg-[#fefefd] text-primary select-none relative">
         <Suspense fallback={null}>
           <AppSidebar
             variant="public"

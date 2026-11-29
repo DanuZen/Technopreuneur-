@@ -268,6 +268,10 @@ export default function HomePage() {
   }, [goToSlide]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) {
+      touchStartYRef.current = null;
+      return;
+    }
     touchStartYRef.current = e.touches[0].clientY;
   };
 
@@ -275,7 +279,7 @@ export default function HomePage() {
     if (touchStartYRef.current === null || isAnimatingRef.current) return;
     const deltaY = touchStartYRef.current - e.changedTouches[0].clientY;
     touchStartYRef.current = null;
-    if (Math.abs(deltaY) < 40) return;
+    if (Math.abs(deltaY) < 30) return;
     if (deltaY > 0) {
       goToSlide(activeSlideRef.current + 1);
     } else {
@@ -415,7 +419,7 @@ export default function HomePage() {
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="h-full w-full relative overflow-hidden bg-[#fefefd] text-[#0f2c56] select-none"
+      className="h-full w-full relative overflow-hidden overscroll-none touch-pan-x bg-[#fefefd] text-[#0f2c56] select-none"
     >
       {/* GLOBAL PERSISTENT MORPHING CARD STAGE (Desktop lg+): Edge-to-edge tight gap matching Navbar */}
       <div
@@ -961,7 +965,7 @@ export default function HomePage() {
       >
         <div
           ref={slide4ContainerRef}
-          className="relative w-full h-full mx-auto px-1 sm:px-8 lg:px-12 py-1 lg:py-0 flex flex-col justify-evenly sm:justify-center gap-1.5 sm:gap-5 lg:gap-6 overflow-y-auto lg:overflow-visible"
+          className="relative w-full h-full mx-auto px-1 sm:px-8 lg:px-12 py-1 lg:py-0 flex flex-col justify-evenly sm:justify-center gap-1.5 sm:gap-5 lg:gap-6 overflow-hidden lg:overflow-visible"
         >
           {/* Top-Center Section Header */}
           <div className="space-y-1 sm:space-y-4 text-center max-w-2xl mx-auto flex flex-col items-center shrink-0">
@@ -1069,7 +1073,7 @@ export default function HomePage() {
       <section
         className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(5)}`}
       >
-        <div className="w-full h-full mx-auto rounded-[24px] sm:rounded-[34px] bg-[#0f2c56] lg:bg-transparent px-4 py-3.5 lg:py-0 sm:px-12 lg:px-16 flex flex-col justify-evenly lg:justify-center lg:grid lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 lg:items-center text-white overflow-y-auto lg:overflow-hidden">
+        <div className="w-full h-full mx-auto rounded-[24px] sm:rounded-[34px] bg-[#0f2c56] lg:bg-transparent px-4 py-3.5 lg:py-0 sm:px-12 lg:px-16 flex flex-col justify-evenly lg:justify-center lg:grid lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 lg:items-center text-white overflow-hidden">
           {/* Left 6 Cols: Subtitle, Bold Title, Interactive Range Slider, 2 Toggle Buttons */}
           <div className="lg:col-span-6 space-y-2.5 sm:space-y-6 lg:space-y-7 text-left shrink-0">
             <div className="space-y-2 sm:space-y-5">
@@ -1164,7 +1168,7 @@ export default function HomePage() {
       <section
         className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(6)}`}
       >
-        <div className="w-full h-full mx-auto px-1 sm:px-4 flex flex-col justify-start lg:grid lg:grid-cols-12 gap-3 sm:gap-5 lg:items-stretch overflow-y-auto lg:overflow-visible">
+        <div className="w-full h-full mx-auto px-1 sm:px-4 flex flex-col justify-start lg:grid lg:grid-cols-12 gap-3 sm:gap-5 lg:items-stretch overflow-hidden lg:overflow-visible">
           {/* Left 5 Cols: Solid Navy CTA Card */}
           <div className="lg:col-span-5 flex flex-col lg:py-1 shrink-0">
             <div className="bg-[#0f2c56] lg:bg-transparent text-white rounded-[20px] sm:rounded-[28px] p-3.5 sm:p-7 lg:p-10 flex flex-col justify-center items-center text-center gap-2.5 sm:gap-5 lg:gap-6 flex-1">
