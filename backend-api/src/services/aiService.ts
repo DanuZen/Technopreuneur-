@@ -353,7 +353,10 @@ function mapAnalyzeResponseToResult(
     profile,
     isScannedImageWarning: Boolean(ats.flags?.is_scanned),
     sanitizedText,
-    cvEmbedding: aiData.cv_embedding,
+    cvEmbedding:
+      aiData.cv_embedding && aiData.cv_embedding.length > 0
+        ? aiData.cv_embedding
+        : undefined,
   };
 }
 
@@ -653,7 +656,10 @@ export async function rankJobsWithBackendAi(
     .map((job) => {
       const matched = stage2Map.get(job.id);
       const semSim =
-        cvEmbedding && job.jobEmbedding
+        cvEmbedding &&
+        cvEmbedding.length > 0 &&
+        job.jobEmbedding &&
+        job.jobEmbedding.length > 0
           ? Math.max(0, Math.min(1, cosineSimilarity(cvEmbedding, job.jobEmbedding)))
           : null;
 

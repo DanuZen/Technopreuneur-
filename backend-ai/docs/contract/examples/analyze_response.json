@@ -8,21 +8,41 @@
       {"name": "content", "score": 20, "weight": 0.2},
       {"name": "contact_length", "score": 100, "weight": 0.1}
     ],
-    "flags": {"is_scanned": false, "is_empty": false, "has_multi_column": false, "has_table": false, "has_image": false, "has_contact_info": true, "page_count": 1, "char_count": 3170},
-    "issues": [{"code": "LOW_METRIC_USAGE", "severity": "warning", "dimension": "content", "message": "Sebagian besar poin tidak menyebut angka atau hasil. Tambahkan metrik jika memungkinkan."}],
+    "flags": {
+      "is_scanned": false,
+      "is_empty": false,
+      "has_multi_column": false,
+      "has_table": false,
+      "has_image": false,
+      "has_contact_info": true,
+      "page_count": 1,
+      "char_count": 3170
+    },
+    "issues": [
+      {
+        "code": "LOW_METRIC_USAGE",
+        "severity": "warning",
+        "dimension": "content",
+        "message": "Sebagian besar poin tidak menyebut angka atau hasil. Tambahkan metrik jika memungkinkan."
+      }
+    ],
     "detected_sections": ["education", "experience", "skills"],
     "is_estimate": true,
     "rules_version": "1.0.0",
     "sanitization": {"removed_categories": [], "removed_lines": 0}
   },
-  "advice": {
-    "summary": "CV sudah memenuhi aturan dasar. Pertahankan format ini dan sesuaikan keyword dengan lowongan.",
-    "suggestions": [],
-    "provider": "mock",
-    "is_mock": true
-  },
-  "advice_status": "ok",
-  "advice_message": null,
-  "cv_embedding": [0.0, 0.0],
-  "sanitized_text": "Nama Contoh Pelamar contoh.pelamar@example.com"
+  "advice": null,
+  "advice_status": "quota_exhausted",
+  "advice_source": "unavailable",
+  "advice_message": "Kuota layanan saran sudah habis untuk hari ini. Coba lagi nanti.",
+  "cv_embedding": [],
+  "matches_status": "unavailable",
+  "sanitized_text": "Nama Contoh Pelamar contoh.pelamar@example.com | 0812-0000-0000 | Kota Contoh",
+  "public_dimensions": [
+    {"key": "structure", "label": "Struktur & Format ATS", "score": 100, "available": true, "reason": null},
+    {"key": "language", "label": "Kejelasan Bahasa", "score": null, "available": false, "reason": "poin pengalaman terlalu sedikit untuk dinilai"},
+    {"key": "impact", "label": "Dampak Terukur", "score": 20, "available": true, "reason": null},
+    {"key": "skill_relevance", "label": "Relevansi Skill", "score": null, "available": false, "reason": "menunggu pencocokan lowongan"},
+    {"key": "profile_completeness", "label": "Kelengkapan Profil", "score": 100, "available": true, "reason": null}
+  ]
 }

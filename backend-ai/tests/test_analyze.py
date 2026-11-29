@@ -14,20 +14,31 @@ ENDPOINT = "/internal/v1/cv/analyze"
 HEADERS = {"X-Internal-Token": TEST_TOKEN}
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 EXAMPLES = Path(__file__).resolve().parents[1] / "docs" / "contract" / "examples"
+DIM = 1536
+
+
+class FakeEmbedder:
+    def embed(self, texts):
+        return [[0.0] * DIM for _ in texts]
+
+
+class BrokenEmbedder:
+    def embed(self, texts):
+        raise RuntimeError("kuota")
+
+
+class BrokenProvider:
+    name = "broken"
+
+    def generate_json(self, system_prompt, user_prompt):
+        raise RuntimeError("gagal")
 
 
 @pytest.fixture
 def client(monkeypatch):
     import app.api.security as sec
     monkeypatch.setattr(sec, "INTERNAL_TOKEN", TEST_TOKEN)
-
-    # Tidak memanggil API sungguhan dalam tes
     monkeypatch.setattr("app.api.analyze_routes.get_provider", lambda: MockLLMProvider())
-
-    class FakeEmbedder:
-        def embed(self, texts):
-            return [[0.0] * 1536 for _ in texts]
-
     monkeypatch.setattr("app.api.analyze_routes.GeminiEmbedder", FakeEmbedder)
     return TestClient(app)
 
@@ -42,68 +53,123 @@ def _docx(tmp_path, lines):
     return path.read_bytes()
 
 
-def test_requires_internal_token(tmp_path):
+def _post(client, tmp_path, lines=("Budi Santoso", "budi@example.com")):
+    content = _docx(tmp_path, list(lines))
+    return client.post(
+        ENDPOINT,
+        files={"file": ("cv.docx", content, DOCX_TYPE)},
+        headers=HEADERS,
+    )
+
+
+def _example():
+    return json.loads((EXAMPLES / "analyze_response.json").read_text(encoding="utf-8"))
+
+
+# --- Autentikasi ---
+
+def test_requires_internal_token(client, tmp_path):
     content = _docx(tmp_path, ["Budi"])
-    r = TestClient(app).post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)})
+    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)})
     assert r.status_code == 401
 
 
-def test_response_matches_contract(client, tmp_path):
-    content = _docx(tmp_path, ["Budi Santoso", "budi@example.com", "Pengalaman Kerja",
-                               "• Menaikkan throughput sebesar 40%"])
-    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)}, headers=HEADERS)
+def test_accepts_correct_token(client, tmp_path):
+    r = _post(client, tmp_path)
     assert r.status_code == 200
     AnalyzeResponse.model_validate(r.json())
 
 
-def test_embedding_has_1536_dimensions(client, tmp_path):
-    content = _docx(tmp_path, ["Budi Santoso", "budi@example.com"])
-    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)}, headers=HEADERS)
-    assert len(r.json()["cv_embedding"]) == 1536
+# --- Embedding berhasil ---
+
+def test_embedding_works_gives_ready_vector(client, tmp_path):
+    body = _post(client, tmp_path).json()
+    assert body["matches_status"] == "ready_vector"
+    assert len(body["cv_embedding"]) == DIM
 
 
 def test_sanitized_text_excludes_sensitive_value(client, tmp_path):
-    content = _docx(tmp_path, ["Budi Santoso", "Tanggal Lahir: 12 Maret 1999", "budi@example.com"])
-    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)}, headers=HEADERS)
-    body = r.json()
+    body = _post(client, tmp_path, lines=(
+        "Budi Santoso", "Tanggal Lahir: 12 Maret 1999", "budi@example.com",
+    )).json()
     assert "12 Maret 1999" not in body["sanitized_text"]
     assert "budi@example.com" in body["sanitized_text"]
 
 
-def test_advice_failure_still_returns_ats_and_embedding(client, tmp_path, monkeypatch):
-    class Broken:
-        name = "broken"
-        def generate_json(self, s, u):
-            raise RuntimeError("gagal")
-    monkeypatch.setattr("app.api.analyze_routes.get_provider", lambda: Broken())
-    content = _docx(tmp_path, ["Budi Santoso", "budi@example.com"])
-    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)}, headers=HEADERS)
+# --- Embedding gagal: respons tetap 200 ---
+
+def test_embedding_failure_returns_200_unavailable(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.api.analyze_routes.GeminiEmbedder", BrokenEmbedder)
+    r = _post(client, tmp_path)
     assert r.status_code == 200
     body = r.json()
+    assert body["matches_status"] == "unavailable"
+    assert body["cv_embedding"] == []
+    AnalyzeResponse.model_validate(body)
+
+
+def test_embedding_failure_keeps_ats_and_dimensions(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.api.analyze_routes.GeminiEmbedder", BrokenEmbedder)
+    body = _post(client, tmp_path).json()
+    assert body["ats"]["overall_score"] is not None
+    assert len(body["public_dimensions"]) == 5
+
+
+def test_advice_failure_keeps_embedding(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.api.analyze_routes.get_provider", lambda: BrokenProvider())
+    body = _post(client, tmp_path).json()
     assert body["advice_status"] == "unavailable"
     assert body["advice"] is None
-    assert len(body["cv_embedding"]) == 1536
+    assert body["matches_status"] == "ready_vector"
+    assert len(body["cv_embedding"]) == DIM
 
 
-def test_embedding_failure_returns_503(client, tmp_path, monkeypatch):
-    class BrokenEmbedder:
-        def embed(self, texts):
-            raise RuntimeError("kuota")
-    monkeypatch.setattr("app.api.analyze_routes.GeminiEmbedder", BrokenEmbedder)
-    content = _docx(tmp_path, ["Budi Santoso"])
-    r = client.post(ENDPOINT, files={"file": ("cv.docx", content, DOCX_TYPE)}, headers=HEADERS)
-    assert r.status_code == 503
-
+# --- Validasi kontrak ---
 
 def test_example_response_validates():
-    data = json.loads((EXAMPLES / "analyze_response.json").read_text(encoding="utf-8"))
-    # Contoh memakai embedding pendek untuk keterbacaan; bentuk lainnya harus valid
-    data["cv_embedding"] = [0.0] * 1536
-    AnalyzeResponse.model_validate(data)
+    AnalyzeResponse.model_validate(_example())
 
 
-def test_wrong_embedding_dimension_rejected():
-    data = json.loads((EXAMPLES / "analyze_response.json").read_text(encoding="utf-8"))
+def test_example_is_unavailable_state():
+    data = _example()
+    assert data["matches_status"] == "unavailable"
+    assert data["cv_embedding"] == []
+
+
+def test_non_empty_embedding_rejected_when_unavailable():
+    data = _example()
     data["cv_embedding"] = [0.0] * 100
     with pytest.raises(ValidationError):
         AnalyzeResponse.model_validate(data)
+
+
+def test_ready_vector_requires_1536_dimensions():
+    data = _example()
+    data["matches_status"] = "ready_vector"
+    data["cv_embedding"] = [0.0] * 100
+    with pytest.raises(ValidationError):
+        AnalyzeResponse.model_validate(data)
+
+
+def test_ready_vector_accepts_1536_dimensions():
+    data = _example()
+    data["matches_status"] = "ready_vector"
+    data["cv_embedding"] = [0.0] * DIM
+    AnalyzeResponse.model_validate(data)
+
+
+def test_ready_vector_without_embedding_rejected():
+    data = _example()
+    data["matches_status"] = "ready_vector"
+    with pytest.raises(ValidationError):
+        AnalyzeResponse.model_validate(data)
+
+
+def test_ready_local_requires_empty_embedding():
+    data = _example()
+    data["matches_status"] = "ready_local"
+    data["cv_embedding"] = [0.0] * DIM
+    with pytest.raises(ValidationError):
+        AnalyzeResponse.model_validate(data)
+    data["cv_embedding"] = []
+    AnalyzeResponse.model_validate(data)

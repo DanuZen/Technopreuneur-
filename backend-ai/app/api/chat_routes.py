@@ -5,12 +5,27 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.security import require_internal_token
+from app.chat.minimal import (
+    DEMOGRAPHIC_RE,
+    INJECTION_RE,
+    REFUSAL_DEMOGRAPHIC,
+    REFUSAL_INJECTION,
+    answer as answer_rules,
+    normalize_question,
+)
+from app.chat.schemas import ChatRequest, ChatResponse
 from app.llm.gemini_provider import get_provider
 from app.sanitization.sanitizer import sanitize_text
 
 router = APIRouter(
     prefix="/internal/v1/cv",
     tags=["cv"],
+    dependencies=[Depends(require_internal_token)],
+)
+
+minimal_chat_router = APIRouter(
+    prefix="/internal/v1/chat",
+    tags=["chat"],
     dependencies=[Depends(require_internal_token)],
 )
 
@@ -141,6 +156,12 @@ def _deterministic_chat_answer(payload: CvChatRequest) -> str:
 
 @router.post("/chat", response_model=CvChatResponse)
 def cv_chat(payload: CvChatRequest) -> CvChatResponse:
+    normalized_q = normalize_question(payload.question)
+    if INJECTION_RE.search(normalized_q):
+        return CvChatResponse(answer=REFUSAL_INJECTION, status="fallback")
+    if DEMOGRAPHIC_RE.search(normalized_q):
+        return CvChatResponse(answer=REFUSAL_DEMOGRAPHIC, status="fallback")
+
     safe_cv = sanitize_text(payload.sanitized_text).text[:4000]
     safe_question = sanitize_text(payload.question).text.strip() or payload.question.strip()
     dim_labels = _get_dim_labels(payload.source)
@@ -172,3 +193,12 @@ def cv_chat(payload: CvChatRequest) -> CvChatResponse:
             answer=_deterministic_chat_answer(payload),
             status="fallback",
         )
+
+
+@minimal_chat_router.post("", response_model=ChatResponse)
+def minimal_chat(payload: ChatRequest) -> ChatResponse:
+    """Endpoint chatbot berbasis aturan tetap dan pemeriksa injeksi/demografis (PR #2)."""
+    text = answer_rules(
+        payload.question, payload.context.issue_codes, payload.context.dimensions
+    )
+    return ChatResponse(answer=text)
