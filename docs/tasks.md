@@ -5,8 +5,10 @@ Dokumen ini memuat rincian daftar tugas (*work breakdown structure*), status pro
 - **Muhammad Gilang Ramadhan (NIM: 23346013)** - *Backend Lead* (`backend-api/`)
 - **Florensius Panca Gati (NIM: 23343006)** - *Backend AI Lead* (`backend-ai/`)
 
-> **Status Integrasi Terkini (Update 26 Nov 2026):**
-> Ketiga layanan utama (`frontend/` port `3000`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terintegrasi penuh secara lokal (`local-json-vault` + Gemini API + `149` unit test `pytest` lulus + `0` error TypeScript). Tugas yang tersisa pada daftar di bawah difokuskan pada aktivasi PostgreSQL `pgvector` produksi, Object Storage cloud, sinkronisasi live Jooble API, dan uji coba Golden Dataset.
+> **Status Integrasi Terkini (Update 29 Nov 2026):**
+> Ketiga layanan utama (`frontend/` port `3000`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terintegrasi penuh secara lokal (`local-json-vault` + Gemini API + **`196` unit test `pytest` lulus** + `0` error TypeScript), termasuk pembaruan **Harvard ATS CV Template**, penyeragaman popup (`ModalShell`), serta integrasi PR #2 (`public_dimensions`, *graceful embedding fallback*, dan guard injeksi/demografis chatbot).
+>
+> **Ringkasan Bagian yang Belum & Harus Dikerjakan:** lihat langsung bagian **[5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)](#5-daftar-tugas-yang-belum--harus-dikerjakan-per-anggota-tim)** di bawah.
 
 ---
 
@@ -168,7 +170,8 @@ gantt
 - [x] Halaman Evaluasi CV (`/user/dashboard/evaluasi`) dengan Drag-and-Drop Dropzone (.pdf / .docx maks 5 MB), validasi scan gambar, dan pintasan menuju Onboarding CV
 - [x] Halaman Onboarding CV (`/user/dashboard/onboarding`) dengan halaman pengantar terpisah sebelum memulai *Multi-step Form Wizard* 5 langkah (Identitas, Pendidikan, Target Peran, Skill, Pengalaman/Proyek)
 - [x] Halaman Riwayat Sesi & Konsultasi AI (`/user/dashboard/riwayat/[id]`) yang menyimpan hasil evaluasi/onboarding nyata (tanpa data dummy), menampilkan Circular Score Gauge (0–100), Diagram Radar 5 Dimensi, kartu solid Kekuatan Utama & Rekomendasi Perbaikan, serta chat konsultasi AI interaktif
-- [x] Halaman Dokumen CV ATS (`/user/dashboard/dokumen`) dengan pratinjau lembar ukuran A4 (210 x 297 mm), card keterangan dokumen, panduan cetak PDF, kelengkapan bagian CV, popup modal **Edit Data** langsung di halaman (`EditCvDataModal`), serta tombol **Cetak / Unduh PDF**
+- [x] Halaman Dokumen CV ATS (`/user/dashboard/dokumen`) dengan pratinjau lembar kertas ukuran A4 (`210 × 297 mm`) berformat **Harvard University ATS Resume Template** (`Education`, `Experience`, `Leadership & Activities`, `Skills & Interests`), modal **Edit Data**, serta tombol **Cetak / Unduh PDF**
+- [x] Penyeragaman seluruh popup modal lintas halaman menggunakan `ModalShell` serta tata letak responsif mobile *fit-to-layout* & *Reveal Sidebar* (`frontend/`)
 - [x] Halaman Lowongan Cocok (`/user/dashboard/lowongan`) dengan 3 tab (**Rekomendasi**, **Tersimpan**, **Lamaran Saya**), badge sumber (*Internal* vs *Jooble*), alasan kecocokan AI, label *missing skills*, penanda sudah dilamar, serta tombol lamar ke `/apply/[id]` (terhubung `POST /api/applications`) dan portal eksternal
 - [x] Fitur simpan/bookmark lowongan untuk dibaca nanti (*Saved Jobs*)
 
@@ -257,7 +260,8 @@ gantt
 - [x] Implementasi *AI Blind Scoring* tanpa parameter usia, gender, agama, suku, atau status pernikahan
 - [x] Ekstraktor profil terstruktur (`app/profile/extractor.py`) yang mengembalikan `fullName`, `headline`, `contactEmail`, `summary`, `skills` (`technical`/`soft`/`tools`), `experiences`, dan `education`
 - [x] Penilaian kualitas CV 5 dimensi + `general_skill_score`, perbaikan regex kata kunci simbol (`C#`, `C++`), dan generator `strengths[]` deterministik
-- [x] Endpoint konsultasi chatbot interaktif (`POST /internal/v1/cv/chat`) dengan pembatasan konteks CV/karir dan fallback deterministik
+- [x] Endpoint konsultasi chatbot interaktif (`POST /internal/v1/cv/chat`) dengan konteks CV/karir, fallback deterministik, serta guard normalisasi Unicode, deteksi *prompt injection*, dan penolakan data demografis (`POST /internal/v1/chat`)
+- [x] Dimensi publik terstruktur (`public_dimensions`), pelabelan sumber saran (`advice_source`: `gemini`/`rules`/`unavailable`), dan *graceful embedding fallback* (`matches_status: "unavailable"` agar HTTP `200` tetap terjaga saat kuota embedding habis)
 
 #### D. Layanan Vektor & Text Embedding
 - [x] Klien model embedding teks 1536-dimensi (`GeminiEmbedder`)
@@ -267,7 +271,7 @@ gantt
 #### E. Mesin Pencocokan Dua Tahap (Two-Stage Matching Engine)
 - [x] Perluasan kamus keahlian lintas bidang menjadi **68 skill** (`skills.yaml` & `skill_labels.yaml`) serta pengisian `heading_aliases.yaml` dan `keyword_synonyms.yaml`
 - [x] Endpoint `POST /internal/v1/match/stage2` dengan kapasitas **`MAX_CANDIDATES = 50`**, skor kecocokan 0-100, *verdict*, kutipan bukti (`evidence_in_text`), *missing_skills*, dan dukungan pencocokan *keywords* kustom perusahaan di luar kamus YAML
-- [x] Verifikasi menyeluruh dengan **`149` unit test `pytest` lulus 100%**
+- [x] Verifikasi menyeluruh dengan **`196` unit test `pytest` lulus 100%** (mencakup ekstraksi, sanitasi, fallback LLM/embedding, guard keamanan chat, `public_dimensions`, dan pencocokan `stage2`)
 
 #### F. Adaptor Penarikan Lowongan Eksternal
 - [x] Modul normalisasi skema respons **Jooble** (`normalize_jooble`) dan **Arbeitnow** (`app/jobs/normalizer.py`)
@@ -275,44 +279,54 @@ gantt
 
 ---
 
-## 5. Keputusan Kunci & Poin Lanjutan Terarah per Anggota Tim
+## 5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)
 
-### 5.1 Keputusan Prioritas Tim
-1. **Lingkup Role Admin:** Admin berfokus pada agregat ekosistem, audit/verifikasi legalitas perusahaan calon mitra, standarisasi global, dan laporan eksekutif (tidak memoderasi lowongan atau seleksi pelamar internal milik perusahaan).
-2. **Alur Onboarding & Evaluasi:** Halaman Onboarding ditempatkan sebagai sub-alur Evaluasi CV (`/user/dashboard/evaluasi/onboarding`), sedangkan hasil analisis ditampilkan di antarmuka Chatbot Interaktif (`/user/dashboard/hasil-evaluasi`) lengkap dengan pembeda sumber CV dan rekomendasi buat ulang di `/user/dashboard/dokumen`.
-3. **Masa Retensi CV:** Mengikuti pengaturan standar global Admin (`retentionDays`, default 90 hari; dapat disesuaikan hingga 12 bulan sebelum *auto-purge*).
+Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan **harus dikerjakan sebelum rilis beta / produksi**, dikelompokkan tegas sesuai peran masing-masing anggota tim.
 
-### 5.2 Poin Tugas Lanjutan Terarah per Anggota Tim
+### 5.1 Keputusan Arsitektur yang Sudah Dikunci Tim
+1. **Lingkup Role Admin:** Admin hanya memantau metrik agregat ekosistem, mengaudit legalitas pendaftaran *company* calon mitra (NIB/NPWP), menetapkan standarisasi global, dan menyusun laporan eksekutif (tidak mengintervensi isi lowongan maupun seleksi kandidat internal milik *company*).
+2. **Alur Onboarding & Evaluasi:** Onboarding (`/user/dashboard/evaluasi/onboarding`) menjadi sub-alur Evaluasi CV, sedangkan hasil analisis ditampilkan pada antarmuka Chatbot Interaktif (`/user/dashboard/hasil-evaluasi`) dan dokumen siap cetak memakai format **Harvard ATS** di `/user/dashboard/dokumen`.
+3. **Retensi Data CV:** Mengikuti parameter standar global Admin (`retentionDays`, default `90` hari sebelum *auto-purge*).
 
-#### 1. Wira Fikri Ramadanu - *Frontend Lead* (`frontend/`)
-- **Poin 1 (Prioritas Utama - Mobile & QA Menyeluruh):**
-  - Melakukan audit responsivitas khusus layar mobile (`360px-430px`) pada seluruh halaman utama (`/`, `/login`, `/register`, `/user/dashboard/*`, `/company/dashboard/*`, `/admin/dashboard/*`, `/jobs`, `/apply/[id]`).
-  - Memastikan seluruh tombol aksi dan navigasi memiliki area sentuh minimal `44 x 44 px`, tidak ada overflow horizontal, serta tabel/diagram tetap terbaca rapi.
-  - Menjalankan uji alur *end-to-end* untuk ketiga role (`user`, `company`, `admin`) menggunakan layanan lokal aktif (`:3000`, `:5000`, `:8000`).
-- **Poin 2 (Sinkronisasi Saved Jobs ke Backend):**
-  - Setelah Gilang menyelesaikan endpoint `/api/saved-jobs`, hubungkan `api.getSavedJobIds()` dan `api.toggleSavedJob()` di `frontend/src/lib/api.ts` agar bookmark tersimpan persisten di database akun (tidak hanya `localStorage`).
-- **Poin 3 (Deployment Frontend):**
-  - Menyiapkan konfigurasi `NEXT_PUBLIC_API_URL` untuk deployment produksi di **Vercel** dan memverifikasi build produksi (`npm run build`).
+---
 
-#### 2. Muhammad Gilang Ramadhan - *Backend Lead* (`backend-api/`)
-- **Poin 1 (Prioritas Utama - Database PostgreSQL `pgvector` Produksi):**
-  - Melakukan provisioning PostgreSQL cloud (**Supabase / Neon**) dengan ekstensi `vector` aktif, menjalankan `backend-api/sql/schema.sql`, serta mengisi `DATABASE_URL` agar menggantikan mode `local-json-vault`.
-- **Poin 2 (Object Storage Privat & Pre-signed URL):**
-  - Memindahkan penyimpanan berkas fisik CV dari direktori lokal `backend-api/uploads/` ke **Supabase Storage / Cloudflare R2 / S3** menggunakan *pre-signed URL* (masa berlaku 15 menit).
-- **Poin 3 (Endpoint Bookmark & Hardening Keamanan):**
-  - Menambahkan endpoint `GET/POST/DELETE /api/saved-jobs` agar bookmark lowongan sinkron lintas perangkat.
-  - Menambahkan *rate limiting* (`express-rate-limit`) pada endpoint `/api/auth/login` dan `/api/cvs/upload`, logika deduplikasi lowongan eksternal, serta *auto-hide* lowongan kedaluwarsa (`expires_at`).
-- **Poin 4 (Observabilitas & Email Transaksional):**
-  - Mengaktifkan Sentry untuk pelacakan error produksi dan Resend/Brevo untuk notifikasi akun/status lamaran.
+### 5.2 Tugas yang Belum Dikerjakan — Wira Fikri Ramadanu (Danu) — *Frontend Lead* (`frontend/`)
 
-#### 3. Florensius Panca Gati - *Backend AI Lead* (`backend-ai/`)
-- **Poin 1 (Prioritas Utama - Klien Live Jooble Publisher API):**
-  - Mendaftarkan `JOOBLE_API_KEY` resmi, menambahkan klien HTTP penarikan lowongan Indonesia di `backend-ai/app/jobs/`, serta menghubungkan modul `normalize_jooble()` ke penjadwalan sinkronisasi berkala menuju `backend-api`.
-- **Poin 2 (Golden Dataset & Kalibrasi Akurasi AI):**
-  - Mengumpulkan **30-50 CV uji anonim** (`.pdf` & `.docx`, ID & EN) dan **100+ sampel lowongan**, lalu mengevaluasi akurasi skor ATS serta peringkat `stage2` bersama tim menggunakan **20 CV Golden Dataset**.
-- **Poin 3 (Deployment Service AI):**
-  - Menyiapkan deployment `backend-ai` (Render / Railway / Hugging Face Spaces) dengan variabel `.env` produksi (`GEMINI_API_KEY`, `GEMINI_MODEL`, `INTERNAL_TOKEN`) dan memastikan endpoint `/health` siap dipantau.
+| Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
+| :--- | :---: | :--- | :--- |
+| **Tinggi (Kode)** | [ ] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Ganti penyimpanan lokal `localStorage` pada `getSavedJobIds()` & `toggleSavedJob()` di `frontend/src/lib/api.ts` agar memanggil `GET/POST/DELETE /api/saved-jobs` begitu endpoint Gilang siap. |
+| **Tinggi (Legal UI)** | [ ] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Buat halaman `/privacy` & `/terms` bersama draf dari Gilang, serta tambahkan formulir/modal persetujuan (*Consent Form*) sebelum unggah CV pertama kali di `frontend/src/components/evaluate/cv-dropzone.tsx`. |
+| **Sedang (Deploy)** | [ ] | **Deployment Frontend ke Vercel & Audit Produksi** | Set `NEXT_PUBLIC_API_URL`, verifikasi `npm run build` bebas error, dan uji responsivitas mobile (`360px–430px`) serta alur 3 role di lingkungan staging. |
+| **Pendukung** | [ ] | **Setup Board Manajemen Tugas** | Siapkan board tracking sprint/backlog tim di GitHub Projects / Trello / Linear. |
 
-### 5.3 Koordinasi Lintas Tim Sebelum Rilis Beta
-- [ ] Uji coba *end-to-end* alur lengkap: Registrasi Company (NIB/NPWP) -> Audit Admin -> Publikasi Lowongan (Embed 1536d) -> Registrasi Jobseeker -> Upload/Onboarding CV -> Konsultasi Chat AI -> Lamar Kerja -> Seleksi Kandidat oleh Company.
-- [ ] Finalisasi teks Kebijakan Privasi, *Terms of Service* UU PDP, serta surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI.
+---
+
+### 5.3 Tugas yang Belum Dikerjakan — Muhammad Gilang Ramadhan (Gilang) — *Backend Lead* (`backend-api/`)
+
+| Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
+| :--- | :---: | :--- | :--- |
+| **Kritis (Kode)** | [ ] | **Endpoint Bookmark Persisten (`GET/POST/DELETE /api/saved-jobs`)** | Buat rute `/api/saved-jobs` & simpan relasinya per `userId` (`backend-api/src/routes/` & daftarkan di `backend-api/src/index.ts`). |
+| **Kritis (Keamanan)** | [ ] | **Aktivasi *Rate Limiting* Login & Upload CV** | Paket `express-rate-limit` sudah ada di `package.json`; pasang limiter ketat di `/api/auth/login`, `/api/cvs/upload`, dan `/api/cvs/chat`. |
+| **Tinggi (Kode)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | Tambahkan filter `expires_at > NOW()`, scheduler/cron penyembunyian loker kedaluwarsa, serta deduplikasi `external_id` saat menerima hasil sinkronisasi Jooble di `backend-api/src/routes/jobRoutes.ts`. |
+| **Tinggi (Infra DB)** | [ ] | **Provisioning PostgreSQL Cloud `pgvector` Produksi** | Aktifkan database PostgreSQL cloud (Supabase / Neon) dengan ekstensi `vector`, jalankan `backend-api/sql/schema.sql`, dan isi `DATABASE_URL` produksi untuk menggantikan mode `local-json-vault`. |
+| **Tinggi (Infra File)** | [ ] | **Object Storage Cloud & *Pre-signed URL* (15 Menit)** | Pindahkan penyimpanan berkas CV fisik dari `backend-api/uploads/` ke Supabase Storage / Cloudflare R2 / AWS S3 lengkap dengan uji coba *pre-signed URL*. |
+| **Sedang (Infra)** | [ ] | **Observabilitas (Sentry), Email Transaksional (Resend/Brevo) & Deploy** | Pasang pelacakan error Sentry + notifikasi email status lamaran/akun via Resend/Brevo, lalu deploy `backend-api` ke Render / Railway / Koyeb. |
+| **Sedang (Aturan)** | [ ] | **Aturan Moderasi Anti-Loker Palsu & Draf Kebijakan Privasi UU PDP** | Susun aturan validasi/moderasi konten lowongan penipuan serta draf Kebijakan Privasi & ToS bersama Danu. |
+
+---
+
+### 5.4 Tugas yang Belum Dikerjakan — Florensius Panca Gati (Panca) — *Backend AI Lead* (`backend-ai/`)
+
+| Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
+| :--- | :---: | :--- | :--- |
+| **Kritis (Integrasi)** | [ ] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Daftarkan `JOOBLE_API_KEY` resmi, implementasikan penarikan HTTP lowongan Indonesia via `backend-ai/app/jobs/`, hubungkan ke `normalize_jooble()`, lalu kirim terjadwal ke `backend-api`. |
+| **Tinggi (Dataset)** | [ ] | **Pengumpulan 30–50 CV Uji Anonim & 100+ Sampel Lowongan** | Kumpulkan sampel CV `.pdf`/`.docx` (Bahasa Indonesia & Inggris, variasi layout) serta 100+ data lowongan untuk uji regresi parser dan pencocokan. |
+| **Tinggi (Kalibrasi)** | [ ] | **Benchmarking Akurasi AI dengan Golden Dataset (20 CV)** | Nilai 20 CV secara manual bersama tim lalu kalibrasi bobot skor ATS, dimensi publik, serta peringkat `stage2`. |
+| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | Deploy FastAPI ke Render / Railway / Hugging Face Spaces dengan konfigurasi `.env` produksi (`GEMINI_API_KEY`, `GEMINI_MODEL`, `INTERNAL_TOKEN`, `LLM_ALLOW_MOCK=false`) dan verifikasi `/health`. |
+
+---
+
+### 5.5 Tugas Bersama Seluruh Tim (Sebelum Rilis Beta)
+- [ ] **Uji *End-to-End* Lintas Role Terpadu:** Registrasi Company (NIB/NPWP) → Audit & Verifikasi Admin → Publikasi Loker (`embed` 1536d) → Registrasi Jobseeker (*Consent* UU PDP) → Upload / Onboarding CV Harvard ATS → Konsultasi Chat AI → Bookmark & Lamar Loker → Seleksi Kandidat oleh Company (*Blind Screening*).
+- [ ] **Finalisasi Golden Dataset (20 CV):** Review bersama akurasi penilaian ATS dan skor kecocokan lowongan.
+- [ ] **Finalisasi Kepatuhan & Kemitraan Resmi:** Pengesahan teks Kebijakan Privasi & ToS UU PDP serta pengiriman surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI.
