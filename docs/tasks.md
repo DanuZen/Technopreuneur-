@@ -233,7 +233,7 @@ gantt
 
 ### 4.3 Florensius Panca Gati (NIM: 23343006) - *Backend Lead*
 > **Direktori Kerja:** `backend-api/`  
-> **Teknologi:** Node.js, Express (TypeScript), PostgreSQL, pgvector, JWT, Helmet, bcryptjs
+> **Teknologi:** Node.js, Express (TypeScript), PostgreSQL, pgvector, Prisma ORM, RLS (Row-Level Security), JWT, Helmet, bcryptjs
 
 #### A. Riset Teknis Backend API (pgvector & Pipeline Asinkron)
 - [x] Menyiapkan driver `pg` Node.js dan skema `vector(1536)` di `backend-api/sql/schema.sql` serta fallback `local-json-vault`
@@ -244,6 +244,7 @@ gantt
 #### B. Database & Infrastruktur Penyimpanan
 - [x] Pembuatan skrip migrasi SQL tabel inti + ekstensi `vector` (`backend-api/sql/schema.sql`)
 - [ ] Provisioning database PostgreSQL cloud (`Supabase` / `Neon`) dan mengaktifkan koneksi `DATABASE_URL` produksi
+- [ ] Integrasi **Prisma ORM** (`backend-api/prisma/schema.prisma`) serta penerapan kebijakan **RLS (*Row-Level Security*)** pada tabel PostgreSQL/Supabase untuk isolasi data per pengguna & perusahaan
 - [ ] Setup koneksi Object Storage cloud (`S3` / `Cloudflare R2` / `Supabase Storage`) untuk menggantikan vault lokal `backend-api/uploads/`
 
 #### C. Keamanan, Autentikasi & Kepatuhan PDP
@@ -318,6 +319,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Kritis (Keamanan)** | [ ] | **Aktivasi *Rate Limiting* Login & Upload CV** | Paket `express-rate-limit` sudah ada di `package.json`; pasang limiter ketat di `/api/auth/login`, `/api/cvs/upload`, dan `/api/cvs/chat`. |
 | **Tinggi (Kode)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | Tambahkan filter `expires_at > NOW()`, scheduler/cron penyembunyian loker kedaluwarsa, serta deduplikasi `external_id` saat menerima hasil sinkronisasi Jooble di `backend-api/src/routes/jobRoutes.ts`. |
 | **Tinggi (Infra DB)** | [ ] | **Provisioning PostgreSQL Cloud `pgvector` Produksi** | Aktifkan database PostgreSQL cloud (Supabase / Neon) dengan ekstensi `vector`, jalankan `backend-api/sql/schema.sql`, dan isi `DATABASE_URL` produksi untuk menggantikan mode `local-json-vault`. |
+| **Tinggi (DB & Keamanan)** | [ ] | **Integrasi Prisma ORM & Kebijakan RLS (*Row-Level Security*)** | Gunakan **Prisma ORM** untuk lapisan akses data (`backend-api/prisma/schema.prisma`) dan aktifkan **RLS** pada tabel sensitif PostgreSQL/Supabase (`users`, `profiles`, `cvs`, `applications`, `saved_jobs`) agar akses data terisolasi per `userId`/`companyId`. |
 | **Tinggi (Infra File)** | [ ] | **Object Storage Cloud & *Pre-signed URL* (15 Menit)** | Pindahkan penyimpanan berkas CV fisik dari `backend-api/uploads/` ke Supabase Storage / Cloudflare R2 / AWS S3 lengkap dengan uji coba *pre-signed URL*. |
 | **Sedang (Infra)** | [ ] | **Observabilitas (Sentry), Email Transaksional (Resend/Brevo) & Deploy** | Pasang pelacakan error Sentry + notifikasi email status lamaran/akun via Resend/Brevo, lalu deploy `backend-api` ke Render / Railway / Koyeb. |
 | **Sedang (Aturan)** | [ ] | **Aturan Moderasi Anti-Loker Palsu & Review Kebijakan Privasi UU PDP** | Susun aturan validasi/moderasi konten lowongan penipuan serta review teks final `/privacy` & `/terms` bersama Danu. |
