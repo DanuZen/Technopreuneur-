@@ -957,20 +957,20 @@ export default function HomePage() {
           Global Morphing Card Shrinks into Active Colored Feature Tile!
           ===================================================================== */}
       <section
-        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2.5 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(4)}`}
+        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(4)}`}
       >
         <div
           ref={slide4ContainerRef}
-          className="relative w-full h-full mx-auto px-1.5 sm:px-8 lg:px-12 py-1 lg:py-0 flex flex-col justify-center gap-2.5 sm:gap-5 lg:gap-6"
+          className="relative w-full h-full mx-auto px-1 sm:px-8 lg:px-12 py-1 lg:py-0 flex flex-col justify-evenly sm:justify-center gap-1.5 sm:gap-5 lg:gap-6 overflow-y-auto lg:overflow-visible"
         >
           {/* Top-Center Section Header */}
-          <div className="space-y-1.5 sm:space-y-4 text-center max-w-2xl mx-auto flex flex-col items-center shrink-0">
-            <span className={`inline-flex items-center px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[11px] sm:text-xs font-bold text-white ${getTextRevealClass(4, "delay-75")}`}>
+          <div className="space-y-1 sm:space-y-4 text-center max-w-2xl mx-auto flex flex-col items-center shrink-0">
+            <span className={`inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[10px] sm:text-xs font-bold text-white ${getTextRevealClass(4, "delay-75")}`}>
               Fitur &amp; Prinsip
             </span>
-            <h2 className={`text-xl sm:text-4xl lg:text-[40px] font-extrabold tracking-normal text-[#0f2c56] leading-[1.22] sm:leading-[1.35] ${getTextRevealClass(4, "delay-150")}`}>
+            <h2 className={`text-[17px] sm:text-4xl lg:text-[40px] font-extrabold tracking-normal text-[#0f2c56] leading-[1.2] sm:leading-[1.35] ${getTextRevealClass(4, "delay-150")}`}>
               Optimalkan kesiapan karir dengan{" "}
-              <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-xl mt-1 sm:mt-2.5 ${getHighlightPopClass(4, "delay-300")}`}>
+              <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-lg sm:rounded-xl mt-0.5 sm:mt-2.5 ${getHighlightPopClass(4, "delay-300")}`}>
                 evaluasi presisi.
               </span>
             </h2>
@@ -979,7 +979,7 @@ export default function HomePage() {
           {/* 2 Columns x 3 Rows on Mobile (content-fitted), 3 Columns x 2 Rows on Desktop Feature Grid */}
           <div
             ref={slide4GridRef}
-            className={`grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 lg:gap-5 ${getChildAnimClass(4, "up", "delay-150")}`}
+            className={`grid grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-4 lg:gap-5 ${getChildAnimClass(4, "up", "delay-150")}`}
           >
             {FEATURE_GRID_ITEMS.map((item, idx) => {
               const isSelected = activeFeatureIdx === idx;
@@ -992,14 +992,14 @@ export default function HomePage() {
                   }}
                   onMouseEnter={() => setActiveFeatureIdx(idx)}
                   onClick={() => setActiveFeatureIdx(idx)}
-                  className={`p-2.5 sm:p-5 lg:p-6 rounded-[18px] sm:rounded-[28px] text-left transition-colors duration-300 cursor-pointer flex flex-col justify-start ${
+                  className={`p-2 sm:p-5 lg:p-6 rounded-[14px] sm:rounded-[28px] text-left transition-colors duration-300 cursor-pointer flex flex-col justify-start ${
                     isSelected
                       ? `${isCrimson ? "bg-[#ce2731]" : "bg-[#0f2c56]"} text-white`
                       : "bg-white border-2 border-slate-200 hover:border-[#0f2c56] text-[#0f2c56]"
                   }`}
                 >
                   {/* Custom Mini UI Illustration Badge at Top (100% Solid Colors) */}
-                  <div className="h-6 sm:h-11 flex items-center mb-1.5 sm:mb-3 origin-left scale-75 sm:scale-100 shrink-0">
+                  <div className="h-5 sm:h-11 flex items-center mb-1 sm:mb-3 origin-left scale-[0.7] sm:scale-100 shrink-0">
                     {item.badgeType === "eye" && (
                       <div className="px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-[#ce2731] inline-flex items-center justify-center">
                         <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
@@ -1042,14 +1042,14 @@ export default function HomePage() {
                   </div>
 
                   <h3
-                    className={`text-[11px] sm:text-base font-extrabold sm:font-bold leading-[1.28] sm:leading-relaxed mb-1 sm:mb-2 transition-colors duration-300 ${
+                    className={`text-[10.5px] sm:text-base font-extrabold sm:font-bold leading-[1.2] sm:leading-relaxed mb-0.5 sm:mb-2 transition-colors duration-300 ${
                       isSelected ? "text-white" : "text-[#0f2c56]"
                     }`}
                   >
                     {item.title}
                   </h3>
                   <p
-                    className={`text-[10px] sm:text-xs leading-[1.35] sm:leading-[1.7] transition-colors duration-300 ${
+                    className={`text-[9.5px] sm:text-xs leading-[1.24] sm:leading-[1.7] transition-colors duration-300 ${
                       isSelected ? "text-white/95" : "text-slate-600"
                     }`}
                   >
@@ -1067,32 +1067,32 @@ export default function HomePage() {
           Left Interactive Slider & Mode Toggles + Right Single Clean White Card
           ===================================================================== */}
       <section
-        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2.5 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(5)}`}
+        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(5)}`}
       >
-        <div className="w-full h-full mx-auto rounded-[28px] sm:rounded-[34px] bg-[#0f2c56] lg:bg-transparent px-5 py-6 lg:py-0 sm:px-12 lg:px-16 flex flex-col justify-center lg:grid lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 lg:items-center text-white overflow-hidden">
+        <div className="w-full h-full mx-auto rounded-[24px] sm:rounded-[34px] bg-[#0f2c56] lg:bg-transparent px-4 py-3.5 lg:py-0 sm:px-12 lg:px-16 flex flex-col justify-evenly lg:justify-center lg:grid lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 lg:items-center text-white overflow-y-auto lg:overflow-hidden">
           {/* Left 6 Cols: Subtitle, Bold Title, Interactive Range Slider, 2 Toggle Buttons */}
-          <div className="lg:col-span-6 space-y-4 sm:space-y-6 lg:space-y-7 text-left">
-            <div className="space-y-3.5 sm:space-y-5">
-              <span className={`inline-flex items-center px-3.5 py-1 rounded-full bg-[#ce2731] text-xs font-bold text-white ${getTextRevealClass(5, "delay-75")}`}>
+          <div className="lg:col-span-6 space-y-2.5 sm:space-y-6 lg:space-y-7 text-left shrink-0">
+            <div className="space-y-2 sm:space-y-5">
+              <span className={`inline-flex items-center px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#ce2731] text-[11px] sm:text-xs font-bold text-white ${getTextRevealClass(5, "delay-75")}`}>
                 Cara Kerja Otomatis
               </span>
-              <h2 className={`text-[24px] sm:text-4xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.3] sm:leading-[1.35] ${getTextRevealClass(5, "delay-150")}`}>
+              <h2 className={`text-[21px] sm:text-4xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.24] sm:leading-[1.35] ${getTextRevealClass(5, "delay-150")}`}>
                 Dapatkan analisis terbaik untuk{" "}
-                <span className={`inline-block bg-[#ce2731] text-white px-3.5 py-1 rounded-xl mt-2 sm:mt-2.5 ${getHighlightPopClass(5, "delay-300")}`}>
+                <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-xl mt-1 sm:mt-2.5 ${getHighlightPopClass(5, "delay-300")}`}>
                   kesiapan karir.
                 </span>
               </h2>
-              <p className={`text-xs sm:text-base text-slate-200 max-w-lg leading-[1.7] sm:leading-[1.8] ${getTextRevealClass(5, "delay-200")}`}>
+              <p className={`text-[11.5px] sm:text-base text-slate-200 max-w-lg leading-[1.45] sm:leading-[1.8] ${getTextRevealClass(5, "delay-200")}`}>
                 Berhenti membuang waktu, biarkan sistem mengevaluasi secara otomatis.
               </p>
             </div>
 
             {/* 2 Mode Toggle Buttons */}
-            <div className={`grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 pt-0.5 w-full sm:w-auto ${getTextRevealClass(5, "delay-300")}`}>
+            <div className={`grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 pt-0.5 w-full sm:w-auto ${getTextRevealClass(5, "delay-300")}`}>
               <button
                 type="button"
                 onClick={() => setInputMode("pdf")}
-                className={`px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
+                className={`px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
                   inputMode === "pdf"
                     ? "bg-white text-[#0f2c56]"
                     : "border border-white/30 text-white hover:border-white"
@@ -1103,7 +1103,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setInputMode("questionnaire")}
-                className={`px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
+                className={`px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
                   inputMode === "questionnaire"
                     ? "bg-white text-[#0f2c56]"
                     : "border border-white/30 text-white hover:border-white"
@@ -1115,13 +1115,13 @@ export default function HomePage() {
           </div>
 
           {/* Right 6 Cols: Single Clean White Card */}
-          <div className={`lg:col-span-6 ${getChildAnimClass(5, "right", "delay-150")}`}>
-            <div className="bg-white text-[#0f2c56] rounded-[26px] sm:rounded-[32px] p-5 sm:p-8 lg:p-9 shadow-2xl space-y-4 sm:space-y-5 max-w-lg mx-auto">
-              <h3 className="text-base sm:text-2xl font-bold text-[#0f2c56] leading-snug">
+          <div className={`lg:col-span-6 shrink-0 ${getChildAnimClass(5, "right", "delay-150")}`}>
+            <div className="bg-white text-[#0f2c56] rounded-[20px] sm:rounded-[32px] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-2.5 sm:space-y-5 max-w-lg mx-auto">
+              <h3 className="text-[15px] sm:text-2xl font-bold text-[#0f2c56] leading-snug">
                 Satu alur terpadu yang menjawab seluruh kebutuhan persiapan karir Anda
               </h3>
 
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-500">
+              <ul className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-sm text-slate-500">
                 <li className="flex items-start gap-2">
                   <span className="text-[#0f2c56] font-bold">•</span>
                   <span>Evaluasi mendalam 5 dimensi kesiapan ATS dan standar HRD</span>
@@ -1140,15 +1140,15 @@ export default function HomePage() {
                 </li>
               </ul>
 
-              <div className="pt-1 sm:pt-2 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-5xl font-black text-[#0f2c56]">Gratis</span>
-                  <span className="text-[11px] sm:text-xs text-slate-400 font-semibold">Rp 0 / Selamanya</span>
+              <div className="pt-1 sm:pt-2 flex items-center justify-between gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-0 sm:gap-2 min-w-0">
+                  <span className="text-2xl sm:text-5xl font-black text-[#0f2c56] leading-none">Gratis</span>
+                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold whitespace-nowrap">Rp 0 / Selamanya</span>
                 </div>
 
                 <Link
                   href={inputMode === "pdf" ? "/evaluate" : "/onboarding"}
-                  className="px-5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-[#b01e27] text-white text-xs sm:text-sm font-bold transition-colors"
+                  className="px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-[#b01e27] text-white text-xs sm:text-sm font-bold transition-colors shrink-0 whitespace-nowrap"
                 >
                   Mulai Sekarang
                 </Link>
@@ -1162,38 +1162,38 @@ export default function HomePage() {
           SLIDE 6 (#mulai): 12-COL ASYMMETRIC BENTO + SOLID ACCORDION CARDS
           ===================================================================== */}
       <section
-        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2.5 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(6)}`}
+        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(6)}`}
       >
-        <div className="w-full h-full mx-auto px-1.5 sm:px-4 flex flex-col justify-between lg:justify-start lg:grid lg:grid-cols-12 gap-3.5 sm:gap-5 lg:items-stretch">
+        <div className="w-full h-full mx-auto px-1 sm:px-4 flex flex-col justify-start lg:grid lg:grid-cols-12 gap-3 sm:gap-5 lg:items-stretch overflow-y-auto lg:overflow-visible">
           {/* Left 5 Cols: Solid Navy CTA Card */}
           <div className="lg:col-span-5 flex flex-col lg:py-1 shrink-0">
-            <div className="bg-[#0f2c56] lg:bg-transparent text-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 lg:p-10 flex flex-col justify-center items-center text-center gap-3.5 sm:gap-5 lg:gap-6 flex-1">
-              <div className="space-y-2 sm:space-y-4 lg:space-y-5 flex flex-col items-center">
+            <div className="bg-[#0f2c56] lg:bg-transparent text-white rounded-[20px] sm:rounded-[28px] p-3.5 sm:p-7 lg:p-10 flex flex-col justify-center items-center text-center gap-2.5 sm:gap-5 lg:gap-6 flex-1">
+              <div className="space-y-1.5 sm:space-y-4 lg:space-y-5 flex flex-col items-center">
                 <span className={`hidden lg:inline-flex items-center px-3.5 py-1 rounded-full bg-[#ce2731] text-white text-xs font-bold ${getTextRevealClass(6, "delay-75")}`}>
                   Mulai Langkah Karir
                 </span>
-                <h2 className={`text-xl sm:text-3xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.26] sm:leading-[1.35] ${getTextRevealClass(6, "delay-150")}`}>
+                <h2 className={`text-[18px] sm:text-3xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.22] sm:leading-[1.35] ${getTextRevealClass(6, "delay-150")}`}>
                   Petakan langkah menuju{" "}
-                  <span className={`inline-block bg-[#ce2731] text-white px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-xl mt-1.5 sm:mt-2.5 ${getHighlightPopClass(6, "delay-300")}`}>
+                  <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-lg sm:rounded-xl mt-1 sm:mt-2.5 ${getHighlightPopClass(6, "delay-300")}`}>
                     karir terbaik Anda.
                   </span>
                 </h2>
-                <p className={`text-xs sm:text-sm lg:text-base text-white/95 max-w-md mx-auto leading-relaxed sm:leading-[1.8] ${getTextRevealClass(6, "delay-200")}`}>
+                <p className={`text-[11px] sm:text-sm lg:text-base text-white/95 max-w-md mx-auto leading-snug sm:leading-[1.8] ${getTextRevealClass(6, "delay-200")}`}>
                   Pastikan CV Anda terbaca sempurna oleh sistem ATS, perkuat poin pencapaian, dan temukan posisi kerja yang paling pas bana.
                 </p>
               </div>
 
-              <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto ${getTextRevealClass(6, "delay-300")}`}>
+              <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${getTextRevealClass(6, "delay-300")}`}>
                 <Link
                   href="/evaluate"
-                  className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-white text-white hover:text-[#0f2c56] text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2"
+                  className="px-3 py-2 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-white text-white hover:text-[#0f2c56] text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2"
                 >
                   <span className="truncate">Evaluasi CV</span>
                   <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 </Link>
                 <Link
                   href="/onboarding"
-                  className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-white hover:bg-[#ce2731] text-[#0f2c56] hover:text-white text-xs sm:text-sm font-bold transition-colors text-center"
+                  className="px-3 py-2 sm:px-6 sm:py-3.5 rounded-xl bg-white hover:bg-[#ce2731] text-[#0f2c56] hover:text-white text-xs sm:text-sm font-bold transition-colors text-center"
                 >
                   Buat CV
                 </Link>
@@ -1203,18 +1203,18 @@ export default function HomePage() {
 
           {/* Right 7 Cols: Clean Header + 5 Solid Interactive Accordion Cards */}
           <div
-            className={`lg:col-span-7 flex-1 min-h-0 flex flex-col justify-between lg:justify-center gap-2 sm:gap-3 lg:py-2 lg:pl-4 ${getChildAnimClass(6, "right", "delay-150")}`}
+            className={`lg:col-span-7 flex-1 min-h-0 flex flex-col justify-start lg:justify-center gap-2 sm:gap-3 lg:py-2 lg:pl-4 ${getChildAnimClass(6, "right", "delay-150")}`}
           >
             <div className="space-y-1 sm:space-y-2 shrink-0">
-              <span className="inline-flex items-center px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[10px] sm:text-xs font-bold text-white">
+              <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[10px] sm:text-xs font-bold text-white">
                 Pertanyaan Umum
               </span>
-              <h3 className="text-sm sm:text-2xl font-extrabold text-[#0f2c56] leading-snug">
+              <h3 className="text-[13px] sm:text-2xl font-extrabold text-[#0f2c56] leading-snug">
                 Semua yang perlu Anda ketahui tentang Pasbana AI
               </h3>
             </div>
 
-            <div className="flex-1 min-h-0 lg:flex-initial flex flex-col justify-between lg:block gap-1.5 sm:space-y-2.5">
+            <div className="flex flex-col gap-1.5 sm:gap-2.5">
               {ACCORDION_ITEMS.map((item, idx) => {
                 const isOpen = openAccordionId === item.id;
                 return (
@@ -1229,11 +1229,11 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setOpenAccordionId(item.id)}
-                      className="w-full px-3.5 py-2 sm:px-5 sm:py-3.5 lg:py-4 flex items-center justify-between gap-2.5 sm:gap-4 text-left cursor-pointer"
+                      className="w-full px-2.5 py-1.5 sm:px-5 sm:py-3.5 lg:py-4 flex items-center justify-between gap-2 sm:gap-4 text-left cursor-pointer"
                     >
-                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                      <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
                         <span
-                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg font-mono text-[11px] sm:text-xs font-black flex items-center justify-center shrink-0 ${
+                          className={`w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg font-mono text-[10px] sm:text-xs font-black flex items-center justify-center shrink-0 ${
                             isOpen
                               ? "bg-[#ce2731] text-white"
                               : "bg-[#0f2c56] text-white"
@@ -1241,26 +1241,26 @@ export default function HomePage() {
                         >
                           0{idx + 1}
                         </span>
-                        <span className="text-[11px] sm:text-sm font-bold leading-snug text-[#0f2c56]">
+                        <span className="text-[10.5px] sm:text-sm font-bold leading-[1.25] sm:leading-snug text-[#0f2c56]">
                           {item.question}
                         </span>
                       </div>
                       <span
-                        className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-5 h-5 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                           isOpen
                             ? "bg-[#ce2731] text-white"
                             : "bg-white border border-slate-200 text-[#0f2c56]"
                         }`}
                       >
                         {isOpen ? (
-                          <Minus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <Minus className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
                         ) : (
-                          <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <Plus className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
                         )}
                       </span>
                     </button>
                     {isOpen && (
-                      <div className="px-3.5 pb-2.5 pl-11 pr-4 sm:px-5 sm:pb-4 sm:pl-[62px] sm:pr-10 text-[10.5px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">
+                      <div className="px-2.5 pb-2 pl-9 pr-3 sm:px-5 sm:pb-4 sm:pl-[62px] sm:pr-10 text-[10px] sm:text-sm text-slate-600 leading-[1.32] sm:leading-relaxed">
                         {item.answer}
                       </div>
                     )}
