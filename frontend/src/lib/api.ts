@@ -383,14 +383,65 @@ class ApiClient {
     return [];
   }
 
+  async syncSavedJobIds(): Promise<string[]> {
+    const localIds = this.getSavedJobIds();
+    const token = this.getToken();
+    if (!token || token.startsWith("demo-session-token")) {
+      return localIds;
+    }
+
+    try {
+      const res = await this.request<
+        string[] | { jobIds?: string[]; savedJobIds?: string[]; items?: Array<{ jobId: string }> }
+      >("/saved-jobs");
+
+      const remoteIds = Array.isArray(res)
+        ? res
+        : Array.isArray(res.jobIds)
+        ? res.jobIds
+        : Array.isArray(res.savedJobIds)
+        ? res.savedJobIds
+        : Array.isArray(res.items)
+        ? res.items.map((i) => i.jobId).filter(Boolean)
+        : null;
+
+      if (remoteIds && typeof window !== "undefined") {
+        localStorage.setItem("pasbana_saved_jobs", JSON.stringify(remoteIds));
+        window.dispatchEvent(new Event("pasbana:saved-jobs-updated"));
+        return remoteIds;
+      }
+    } catch {
+      // Tetap gunakan localStorage jika endpoint /saved-jobs belum tersedia atau sesi offline
+    }
+    return localIds;
+  }
+
   toggleSavedJob(jobId: string): string[] {
     if (typeof window !== "undefined") {
       const current = this.getSavedJobIds();
-      const updated = current.includes(jobId)
-        ? current.filter((id) => id !== jobId)
-        : [jobId, ...current];
+      const willSave = !current.includes(jobId);
+      const updated = willSave
+        ? [jobId, ...current]
+        : current.filter((id) => id !== jobId);
+
       localStorage.setItem("pasbana_saved_jobs", JSON.stringify(updated));
       window.dispatchEvent(new Event("pasbana:saved-jobs-updated"));
+
+      const token = this.getToken();
+      if (token && !token.startsWith("demo-session-token")) {
+        const req = willSave
+          ? this.request("/saved-jobs", {
+              method: "POST",
+              body: JSON.stringify({ jobId }),
+            })
+          : this.request(`/saved-jobs/${encodeURIComponent(jobId)}`, {
+              method: "DELETE",
+            });
+        req.catch(() => {
+          // Sinkronisasi backend bersifat best-effort agar UX bookmark tetap responsif
+        });
+      }
+
       return updated;
     }
     return [];

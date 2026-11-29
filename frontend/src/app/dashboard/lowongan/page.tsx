@@ -195,17 +195,19 @@ export default function LowonganCocokPage() {
     setSavedIds(api.getSavedJobIds());
 
     const loadAll = async () => {
-      const [recResult, appsResult] = await Promise.all([
+      const [recResult, appsResult, syncedSaved] = await Promise.all([
         api
           .getRecommendedJobs()
           .catch(() => api.getJobs().catch(() => DEFAULT_RECOMMENDED_JOBS)),
         api.getMyApplications().catch(() => []),
+        api.syncSavedJobIds().catch(() => api.getSavedJobIds()),
       ]);
 
       if (recResult && recResult.length > 0) {
         setJobs(recResult);
       }
       setApplications(appsResult);
+      setSavedIds(syncedSaved);
       setLoading(false);
     };
 

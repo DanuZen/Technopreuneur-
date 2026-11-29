@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { CVAnalysisResult } from "@/types";
+import { ModalShell } from "@/components/ui/modal-shell";
+
+const UPLOAD_CONSENT_KEY = "pasbana_upload_consent_v1";
 
 interface CVDropzoneProps {
   onAnalysisComplete?: (result: CVAnalysisResult) => void;
@@ -17,6 +21,8 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "uploading" | "extracting" | "scoring" | "completed" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [pendingConsentFile, setPendingConsentFile] = useState<File | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const validateFile = (selectedFile: File): boolean => {
@@ -40,13 +46,48 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
     return true;
   };
 
+  const hasUploadConsent = (): boolean => {
+    if (typeof window === "undefined") return true;
+    try {
+      return localStorage.getItem(UPLOAD_CONSENT_KEY) === "accepted";
+    } catch {
+      return false;
+    }
+  };
+
   const handleFiles = (files: FileList | null) => {
     if (files && files[0]) {
       const selectedFile = files[0];
       if (validateFile(selectedFile)) {
+        if (!hasUploadConsent()) {
+          setConsentChecked(false);
+          setPendingConsentFile(selectedFile);
+          return;
+        }
         setFile(selectedFile);
         startAnalysis(selectedFile);
       }
+    }
+  };
+
+  const handleConfirmUploadConsent = () => {
+    if (!consentChecked || !pendingConsentFile) return;
+    try {
+      localStorage.setItem(UPLOAD_CONSENT_KEY, "accepted");
+    } catch {
+      // ignore storage failure
+    }
+    const chosen = pendingConsentFile;
+    setPendingConsentFile(null);
+    setFile(chosen);
+    startAnalysis(chosen);
+  };
+
+  const handleCancelUploadConsent = () => {
+    setPendingConsentFile(null);
+    setConsentChecked(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -249,6 +290,92 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
           </div>
         )}
       </div>
+
+      <p className="text-[11px] text-slate-500 text-center flex flex-wrap items-center justify-center gap-1.5">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#0f2c56] shrink-0" />
+        <span>
+          Berkas CV diproses aman dengan sanitasi PII sesuai{" "}
+          <Link href="/privacy" className="font-bold text-[#0f2c56] hover:text-[#ce2731] underline">
+            Kebijakan Privasi
+          </Link>{" "}
+          &amp;{" "}
+          <Link href="/terms" className="font-bold text-[#0f2c56] hover:text-[#ce2731] underline">
+            Syarat Ketentuan
+          </Link>
+          .
+        </span>
+      </p>
+
+      {pendingConsentFile && (
+        <ModalShell
+          onClose={handleCancelUploadConsent}
+          ariaLabel="Persetujuan Pemrosesan Data CV (UU PDP)"
+          badge="Persetujuan UU PDP"
+          headerPills={
+            <>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                PII Masking
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                UU No. 27/2022
+              </span>
+            </>
+          }
+          title="Persetujuan Pemrosesan Berkas CV"
+          subtitle={`Berkas terpilih: ${pendingConsentFile.name}`}
+          size="md"
+          footer={
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handleCancelUploadConsent}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] text-xs font-bold cursor-pointer transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={!consentChecked}
+                onClick={handleConfirmUploadConsent}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold cursor-pointer transition-colors"
+              >
+                Setuju &amp; Analisis CV
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <div className="p-3.5 rounded-2xl bg-[#edf2f9] border border-slate-200/80 space-y-1.5 text-[#0f2c56]">
+              <p className="font-extrabold">Jaminan Perlindungan Data Anda:</p>
+              <ul className="list-disc pl-4 space-y-1 text-[11.5px] text-slate-700">
+                <li>Atribut sensitif (tanggal lahir, agama, status pernikahan, gender) disanitasi otomatis sebelum dianalisis AI.</li>
+                <li>Evaluasi bersifat pendampingan objektif berbasis 5 dimensi ATS.</li>
+                <li>Anda dapat menghapus dokumen CV maupun akun secara permanen kapan saja di menu Privasi &amp; CV.</li>
+              </ul>
+            </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consentChecked}
+                onChange={(e) => setConsentChecked(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-[#0f2c56] rounded cursor-pointer shrink-0"
+              />
+              <span className="text-[11.5px] font-medium text-[#0f2c56]">
+                Saya telah membaca dan menyetujui{" "}
+                <Link href="/privacy" className="font-bold text-[#ce2731] underline">
+                  Kebijakan Privasi
+                </Link>{" "}
+                serta{" "}
+                <Link href="/terms" className="font-bold text-[#ce2731] underline">
+                  Syarat &amp; Ketentuan
+                </Link>{" "}
+                pemrosesan dokumen CV Pasbana AI.
+              </span>
+            </label>
+          </div>
+        </ModalShell>
+      )}
     </div>
   );
 }

@@ -79,6 +79,16 @@ export function Footer() {
                   Tentang Proyek
                 </Link>
               </li>
+              <li>
+                <Link href="/privacy" className="hover:text-white transition">
+                  Kebijakan Privasi
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-white transition">
+                  Syarat &amp; Ketentuan
+                </Link>
+              </li>
             </ul>
           </div>
 

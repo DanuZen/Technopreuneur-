@@ -34,6 +34,7 @@ export default function JobsPage() {
 
   useEffect(() => {
     setSavedIds(api.getSavedJobIds());
+    api.syncSavedJobIds().then(setSavedIds).catch(() => {});
   }, []);
 
   const handleToggleSave = (jobId: string) => {

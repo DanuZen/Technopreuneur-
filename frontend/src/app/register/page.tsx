@@ -469,7 +469,15 @@ export default function RegisterPage() {
                     className="mt-0.5 w-4 h-4 accent-[#0f2c56] rounded border-slate-300 focus:ring-[#0f2c56] cursor-pointer"
                   />
                   <label htmlFor="pdp-consent" className="text-[11px] text-slate-600 leading-snug cursor-pointer">
-                    Saya menyetujui pemrosesan data profil/CV secara aman untuk evaluasi karir. Data Anda terlindungi dan dapat dihapus permanen kapan saja.
+                    Saya menyetujui{" "}
+                    <Link href="/privacy" className="text-[#0f2c56] font-bold hover:text-[#ce2731] underline">
+                      Kebijakan Privasi
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/terms" className="text-[#0f2c56] font-bold hover:text-[#ce2731] underline">
+                      Syarat Ketentuan
+                    </Link>{" "}
+                    pemrosesan data profil/CV secara aman (dapat dihapus permanen kapan saja).
                   </label>
                 </div>
                 <div className="flex items-center gap-1.5 text-[10.5px] text-emerald-700 font-semibold pl-6">

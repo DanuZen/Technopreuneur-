@@ -66,13 +66,13 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 - [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Muhammad Gilang Ramadhan]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Florensius Panca Gati]**
 - [ ] Pendaftaran API Key Jooble Publisher API untuk agregasi lowongan kerja **[PIC: Florensius Panca Gati]**
-- [ ] Setup board manajemen tugas (GitHub Projects / Trello / Linear) **[PIC: Wira Fikri Ramadanu]**
+- [ ] Setup board manajemen tugas di platform web (GitHub Projects / Trello / Linear) — *template backlog siap impor tersedia di `docs/backlog-board.csv`* **[PIC: Wira Fikri Ramadanu]**
 
 ---
 
 ### 2.3 Dokumen Legal, Privasi & Kepatuhan UU PDP
-- [ ] Draf teks Kebijakan Privasi (*Privacy Policy*) & Syarat Ketentuan (*ToS*) berstandar UU PDP **[PIC: Muhammad Gilang Ramadhan & Wira Fikri Ramadanu]**
-- [ ] Draf formulir persetujuan eksplisit (*Consent Form*) saat pertama kali pengguna mengunggah CV **[PIC: Wira Fikri Ramadanu]**
+- [x] Draf & halaman Kebijakan Privasi (`/privacy`) serta Syarat Ketentuan (`/terms`) berstandar UU PDP No. 27/2022 *(siap review final)* **[PIC: Muhammad Gilang Ramadhan & Wira Fikri Ramadanu]**
+- [x] Formulir persetujuan eksplisit (*Consent Form* via `ModalShell`) saat pertama kali pengguna mengunggah CV di `frontend/src/components/cv/cv-dropzone.tsx` **[PIC: Wira Fikri Ramadanu]**
 - [ ] Aturan moderasi konten lowongan kerja untuk mencegah loker palsu/penipuan **[PIC: Muhammad Gilang Ramadhan]**
 - [ ] Surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI **[PIC: Seluruh Tim]**
 
@@ -290,14 +290,14 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 
 ---
 
-### 5.2 Tugas yang Belum Dikerjakan — Wira Fikri Ramadanu (Danu) — *Frontend Lead* (`frontend/`)
+### 5.2 Status Tugas — Wira Fikri Ramadanu (Danu) — *Frontend Lead* (`frontend/`)
 
-| Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
+| Prioritas | Status | Tugas yang Dikerjakan | Keterangan / Berkas Terkait |
 | :--- | :---: | :--- | :--- |
-| **Tinggi (Kode)** | [ ] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Ganti penyimpanan lokal `localStorage` pada `getSavedJobIds()` & `toggleSavedJob()` di `frontend/src/lib/api.ts` agar memanggil `GET/POST/DELETE /api/saved-jobs` begitu endpoint Gilang siap. |
-| **Tinggi (Legal UI)** | [ ] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Buat halaman `/privacy` & `/terms` bersama draf dari Gilang, serta tambahkan formulir/modal persetujuan (*Consent Form*) sebelum unggah CV pertama kali di `frontend/src/components/evaluate/cv-dropzone.tsx`. |
-| **Sedang (Deploy)** | [ ] | **Deployment Frontend ke Vercel & Audit Produksi** | Set `NEXT_PUBLIC_API_URL`, verifikasi `npm run build` bebas error, dan uji responsivitas mobile (`360px–430px`) serta alur 3 role di lingkungan staging. |
-| **Pendukung** | [ ] | **Setup Board Manajemen Tugas** | Siapkan board tracking sprint/backlog tim di GitHub Projects / Trello / Linear. |
+| **Tinggi (Kode)** | [x] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Selesai di sisi frontend: `syncSavedJobIds()` (`GET /saved-jobs`) & `toggleSavedJob()` (`POST/DELETE /saved-jobs/:jobId`) di `frontend/src/lib/api.ts`, dihubungkan ke `dashboard/lowongan/page.tsx` & `jobs/page.tsx` dengan *fallback* aman ke `localStorage` sambil menunggu endpoint Gilang aktif. |
+| **Tinggi (Legal UI)** | [x] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Halaman `/privacy` (`frontend/src/app/privacy/page.tsx`) & `/terms` (`frontend/src/app/terms/page.tsx`) selesai beserta tautan di footer, `/register`, dan `sitemap.ts`, serta modal *Consent Form* (`pasbana_upload_consent_v1`) di `frontend/src/components/cv/cv-dropzone.tsx`. |
+| **Sedang (Deploy)** | [ ] | **Deployment Frontend ke Vercel & Audit Staging** | **Sebagian selesai:** `frontend/.env.example`, `next.config.mjs`, `tsc --noEmit`, dan `npm run build` sudah terverifikasi lolos lokal (20 halaman/route). **Tersisa (eksternal):** push ke Vercel dengan `NEXT_PUBLIC_API_URL` produksi setelah `backend-api` Gilang live, lalu uji responsivitas mobile (`360px–430px`) & alur 3 role di staging. |
+| **Pendukung** | [ ] | **Setup Board Manajemen Tugas (Platform Web)** | **Sebagian selesai:** daftar backlog tim siap impor tersedia di `docs/backlog-board.csv`. **Tersisa (eksternal):** impor file CSV tersebut ke GitHub Projects / Trello / Linear. |
 
 ---
 
