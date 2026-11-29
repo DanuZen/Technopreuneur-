@@ -66,7 +66,6 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 - [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Muhammad Gilang Ramadhan]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Florensius Panca Gati]**
 - [ ] Pendaftaran API Key Jooble Publisher API untuk agregasi lowongan kerja **[PIC: Florensius Panca Gati]**
-- [ ] Setup board manajemen tugas di platform web (GitHub Projects / Trello / Linear) — *template backlog siap impor tersedia di `docs/backlog-board.csv`* **[PIC: Wira Fikri Ramadanu]**
 
 ---
 
@@ -297,7 +296,6 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Tinggi (Kode)** | [x] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Selesai di sisi frontend: `syncSavedJobIds()` (`GET /saved-jobs`) & `toggleSavedJob()` (`POST/DELETE /saved-jobs/:jobId`) di `frontend/src/lib/api.ts`, dihubungkan ke `dashboard/lowongan/page.tsx` & `jobs/page.tsx` dengan *fallback* aman ke `localStorage` sambil menunggu endpoint Gilang aktif. |
 | **Tinggi (Legal UI)** | [x] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Halaman `/privacy` (`frontend/src/app/privacy/page.tsx`) & `/terms` (`frontend/src/app/terms/page.tsx`) selesai beserta tautan di footer, `/register`, dan `sitemap.ts`, serta modal *Consent Form* (`pasbana_upload_consent_v1`) di `frontend/src/components/cv/cv-dropzone.tsx`. |
 | **Sedang (Deploy)** | [x] | **Deployment Frontend ke Vercel & Persiapan Produksi** | Sudah di-deploy ke Vercel; `frontend/.env.example`, `next.config.mjs`, `tsc --noEmit`, dan `npm run build` terverifikasi lolos. *(Tinggal update `NEXT_PUBLIC_API_URL` / `BACKEND_API_URL` di Vercel + uji staging mobile `360px–430px` setelah `backend-api` Gilang live)* |
-| **Pendukung** | [ ] | **Setup Board Manajemen Tugas (Platform Web)** | **Sebagian selesai:** daftar backlog tim siap impor tersedia di `docs/backlog-board.csv`. **Tersisa (eksternal):** impor file CSV tersebut ke GitHub Projects / Trello / Linear. |
 
 ---
 
