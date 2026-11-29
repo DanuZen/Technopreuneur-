@@ -1213,7 +1213,7 @@ export default function HomePage() {
               <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[10px] sm:text-xs font-bold text-white">
                 Pertanyaan Umum
               </span>
-              <h3 className="text-[13px] sm:text-2xl font-extrabold text-[#0f2c56] leading-snug">
+              <h3 className="hidden sm:block text-2xl font-extrabold text-[#0f2c56] leading-snug">
                 Semua yang perlu Anda ketahui tentang Pasbana AI
               </h3>
             </div>
