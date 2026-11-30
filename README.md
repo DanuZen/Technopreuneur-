@@ -17,8 +17,8 @@
 
 ## Arsitektur Singkat
 Repositori ini terdiri atas 3 layanan utama:
-1. **`frontend/`** — Aplikasi web Next.js 14 (`React 18`, `TypeScript`, `Tailwind CSS`, `Lucide React`) untuk 3 role (`jobseeker`, `employer`, `admin`).
-2. **`backend-api/`** — REST API Express.js (`Node.js`, `TypeScript`, JWT + RBAC, `bcryptjs`, `helmet`, `multer`, `pg`) dengan skema PostgreSQL + `pgvector` (`backend-api/sql/schema.sql`) dan fallback otomatis ke penyimpanan lokal `local-json-vault` (`backend-api/data/db.json`).
+1. **`frontend/`** — Aplikasi web Next.js 14 (`React 18`, `TypeScript`, `Tailwind CSS`, `Lucide React`) dengan **Route Guard Redirect** untuk 3 role (`jobseeker`, `employer`, `admin`).
+2. **`backend-api/`** — REST API Express.js (`Node.js`, `TypeScript`, **Prisma ORM 6.19**, JWT + RBAC, `bcryptjs`, `helmet`, `express-rate-limit`, `multer`) yang terhubung ke **Supabase PostgreSQL (`pgvector` + RLS aktif pada 12 tabel)** dengan fallback otomatis ke `local-json-vault` (`backend-api/data/db.json`), dukungan *pre-signed URL* Storage (`storageService.ts`), bookmark `/api/saved-jobs`, dan moderasi anti-loker palsu.
 3. **`backend-ai/`** — Layanan AI FastAPI (`Python 3.11 / 3.12`, `pdfplumber`, `python-docx`, `google-genai`) untuk ekstraksi CV, deteksi PDF hasil scan, penilaian ATS 5 dimensi, sanitasi PII (UU PDP), chatbot konsultasi CV, embedding 1536-dimensi, dan pencocokan dua tahap (*Stage 2*).
 
 ---
@@ -52,7 +52,7 @@ cd ..
 **b. Backend API (`backend-api/`):**
 ```bash
 cd backend-api
-npm install
+npm install   # otomatis menjalankan postinstall: prisma generate
 cd ..
 ```
 
@@ -68,13 +68,13 @@ Salin masing-masing berkas contoh tanpa membagikan API key atau secret ke reposi
 * **`backend-ai/.env`** (dari `backend-ai/.env.example`):
   Isi `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`, `INTERNAL_TOKEN` (token acak internal), dan `LLM_ALLOW_MOCK=false`.
 * **`backend-api/.env`** (dari `backend-api/.env.example`):
-  Isi `PORT=5000`, `JWT_SECRET`, `AI_SERVICE_URL=http://127.0.0.1:8000`, dan `AI_INTERNAL_TOKEN` (**harus sama** dengan `INTERNAL_TOKEN` di `backend-ai/.env`). Isi `DATABASE_URL` jika memakai PostgreSQL.
+  Isi `PORT=5000`, `DATABASE_URL` (PostgreSQL Supabase), `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET=careermatch-cv-vault`, `AI_SERVICE_URL=http://127.0.0.1:8000`, dan `AI_INTERNAL_TOKEN` (**harus sama** dengan `INTERNAL_TOKEN` di `backend-ai/.env`).
 * **`frontend/.env.local`** (dari `frontend/.env.example`):
   Pastikan `NEXT_PUBLIC_API_URL=http://localhost:5000/api` dan `BACKEND_API_URL=http://localhost:5000/api`.
 
 ### 5. Inisialisasi Database / Data Contoh
-* **Mode lokal (`local-json-vault`):** Tidak perlu migrasi manual; `backend-api` otomatis membuat data seed awal (akun demo, profil, perusahaan, lowongan) di `backend-api/data/db.json` saat pertama dijalankan.
-* **Mode PostgreSQL (`pgvector`):** Jalankan skrip [`backend-api/sql/schema.sql`](backend-api/sql/schema.sql) pada database target.
+* **Mode Supabase PostgreSQL (`PrismaClient` + RLS):** Jalankan `npx prisma migrate deploy` di `backend-api/` (memastikan skema 12 tabel + RLS sinkron). Saat `backend-api` dijalankan, `initDataStore()` otomatis melakukan *seeding* awal bila database masih kosong.
+* **Mode offline (`local-json-vault`):** Jika `DATABASE_URL` tidak terjangkau, `backend-api` otomatis beralih ke `backend-api/data/db.json`.
 
 ### 6. Menjalankan Seluruh Layanan
 Buka 3 terminal terpisah:
