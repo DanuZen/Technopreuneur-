@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AppSidebar } from "./app-sidebar";
 import { AppHeader } from "./app-header";
 import { Navbar } from "./navbar";
 import { Footer } from "./footer";
+import { DashboardPageSkeleton } from "@/components/ui/dashboard-skeleton";
+import {
+  isRoleDashboardPath,
+  getDashboardAuthRedirect,
+} from "@/lib/routes";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -13,15 +18,32 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+  const [authorizedDashboardPath, setAuthorizedDashboardPath] = useState<string | null>(null);
+
+  const requiresRoleDashboardGuard = isRoleDashboardPath(pathname);
 
   // Bagian side ini aktif ketika dalam ruang kerja (/[role]/dashboard, /evaluate, /onboarding, dan /dashboard)
   const isDashboardWorkspace =
-    /^\/(user|company|admin)\/dashboard(\/|$)/.test(pathname) ||
+    requiresRoleDashboardGuard ||
     pathname.startsWith("/evaluate") ||
     pathname.startsWith("/onboarding") ||
     pathname.startsWith("/dashboard");
+
+  useEffect(() => {
+    if (!requiresRoleDashboardGuard) return;
+
+    const redirectTarget = getDashboardAuthRedirect(pathname);
+    if (redirectTarget) {
+      setAuthorizedDashboardPath(null);
+      router.replace(redirectTarget);
+      return;
+    }
+
+    setAuthorizedDashboardPath(pathname);
+  }, [pathname, requiresRoleDashboardGuard, router]);
 
   useEffect(() => {
     try {
@@ -145,6 +167,17 @@ export function AppShell({ children }: AppShellProps) {
           />
           <main className="flex-1">{children}</main>
           <Footer />
+        </div>
+      </div>
+    );
+  }
+
+  // Tahan render shell dashboard selama pemeriksaan sesi atau proses redirect pada /[role]/dashboard
+  if (requiresRoleDashboardGuard && authorizedDashboardPath !== pathname) {
+    return (
+      <div className="min-h-dvh w-full bg-[#edf2f9] p-2 sm:p-4 text-primary font-sans">
+        <div className="min-h-[calc(100dvh-1rem)] sm:min-h-[calc(100dvh-2rem)] rounded-[24px] lg:rounded-[32px] bg-[#fefefd] shadow-xl shadow-primary/5">
+          <DashboardPageSkeleton />
         </div>
       </div>
     );
