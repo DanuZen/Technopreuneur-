@@ -1,13 +1,13 @@
-# Pasbana AI: Design System & Style Guide
+# Pasbana: Design System & Style Guide
 
-Panduan desain visual, komponen antarmuka (UI), prinsip aksesibilitas, dan standar komunikasi (*tone of voice*) untuk platform **Pasbana AI**.
+Panduan desain visual, komponen antarmuka (UI), prinsip aksesibilitas, dan standar komunikasi (*tone of voice*) untuk platform **Pasbana**.
 
 ---
 
 ## 1. Identitas Brand & Prinsip Desain
 
 ### 1.1 Brand Identity & Filosofi Nama
-- **Nama Brand Resmi:** Pasbana (Pasbana AI)
+- **Nama Brand Resmi:** Pasbana
 - **Asal-Usul & Makna Nama:** Berasal dari ungkapan bahasa Minang *"pas bana"* yang bermakna *"sangat pas"* atau *"sangat cocok"*. Filosofi ini menjadi inti dari setiap solusi: mempertemukan potensi terbaik pencari kerja dengan kebutuhan spesifik industri secara presisi.
 - **Esensi Produk (Tagline):** *Karir yang Baik Dimulai dari Pertemuan yang Pas Bana.*
 - **Karakter Visual:** Modern, bersih, terpercaya, humanis, dan berorientasi data tanpa kesan kaku atau mengintimidasi.
@@ -22,7 +22,7 @@ Panduan desain visual, komponen antarmuka (UI), prinsip aksesibilitas, dan stand
 
 ## 2. Palet Warna (Color System)
 
-Sistem warna resmi Pasbana AI berakar pada tiga pilar warna identitas dengan rasio kontras tinggi (WCAG AA/AAA):
+Sistem warna resmi Pasbana berakar pada tiga pilar warna identitas dengan rasio kontras tinggi (WCAG AA/AAA):
 
 ### 2.1 Brand Core Colors
 | Peran Warna | Hex Code | Token Tailwind | Karakter & Penggunaan |
@@ -59,7 +59,7 @@ Digunakan khusus untuk indikator visual skor CV dan tingkat kecocokan lowongan:
 
 ## 3. Tipografi (Typography)
 
-Sistem tipografi resmi Pasbana AI memadukan dua keluarga font modern: **Poppins** untuk judul yang berkarakter ramah dan berani, serta **Plus Jakarta Sans** untuk kenyamanan membaca teks antarmuka.
+Sistem tipografi resmi Pasbana memadukan dua keluarga font modern: **Poppins** untuk judul yang berkarakter ramah dan berani, serta **Plus Jakarta Sans** untuk kenyamanan membaca teks antarmuka.
 
 - **Heading & Display Font:** `Poppins` (Google Fonts: weights 500, 600, 700, 800) untuk seluruh elemen judul (H1, H2, H3, H4), tombol aksi, dan display banner.
 - **Body & Interface Font:** `Plus Jakarta Sans` (Google Fonts: weights 400, 500, 600, 700) untuk teks body, deskripsi lowongan, formulir input, dan kartu informasi.

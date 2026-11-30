@@ -1,4 +1,4 @@
-# Dokumentasi Kontrak API & Panduan Tim Backend - Pasbana AI
+# Dokumentasi Kontrak API & Panduan Tim Backend - Pasbana
 
 Dokumen ini menjadi acuan kontrak REST API antara *frontend* Next.js ([api.ts](../frontend/src/lib/api.ts)) dan layanan *backend*.
 

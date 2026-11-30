@@ -326,7 +326,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Tinggi (Runtime & RLS)** | [x] | **Koneksi Supabase via `PrismaClient` & Kebijakan RLS** | Selesai & terverifikasi: `src/config/prisma.ts`, `src/store/prismaStore.ts`, `dataStore.ts` terhubung ke Supabase (`pgvector`), plus RLS aktif pada seluruh 12 tabel `public`. *(Item over-engineering dicatat di `docs/future.md`.)* |
 | **Tinggi (Infra File)** | [ ] | **Bucket Privat Supabase Storage & *Service Role Key*** | Kode `storageService.ts` + endpoint `GET /api/cvs/:id/download-url` (signed URL 15 menit) & fallback lokal sudah siap. **Tersisa (eksternal):** buat bucket privat `careermatch-cv-vault` di Dashboard Supabase dan isi `SUPABASE_SERVICE_ROLE_KEY`. |
 | **Sedang (Deploy)** | [ ] | **Deploy Produksi `backend-api` (plus Sentry / Resend opsional)** | `backend-api/Dockerfile`, `Procfile`, `render.yaml`, dan `.env.example` sudah siap. **Tersisa (eksternal):** deploy ke Render/Railway & isi DSN Sentry/Resend bila diperlukan. |
-| **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Teks `/privacy` & `/terms` sudah diaudit selaras UU PDP No. 27/2022 & brand `Pasbana AI`; tinggal pengesahan akhir bersama tim.)* |
+| **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Teks `/privacy` & `/terms` sudah diaudit selaras UU PDP No. 27/2022 & brand `Pasbana`; tinggal pengesahan akhir bersama tim.)* |
 
 ---
 

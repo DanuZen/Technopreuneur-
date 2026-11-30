@@ -1,6 +1,6 @@
-# Dokumentasi Detail Alur & Tugas Tiap Role - Pasbana AI
+# Dokumentasi Detail Alur & Tugas Tiap Role - Pasbana
 
-Dokumen ini menjelaskan secara terperinci kondisi teknis layanan, alur kerja (*workflow*), tugas utama, batasan wewenang, serta pemetaan halaman antarmuka untuk ketiga *role* pada platform **Pasbana AI**: **Jobseeker**, **Company (Employer)**, dan **Admin**.
+Dokumen ini menjelaskan secara terperinci kondisi teknis layanan, alur kerja (*workflow*), tugas utama, batasan wewenang, serta pemetaan halaman antarmuka untuk ketiga *role* pada platform **Pasbana**: **Jobseeker**, **Company (Employer)**, dan **Admin**.
 
 ---
 
