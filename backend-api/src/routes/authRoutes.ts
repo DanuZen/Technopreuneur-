@@ -78,7 +78,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
         website: legality?.website || "",
         city: legality?.location || "Indonesia",
         keywords: legality?.keywords || "",
-        description: "Mitra perusahaan terdaftar di ekosistem Pasbana AI.",
+        description: "Mitra perusahaan terdaftar di ekosistem Pasbana.",
         nib: legality?.nib || "",
         npwp: legality?.npwp || "",
         legalityDoc:

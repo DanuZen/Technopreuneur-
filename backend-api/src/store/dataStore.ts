@@ -189,7 +189,7 @@ function buildInitialSeed(): DatabaseState {
     },
     experiences: [
       {
-        title: "Frontend Lead - Proyek Pasbana AI",
+        title: "Frontend Lead - Proyek Pasbana",
         organization: "Universitas Negeri Padang",
         period: "2025 - 2026",
         description:
@@ -230,7 +230,7 @@ function buildInitialSeed(): DatabaseState {
       },
       {
         id: "usr-3",
-        name: "Admin Pasbana AI",
+        name: "Admin Pasbana",
         email: "admin@pasbana.ai",
         passwordHash: defaultHash,
         role: "admin",
