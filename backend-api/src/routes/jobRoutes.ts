@@ -11,6 +11,7 @@ import {
   embedTextsWithBackendAi,
   rankJobsWithBackendAi,
 } from "../services/aiService";
+import { moderateJobPosting } from "../utils/jobModeration";
 
 const router = Router();
 
@@ -144,6 +145,11 @@ router.post(
       req.body || {};
     if (!title) {
       return res.status(400).json({ message: "Judul posisi lowongan wajib diisi." });
+    }
+
+    const moderation = moderateJobPosting({ title, description });
+    if (!moderation.allowed) {
+      return res.status(400).json({ message: moderation.reason });
     }
 
     const companyKw = company.keywords

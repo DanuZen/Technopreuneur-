@@ -6,6 +6,7 @@ import {
 } from "../middlewares/auth";
 import { getDb, saveDb } from "../store/dataStore";
 import { embedTextsWithBackendAi } from "../services/aiService";
+import { moderateJobPosting } from "../utils/jobModeration";
 
 const router = Router();
 
@@ -67,6 +68,11 @@ router.post(
     const { title, location, type, description } = req.body || {};
     if (!title || !String(title).trim()) {
       return res.status(400).json({ message: "Nama posisi lowongan wajib diisi." });
+    }
+
+    const moderation = moderateJobPosting({ title, description });
+    if (!moderation.allowed) {
+      return res.status(400).json({ message: moderation.reason });
     }
 
     const rawType = String(type || "Full-time").toLowerCase();

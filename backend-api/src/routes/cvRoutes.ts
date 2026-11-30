@@ -15,6 +15,12 @@ import {
   analyzeTextWithBackendAi,
   chatCvWithBackendAi,
 } from "../services/aiService";
+import {
+  createSignedCvUrl,
+  deleteStoredCvObject,
+  storeCvBuffer,
+} from "../services/storageService";
+import { cvChatLimiter, cvUploadLimiter } from "../middlewares/rateLimiter";
 import { buildDocxFromLines } from "../utils/docxBuilder";
 
 const router = Router();
@@ -41,6 +47,7 @@ function resolveOptionalUser(req: AuthenticatedRequest): AuthUserPayload | null 
 // POST /api/cvs/upload (Terhubung ke backend-ai /internal/v1/cv/analyze)
 router.post(
   "/upload",
+  cvUploadLimiter,
   upload.single("cv"),
   async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -77,11 +84,15 @@ router.post(
         ? db.users.find((u) => u.id === optUser.userId)
         : db.users[0];
 
-      // Simpan salinan berkas ke vault lokal
+      // Simpan salinan berkas ke Supabase Storage privat (fallback ke vault lokal)
       const cvId = `cv-${Date.now()}`;
       const safeFileName = `${cvId}${ext}`;
-      const savedPath = path.join(UPLOADS_DIR, safeFileName);
-      fs.writeFileSync(savedPath, file.buffer);
+      const storedObj = await storeCvBuffer({
+        objectName: `${dbUser?.id || "usr-1"}/${safeFileName}`,
+        buffer: file.buffer,
+        contentType: file.mimetype || "application/octet-stream",
+      });
+      const savedPath = storedObj.storedPath;
 
       // Panggil layanan backend-ai
       const mapped = await analyzeCvWithBackendAi({
@@ -263,6 +274,7 @@ function getRoleBenchmarkSkills(targetRoleRaw: string): string[] {
 // POST /api/cvs/from-questionnaire (Bangun .docx standar ATS -> evaluasi substansi berbasis Target Posisi)
 router.post(
   "/from-questionnaire",
+  cvUploadLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const data = req.body || {};
@@ -305,8 +317,13 @@ router.post(
 
       const docxBuffer = buildDocxFromLines(lines);
       const cvId = `cv-gen-${Date.now()}`;
-      const savedPath = path.join(UPLOADS_DIR, `${cvId}.docx`);
-      fs.writeFileSync(savedPath, docxBuffer);
+      const storedObj = await storeCvBuffer({
+        objectName: `${userId}/${cvId}.docx`,
+        buffer: docxBuffer,
+        contentType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const savedPath = storedObj.storedPath;
 
       const techSkills = String(data.technicalSkills || "")
         .split(",")
@@ -580,7 +597,7 @@ router.post(
 );
 
 // POST /api/cvs/chat (Konsultasi Chatbot Evaluasi CV terhubung ke backend-ai /internal/v1/cv/chat)
-router.post("/chat", async (req: AuthenticatedRequest, res: Response) => {
+router.post("/chat", cvChatLimiter, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const {
       cvId,
@@ -645,11 +662,11 @@ router.get("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
   return res.json(list);
 });
 
-// DELETE /api/cvs/:id (UU PDP Right to be Forgotten)
-router.delete(
-  "/:id",
+// GET /api/cvs/:id/download-url (Pre-signed URL 15 menit untuk berkas CV privat)
+router.get(
+  "/:id/download-url",
   authenticateJWT,
-  (req: AuthenticatedRequest, res: Response) => {
+  async (req: AuthenticatedRequest, res: Response) => {
     const db = getDb();
     const target = db.cvs.find(
       (c) => c.cvId === req.params.id && c.userId === req.user?.userId
@@ -657,9 +674,34 @@ router.delete(
     if (!target) {
       return res.status(404).json({ message: "Dokumen CV tidak ditemukan." });
     }
-    if (target.storedFilePath && fs.existsSync(target.storedFilePath)) {
-      fs.unlinkSync(target.storedFilePath);
+
+    const signedUrl = await createSignedCvUrl(target.storedFilePath, 900);
+    if (signedUrl) {
+      return res.json({ signedUrl, expiresInSeconds: 900, storage: "supabase" });
     }
+
+    return res.json({
+      signedUrl: null,
+      storage: "local",
+      fileName: target.fileName || `${target.cvId}.pdf`,
+      message: "Berkas tersimpan pada vault lokal privat.",
+    });
+  }
+);
+
+// DELETE /api/cvs/:id (UU PDP Right to be Forgotten)
+router.delete(
+  "/:id",
+  authenticateJWT,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const db = getDb();
+    const target = db.cvs.find(
+      (c) => c.cvId === req.params.id && c.userId === req.user?.userId
+    );
+    if (!target) {
+      return res.status(404).json({ message: "Dokumen CV tidak ditemukan." });
+    }
+    await deleteStoredCvObject(target.storedFilePath);
     db.cvs = db.cvs.filter((c) => c.cvId !== target.cvId);
     saveDb(db);
     return res.json({ success: true, message: "Dokumen CV dan embedding berhasil dihapus permanen." });

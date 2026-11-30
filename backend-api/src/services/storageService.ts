@@ -1,0 +1,149 @@
+import fs from "fs";
+import path from "path";
+import { UPLOADS_DIR } from "../store/dataStore";
+
+function getSupabaseStorageConfig() {
+  const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
+  const bucket = process.env.STORAGE_BUCKET || "careermatch-cv-vault";
+  const enabled =
+    url.startsWith("https://") &&
+    !url.includes("your-") &&
+    key.length > 20 &&
+    !key.includes("your");
+  return { url, key, bucket, enabled };
+}
+
+export interface StoredObjectResult {
+  storedPath: string;
+  storageType: "supabase" | "local";
+}
+
+/**
+ * Menyimpan berkas CV ke Supabase Storage privat (jika kredensial memiliki izin)
+ * serta menjaga salinan vault lokal agar proses tetap berjalan di lingkungan offline.
+ */
+export async function storeCvBuffer(params: {
+  objectName: string;
+  buffer: Buffer;
+  contentType: string;
+}): Promise<StoredObjectResult> {
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+  const localPath = path.join(UPLOADS_DIR, path.basename(params.objectName));
+  fs.writeFileSync(localPath, params.buffer);
+
+  const cfg = getSupabaseStorageConfig();
+  if (cfg.enabled) {
+    try {
+      const res = await fetch(
+        `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${params.objectName}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`,
+            "Content-Type": params.contentType || "application/octet-stream",
+            "x-upsert": "true",
+          },
+          body: new Uint8Array(params.buffer),
+        }
+      );
+      if (res.ok) {
+        return {
+          storedPath: `supabase://${cfg.bucket}/${params.objectName}`,
+          storageType: "supabase",
+        };
+      }
+    } catch {
+      // fallback ke vault lokal
+    }
+  }
+
+  return { storedPath: localPath, storageType: "local" };
+}
+
+/**
+ * Membuat pre-signed URL berdurasi 15 menit (900 detik) untuk berkas di Supabase Storage.
+ */
+export async function createSignedCvUrl(
+  storedPath?: string,
+  expiresInSeconds = 900
+): Promise<string | null> {
+  if (!storedPath || !storedPath.startsWith("supabase://")) return null;
+  const cfg = getSupabaseStorageConfig();
+  if (!cfg.enabled) return null;
+
+  const withoutPrefix = storedPath.replace("supabase://", "");
+  const slashIdx = withoutPrefix.indexOf("/");
+  if (slashIdx < 0) return null;
+
+  const bucket = withoutPrefix.slice(0, slashIdx);
+  const objectPath = withoutPrefix.slice(slashIdx + 1);
+
+  try {
+    const res = await fetch(
+      `${cfg.url}/storage/v1/object/sign/${encodeURIComponent(bucket)}/${objectPath}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ expiresIn: expiresInSeconds }),
+      }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { signedURL?: string };
+    if (!data?.signedURL) return null;
+    return data.signedURL.startsWith("http")
+      ? data.signedURL
+      : `${cfg.url}/storage/v1${data.signedURL}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Menghapus berkas CV dari Supabase Storage maupun vault lokal. */
+export async function deleteStoredCvObject(storedPath?: string): Promise<void> {
+  if (!storedPath) return;
+
+  if (storedPath.startsWith("supabase://")) {
+    const withoutPrefix = storedPath.replace("supabase://", "");
+    const slashIdx = withoutPrefix.indexOf("/");
+    if (slashIdx >= 0) {
+      const bucket = withoutPrefix.slice(0, slashIdx);
+      const objectPath = withoutPrefix.slice(slashIdx + 1);
+      const localMirror = path.join(UPLOADS_DIR, path.basename(objectPath));
+      if (fs.existsSync(localMirror)) {
+        fs.unlinkSync(localMirror);
+      }
+
+      const cfg = getSupabaseStorageConfig();
+      if (cfg.enabled) {
+        try {
+          await fetch(
+            `${cfg.url}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`,
+            {
+              method: "DELETE",
+              headers: {
+                apikey: cfg.key,
+                Authorization: `Bearer ${cfg.key}`,
+              },
+            }
+          );
+        } catch {
+          // ignore remote storage errors during cleanup
+        }
+      }
+    }
+    return;
+  }
+
+  if (fs.existsSync(storedPath)) {
+    fs.unlinkSync(storedPath);
+  }
+}

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { getDb, saveDb, UserRole } from "../store/dataStore";
 import { authenticateJWT, AuthenticatedRequest } from "../middlewares/auth";
+import { authLimiter } from "../middlewares/rateLimiter";
 
 const router = Router();
 
@@ -12,7 +13,7 @@ function signToken(payload: { userId: string; email: string; role: UserRole }): 
 }
 
 // POST /api/auth/register
-router.post("/register", async (req: Request, res: Response) => {
+router.post("/register", authLimiter, async (req: Request, res: Response) => {
   try {
     const { name, email, password, role, pdpConsent, legality } = req.body || {};
 
@@ -117,7 +118,7 @@ router.post("/register", async (req: Request, res: Response) => {
 });
 
 // POST /api/auth/login
-router.post("/login", async (req: Request, res: Response) => {
+router.post("/login", authLimiter, async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body || {};
     if (!email || !password) {
