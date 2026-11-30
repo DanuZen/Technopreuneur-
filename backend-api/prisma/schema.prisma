@@ -1,0 +1,247 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String     @id @db.VarChar(64)
+  name               String     @db.VarChar(150)
+  email              String     @unique @db.VarChar(180)
+  passwordHash       String     @map("password_hash") @db.Text
+  role               String     @db.VarChar(20)
+  pdpConsent         Boolean    @default(true) @map("pdp_consent")
+  hasCompletedCvCheck Boolean   @default(false) @map("has_completed_cv_check")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  consents           Consent[]
+  profile            Profile?
+  cvs                Cv[]
+  ownedCompanies     Company[]  @relation("CompanyOwner")
+  applications       Application[]
+  savedJobs          SavedJob[]
+  aiUsageLogs        AiUsageLog[]
+
+  @@map("users")
+}
+
+model Consent {
+  id            String   @id @default(cuid()) @db.VarChar(64)
+  userId        String   @map("user_id") @db.VarChar(64)
+  consentType   String   @map("consent_type") @db.VarChar(80)
+  policyVersion String   @map("policy_version") @db.VarChar(80)
+  acceptedAt    DateTime @default(now()) @map("accepted_at") @db.Timestamptz(6)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("consents")
+}
+
+model Profile {
+  userId          String   @id @map("user_id") @db.VarChar(64)
+  fullName        String   @map("full_name") @db.VarChar(150)
+  headline        String?  @db.VarChar(180)
+  contactEmail    String?  @map("contact_email") @db.VarChar(180)
+  city            String?  @db.VarChar(120)
+  seniorityLevel  String?  @map("seniority_level") @db.VarChar(80)
+  summary         String?  @db.Text
+  skills          Json     @default("{\"technical\":[],\"soft\":[],\"tools\":[]}") @db.JsonB
+  experiences     Json     @default("[]") @db.JsonB
+  education       Json     @default("[]") @db.JsonB
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Cv {
+  id             String     @id @db.VarChar(64)
+  userId         String     @map("user_id") @db.VarChar(64)
+  fileName       String?    @map("file_name") @db.VarChar(255)
+  filePath       String?    @map("file_path") @db.Text
+  source         String     @db.VarChar(20)
+  status         String     @default("uploaded") @db.VarChar(20)
+  cvTextExcerpt  String?    @map("cv_text_excerpt") @db.Text
+  createdAt      DateTime   @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cvProfile      CvProfile?
+  applications   Application[]
+
+  @@index([userId])
+  @@map("cvs")
+}
+
+model CvProfile {
+  id               String                  @id @default(cuid()) @db.VarChar(64)
+  cvId             String                  @unique @map("cv_id") @db.VarChar(64)
+  fullName         String?                 @map("full_name") @db.VarChar(150)
+  headline         String?                 @db.VarChar(180)
+  contactEmail     String?                 @map("contact_email") @db.VarChar(180)
+  city             String?                 @db.VarChar(120)
+  summary          String?                 @db.Text
+  skills           Json                    @default("{\"technical\":[],\"soft\":[],\"tools\":[]}") @db.JsonB
+  experiences      Json                    @default("[]") @db.JsonB
+  education        Json                    @default("[]") @db.JsonB
+  portfolioProjects Json?                  @map("portfolio_projects") @db.JsonB
+  seniorityLevel   String?                 @map("seniority") @db.VarChar(80)
+  targetField      String?                 @map("target_field") @db.VarChar(120)
+  languages        Json                    @default("[]") @db.JsonB
+  overallScore     Int                     @map("score")
+  dimensions       Json                    @map("score_breakdown") @db.JsonB
+  strengths        Json                    @default("[]") @db.JsonB
+  weaknesses       Json                    @default("[]") @db.JsonB
+  recommendations  Json?                   @map("suggestions") @db.JsonB
+  verifiedByUser   Boolean                 @default(false) @map("verified_by_user")
+  embedding        Unsupported("vector(1536)")?
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  cv               Cv                      @relation(fields: [cvId], references: [id], onDelete: Cascade)
+  matches          Match[]
+
+  @@map("cv_profiles")
+}
+
+model Company {
+  id             String    @id @db.VarChar(64)
+  ownerUserId    String?   @map("owner_user_id") @db.VarChar(64)
+  name           String    @db.VarChar(180)
+  industry       String    @db.VarChar(150)
+  website        String?   @db.VarChar(255)
+  city           String    @db.VarChar(120)
+  keywords       String    @default("") @db.Text
+  description    String    @default("") @db.Text
+  logoUrl        String?   @map("logo_url") @db.Text
+  nib            String?   @db.VarChar(64)
+  npwp           String?   @db.VarChar(64)
+  legalityDoc    String    @default("Menunggu Verifikasi NIB & NPWP") @map("legality_doc") @db.VarChar(180)
+  pdpCompliance  String    @default("Persetujuan UU PDP Tercatat") @map("pdp_compliance") @db.VarChar(180)
+  status         String    @default("pending") @map("audit_status") @db.VarChar(20)
+  note           String    @default("") @map("audit_note") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  owner          User?     @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  jobs           Job[]
+
+  @@index([ownerUserId])
+  @@map("companies")
+}
+
+model Job {
+  id             String                  @id @db.VarChar(64)
+  source         String                  @default("internal") @db.VarChar(20)
+  externalId     String?                 @map("external_id") @db.VarChar(180)
+  companyId      String?                 @map("company_id") @db.VarChar(64)
+  companyName    String?                 @map("company_name") @db.VarChar(180)
+  title          String                  @db.VarChar(200)
+  description    String                  @db.Text
+  requiredSkills Json                    @default("[]") @map("skills_required") @db.JsonB
+  location       String                  @db.VarChar(150)
+  workType       String                  @default("full-time") @map("work_type") @db.VarChar(30)
+  salaryMin      Decimal?                @map("salary_min") @db.Decimal(12, 2)
+  salaryMax      Decimal?                @map("salary_max") @db.Decimal(12, 2)
+  applyUrl       String?                 @map("apply_url") @db.Text
+  status         String                  @default("active") @db.VarChar(20)
+  embedding      Unsupported("vector(1536)")?
+  postedAt       DateTime                @default(now()) @map("posted_at") @db.Timestamptz(6)
+  expiresAt      DateTime?               @map("expires_at") @db.Timestamptz(6)
+  company        Company?                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications   Application[]
+  savedBy        SavedJob[]
+  matches        Match[]
+
+  @@unique([source, externalId])
+  @@index([status, expiresAt])
+  @@index([companyId])
+  @@map("jobs")
+}
+
+model Application {
+  id                String   @id @db.VarChar(64)
+  jobId             String   @map("job_id") @db.VarChar(64)
+  userId            String   @map("user_id") @db.VarChar(64)
+  cvId              String?  @map("cv_id") @db.VarChar(64)
+  codeName          String   @map("code_name") @db.VarChar(64)
+  roleApplied       String?  @map("role_applied") @db.VarChar(180)
+  atsScore          Int      @default(80) @map("ats_score")
+  matchScore        Int?     @map("match_score")
+  matchReason       String   @default("") @map("match_reason") @db.Text
+  coverLetter       String?  @map("cover_letter") @db.Text
+  candidateSummary  Json?    @map("candidate_summary") @db.JsonB
+  status            String   @default("submitted") @db.VarChar(20)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  job               Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cv                Cv?      @relation(fields: [cvId], references: [id], onDelete: SetNull)
+
+  @@index([jobId])
+  @@index([userId])
+  @@index([cvId])
+  @@map("applications")
+}
+
+model SavedJob {
+  userId    String   @map("user_id") @db.VarChar(64)
+  jobId     String   @map("job_id") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@map("saved_jobs")
+}
+
+model Match {
+  id           String     @id @default(cuid()) @db.VarChar(64)
+  cvProfileId  String     @map("cv_profile_id") @db.VarChar(64)
+  jobId        String     @map("job_id") @db.VarChar(64)
+  vectorScore  Float?     @map("vector_score")
+  llmScore     Int?       @map("llm_score")
+  reasons      Json       @default("[]") @db.JsonB
+  missingSkills Json      @default("[]") @map("missing_skills") @db.JsonB
+  verdict      String?    @db.VarChar(40)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  cvProfile    CvProfile  @relation(fields: [cvProfileId], references: [id], onDelete: Cascade)
+  job          Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([cvProfileId])
+  @@index([jobId])
+  @@map("matches")
+}
+
+model AiUsageLog {
+  id               String   @id @default(cuid()) @db.VarChar(64)
+  userId           String   @map("user_id") @db.VarChar(64)
+  feature          String   @db.VarChar(40)
+  tokensPrompt     Int      @default(0) @map("tokens_prompt")
+  tokensCompletion Int      @default(0) @map("tokens_completion")
+  quotaUsedTokens  Int      @default(0) @map("quota_used_tokens")
+  cost             Decimal? @db.Decimal(12, 6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("ai_usage_logs")
+}
+
+model AdminStandard {
+  id                     Int      @id @default(1)
+  minAtsScore            Int      @default(75) @map("min_ats_score")
+  maxCvSizeMb            Int      @default(5) @map("max_cv_size_mb")
+  slaSeconds             Int      @default(60) @map("sla_seconds")
+  allowedFormat          String   @default("pdf_docx") @map("allowed_format") @db.VarChar(20)
+  blindScreeningRequired Boolean  @default(true) @map("blind_screening_required")
+  requireFullLegality    Boolean  @default(true) @map("require_full_legality")
+  retentionDays          String   @default("90") @map("retention_days") @db.VarChar(20)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("admin_standards")
+}

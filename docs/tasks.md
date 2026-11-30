@@ -61,7 +61,7 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 
 ### 2.2 Persiapan Akun & Layanan Eksternal (PIC Ditugaskan)
 - [x] Inisialisasi Git Repository, setup `.gitignore`, dan baseline project **[PIC: Seluruh Tim]**
-- [ ] Penyediaan database PostgreSQL dengan ekstensi `pgvector` aktif (Supabase / Neon / Railway) **[PIC: Florensius Panca Gati]**
+- [x oleh FPG, perlu verivikasi WFR] Penyediaan database PostgreSQL dengan ekstensi `pgvector` aktif (Supabase / Neon / Railway) **[PIC: Florensius Panca Gati]** 
 - [ ] Penyediaan bucket privat Object Storage (Supabase Storage / Cloudflare R2 / AWS S3) **[PIC: Florensius Panca Gati]**
 - [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Florensius Panca Gati]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Muhammad Gilang Ramadhan]**
