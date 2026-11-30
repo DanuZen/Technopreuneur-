@@ -68,7 +68,7 @@ Salin masing-masing berkas contoh tanpa membagikan API key atau secret ke reposi
 * **`backend-ai/.env`** (dari `backend-ai/.env.example`):
   Isi `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`, `INTERNAL_TOKEN` (token acak internal), dan `LLM_ALLOW_MOCK=false`.
 * **`backend-api/.env`** (dari `backend-api/.env.example`):
-  Isi `PORT=5000`, `DATABASE_URL` (PostgreSQL Supabase), `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET=careermatch-cv-vault`, `AI_SERVICE_URL=http://127.0.0.1:8000`, dan `AI_INTERNAL_TOKEN` (**harus sama** dengan `INTERNAL_TOKEN` di `backend-ai/.env`).
+  Isi `PORT=5000`, `DATABASE_URL` (PostgreSQL Supabase), `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SECRET_KEY`, `STORAGE_BUCKET=careermatch-cv-vault`, `AI_SERVICE_URL=http://127.0.0.1:8000`, dan `AI_INTERNAL_TOKEN` (**harus sama** dengan `INTERNAL_TOKEN` di `backend-ai/.env`).
 * **`frontend/.env.local`** (dari `frontend/.env.example`):
   Pastikan `NEXT_PUBLIC_API_URL=http://localhost:5000/api` dan `BACKEND_API_URL=http://localhost:5000/api`.
 
