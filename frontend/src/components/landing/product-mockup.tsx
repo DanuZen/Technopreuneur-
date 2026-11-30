@@ -18,7 +18,7 @@ export function ProductMockup() {
           Antarmuka Analisis &amp; Rekomendasi Presisi
         </h2>
         <p className="text-sm text-slate-600">
-          Visualisasi real-time bagaimana Pasbana AI mengevaluasi resume Anda secara objektif dan memetakan lowongan kerja yang relevan.
+          Visualisasi real-time bagaimana Pasbana mengevaluasi resume Anda secara objektif dan memetakan lowongan kerja yang relevan.
         </p>
       </div>
 

@@ -10,7 +10,7 @@ interface BentoFeatureCardsProps {
 export function BentoFeatureCards({ onSelectFeature }: BentoFeatureCardsProps) {
   return (
     <section
-      aria-label="Alur pemrosesan bertahap Pasbana AI"
+      aria-label="Alur pemrosesan bertahap Pasbana"
       className="mt-8 grid grid-cols-1 md:grid-cols-12 gap-4 w-full text-left"
     >
       {/* Block 1 (Col-span-7): Large Navy Block */}

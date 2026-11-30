@@ -20,14 +20,14 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://pasbana.dann.studio"),
-  title: "Pasbana AI: Evaluasi CV & Rekomendasi Karir Presisi",
+  title: "Pasbana: Evaluasi CV & Rekomendasi Karir Presisi",
   description: "Pasbana (bahasa Minang: 'sangat pas'): Platform evaluasi kualitas CV dan pencocokan lowongan kerja cerdas untuk fresh graduate dan talenta muda.",
   openGraph: {
     type: "website",
     locale: "id_ID",
     url: "https://pasbana.dann.studio",
-    siteName: "Pasbana AI",
-    title: "Pasbana AI: Evaluasi CV & Rekomendasi Karir Presisi",
+    siteName: "Pasbana",
+    title: "Pasbana: Evaluasi CV & Rekomendasi Karir Presisi",
     description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
     images: [
       {
@@ -36,13 +36,13 @@ export const metadata: Metadata = {
         type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "Pasbana AI — Evaluasi CV Instan & Rekomendasi Karir Presisi",
+        alt: "Pasbana — Evaluasi CV Instan & Rekomendasi Karir Presisi",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pasbana AI: Evaluasi CV & Rekomendasi Karir Presisi",
+    title: "Pasbana: Evaluasi CV & Rekomendasi Karir Presisi",
     description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
     images: ["https://pasbana.dann.studio/og-image.jpg"],
   },

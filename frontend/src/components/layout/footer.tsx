@@ -115,7 +115,7 @@ export function Footer() {
 
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            © {new Date().getFullYear()} Pasbana AI. Proyek Technopreneurship 2026.
+            © {new Date().getFullYear()} Pasbana. Proyek Technopreneurship 2026.
           </p>
           <p className="text-[11px] text-slate-400">
             Arsitektur Zero Budget · 100% Free Tier Terverifikasi

@@ -111,7 +111,7 @@ export function InteractiveWorkflow() {
       className="space-y-8"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      aria-label="Alur Pemrosesan Cerdas Pasbana AI"
+      aria-label="Alur Pemrosesan Cerdas Pasbana"
     >
       {/* Section Header */}
       <div className="text-center space-y-2 max-w-3xl mx-auto">

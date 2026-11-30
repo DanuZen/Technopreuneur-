@@ -73,7 +73,7 @@ const ACCORDION_ITEMS: AccordionItem[] = [
     id: 0,
     question: "Dapatkan analisis komprehensif 5 dimensi untuk CV Anda",
     answer:
-      "Pasbana AI memeriksa keterbacaan format 1-kolom, kejelasan deskripsi karir, penggunaan kata kerja aktif, relevansi keahlian teknis, serta kelengkapan profil dalam waktu sekitar 30 detik.",
+      "Pasbana memeriksa keterbacaan format 1-kolom, kejelasan deskripsi karir, penggunaan kata kerja aktif, relevansi keahlian teknis, serta kelengkapan profil dalam waktu sekitar 30 detik.",
   },
   {
     id: 1,
@@ -447,7 +447,7 @@ export default function HomePage() {
             className="lg:col-span-6 px-3 sm:px-8 lg:px-12 pt-2.5 sm:pt-4 lg:pt-0 space-y-4 sm:space-y-6 lg:space-y-7 text-left lg:text-right flex flex-col items-start lg:items-end shrink-0"
           >
             <div className={`inline-flex items-center px-3.5 py-1 rounded-full bg-[#0f2c56] text-xs font-bold text-white ${getTextRevealClass(0, "delay-75")}`}>
-              Pasbana AI · Evaluasi CV &amp; Karir
+              Pasbana · Evaluasi CV &amp; Karir
             </div>
 
             <h1 className={`text-[28px] sm:text-5xl xl:text-[50px] font-extrabold tracking-normal text-[#0f2c56] leading-[1.3] sm:leading-[1.34] ${getTextRevealClass(0, "delay-150")}`}>
@@ -896,7 +896,7 @@ export default function HomePage() {
                 <div className="w-3/4 h-1.5 sm:h-2 rounded-full bg-[#0f2c56]" />
                 <div className="h-11 sm:h-16 rounded-xl bg-[#ce2731] text-white flex items-center justify-between px-3 sm:px-4">
                   <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                    <div className="text-[9px] sm:text-[10px] font-bold uppercase text-white">Saran Pasbana AI (+24 Poin)</div>
+                    <div className="text-[9px] sm:text-[10px] font-bold uppercase text-white">Saran Pasbana (+24 Poin)</div>
                     <div className="text-[11px] sm:text-xs font-bold text-white truncate">
                       Mengelola seminar 350+ peserta
                     </div>
@@ -1214,7 +1214,7 @@ export default function HomePage() {
                 Pertanyaan Umum
               </span>
               <h3 className="hidden sm:block text-2xl font-extrabold text-[#0f2c56] leading-snug">
-                Semua yang perlu Anda ketahui tentang Pasbana AI
+                Semua yang perlu Anda ketahui tentang Pasbana
               </h3>
             </div>
 

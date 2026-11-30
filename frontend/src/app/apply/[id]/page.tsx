@@ -122,7 +122,7 @@ export default function ApplyJobPage() {
           workType: "full-time",
           source: "internal",
           description:
-            "Lamaran cepat melalui sistem evaluasi profil dan berkas CV Pasbana AI.",
+            "Lamaran cepat melalui sistem evaluasi profil dan berkas CV Pasbana.",
           requiredSkills: ["Kompetensi Terkait"],
           postedAt: "2026-11-12",
         }
@@ -196,7 +196,7 @@ export default function ApplyJobPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ce2731] text-white text-[10px] font-bold uppercase tracking-wider">
-              Lamaran Cepat Pasbana AI
+              Lamaran Cepat Pasbana
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white">
               {job.title}

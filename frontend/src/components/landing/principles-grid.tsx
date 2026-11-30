@@ -8,7 +8,7 @@ export function PrinciplesGrid() {
           Standar Evaluasi Industri Objektif
         </h2>
         <p className="text-sm text-slate-600">
-          Pasbana AI menggunakan 5 kriteria pengujian yang diadopsi dari standar penyaringan rekruter profesional dan sistem pelacak pelamar (ATS).
+          Pasbana menggunakan 5 kriteria pengujian yang diadopsi dari standar penyaringan rekruter profesional dan sistem pelacak pelamar (ATS).
         </p>
       </div>
 

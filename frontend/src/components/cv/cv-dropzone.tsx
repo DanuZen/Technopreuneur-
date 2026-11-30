@@ -370,7 +370,7 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
                 <Link href="/terms" className="font-bold text-[#ce2731] underline">
                   Syarat &amp; Ketentuan
                 </Link>{" "}
-                pemrosesan dokumen CV Pasbana AI.
+                pemrosesan dokumen CV Pasbana.
               </span>
             </label>
           </div>

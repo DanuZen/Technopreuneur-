@@ -25,7 +25,7 @@ import { SplashScreen } from "@/components/ui/splash-screen";
 
 const FAQ_ITEMS = [
   {
-    q: "Bagaimana cara mendaftar akun di Pasbana AI?",
+    q: "Bagaimana cara mendaftar akun di Pasbana?",
     a: "Pilih peran akun (Pencari Kerja atau Pemberi Kerja / HR), isi nama lengkap atau perusahaan, email aktif, serta kata sandi minimal 6 karakter, lalu centang persetujuan pemrosesan data.",
   },
   {
@@ -177,7 +177,7 @@ export default function RegisterPage() {
         <SplashScreen
           isVisible={splashActive}
           variant="fade"
-          message="Menyiapkan Akun Pasbana AI Anda..."
+          message="Menyiapkan Akun Pasbana Anda..."
           subMessage="Mengarahkan ke ruang evaluasi CV & pencocokan karir"
           duration={1000}
           onFinish={() => {
@@ -267,7 +267,7 @@ export default function RegisterPage() {
           <div className="max-w-md w-full mx-auto my-auto space-y-4 py-4">
             <div className="space-y-1 text-center animate-fade-in-up delay-200">
               <span className="inline-block px-3 py-1 rounded-full bg-[#0f2c56]/10 text-[#0f2c56] text-[10.5px] font-extrabold tracking-widest uppercase">
-                REGISTRASI AKUN • PASBANA AI
+                REGISTRASI AKUN • PASBANA
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-[#0f2c56] tracking-tight">
                 Buat Akun Baru
@@ -516,8 +516,8 @@ export default function RegisterPage() {
           {/* Footer Note */}
           <div className="text-center space-y-1">
             <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              Pasbana AI - Platform Evaluasi CV &amp; Pencocokan Karir <br />
-              © 2026 Pasbana AI. All rights reserved.
+              Pasbana - Platform Evaluasi CV &amp; Pencocokan Karir <br />
+              © 2026 Pasbana. All rights reserved.
             </p>
           </div>
         </div>
@@ -539,7 +539,7 @@ export default function RegisterPage() {
               </span>
             </>
           }
-          title="Panduan Pendaftaran & Fitur Pasbana AI"
+          title="Panduan Pendaftaran & Fitur Pasbana"
           subtitle="Informasi singkat mengenai jenis akun, verifikasi mitra, dan keamanan data CV."
           size="md"
           footer={

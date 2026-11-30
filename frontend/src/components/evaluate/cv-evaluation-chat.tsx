@@ -319,14 +319,14 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
                   <div className="w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
                     <Image
                       src="/logo-navy.webp"
-                      alt="Pasbana AI"
+                      alt="Pasbana"
                       width={16}
                       height={16}
                       className="object-contain"
                     />
                   </div>
                   <span className="text-[11px] font-extrabold text-[#0f2c56]">
-                    Pasbana AI · Ringkasan Evaluasi
+                    Pasbana · Ringkasan Evaluasi
                   </span>
                 </div>
 
@@ -334,7 +334,7 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
                 <div className="hidden sm:flex w-8 h-8 rounded-full bg-white border border-slate-200 items-center justify-center shrink-0 mt-0.5 overflow-hidden">
                   <Image
                     src="/logo-navy.webp"
-                    alt="Pasbana AI"
+                    alt="Pasbana"
                     width={20}
                     height={20}
                     className="object-contain"
@@ -624,7 +624,7 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
                 <Image
                   src="/logo-navy.webp"
-                  alt="Pasbana AI"
+                  alt="Pasbana"
                   width={18}
                   height={18}
                   className="object-contain"
@@ -642,14 +642,14 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
             <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
               <Image
                 src="/logo-navy.webp"
-                alt="Pasbana AI"
+                alt="Pasbana"
                 width={20}
                 height={20}
                 className="object-contain"
               />
             </div>
             <div className="rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-4 py-3 text-xs text-slate-500 font-medium">
-              Pasbana AI sedang menyusun jawaban...
+              Pasbana sedang menyusun jawaban...
             </div>
           </div>
         )}

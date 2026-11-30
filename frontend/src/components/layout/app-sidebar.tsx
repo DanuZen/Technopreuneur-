@@ -264,13 +264,13 @@ export function AppSidebar({
                 type="button"
                 onClick={onToggleDesktopCollapse}
                 className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white hover:bg-blue-50 shadow-xs transition-transform hover:scale-105"
-                title="Buka panel samping Pasbana AI"
+                title="Buka panel samping Pasbana"
                 aria-label="Buka panel samping"
               >
                 <div className="relative w-6 h-6 flex items-center justify-center">
                   <Image
                     src="/logo-navy.webp"
-                    alt="Pasbana AI"
+                    alt="Pasbana"
                     width={24}
                     height={24}
                     className="object-contain"

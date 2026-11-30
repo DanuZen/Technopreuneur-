@@ -3,16 +3,16 @@ import Link from "next/link";
 import { ShieldCheck, Lock, EyeOff, Trash2, ArrowLeft, FileText } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Privasi & UU PDP | Pasbana AI",
+  title: "Kebijakan Privasi & UU PDP | Pasbana",
   description:
-    "Kebijakan privasi, perlindungan data pribadi (UU PDP No. 27/2022), sanitasi PII, dan hak penghapusan data permanen pada platform Pasbana AI.",
+    "Kebijakan privasi, perlindungan data pribadi (UU PDP No. 27/2022), sanitasi PII, dan hak penghapusan data permanen pada platform Pasbana.",
 };
 
 const PRIVACY_SECTIONS = [
   {
     icon: ShieldCheck,
     title: "1. Dasar Hukum & Ruang Lingkup Pemrosesan",
-    body: "Pasbana AI memproses data pribadi kandidat dan mitra perusahaan sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Data hanya digunakan secara terbatas untuk evaluasi kesiapan CV berstandar ATS, konsultasi perbaikan karir, dan pencocokan lowongan kerja relevan.",
+    body: "Pasbana memproses data pribadi kandidat dan mitra perusahaan sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Data hanya digunakan secara terbatas untuk evaluasi kesiapan CV berstandar ATS, konsultasi perbaikan karir, dan pencocokan lowongan kerja relevan.",
   },
   {
     icon: EyeOff,
@@ -49,10 +49,10 @@ export default function PrivacyPolicyPage() {
             <span>Kepatuhan UU PDP No. 27/2022</span>
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f2c56]">
-            Kebijakan Privasi Pasbana AI
+            Kebijakan Privasi Pasbana
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-            Pembaruan terakhir: 29 November 2026 · Dokumen ini menjelaskan bagaimana Pasbana AI mengumpulkan, mensanitasi, melindungi, dan memberi kendali penuh atas data profil maupun berkas CV Anda.
+            Pembaruan terakhir: 29 November 2026 · Dokumen ini menjelaskan bagaimana Pasbana mengumpulkan, mensanitasi, melindungi, dan memberi kendali penuh atas data profil maupun berkas CV Anda.
           </p>
         </div>
       </div>
@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
             <span>Pelajari juga ketentuan penggunaan layanan kami</span>
           </p>
           <p className="text-xs text-slate-600">
-            Seluruh layanan evaluasi CV dan pencocokan lowongan kerja di Pasbana AI gratis bagi pencari kerja.
+            Seluruh layanan evaluasi CV dan pencocokan lowongan kerja di Pasbana gratis bagi pencari kerja.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">

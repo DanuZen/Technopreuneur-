@@ -48,7 +48,7 @@ const QUICK_ROLES = [
     id: "admin",
     label: "Administrator (Admin)",
     email: "admin@pasbana.ai",
-    name: "Admin Pasbana AI",
+    name: "Admin Pasbana",
     role: "admin",
     desc: "Pengelola Sistem • Monitoring Platform & Pengguna",
     path: "/admin/dashboard",
@@ -63,11 +63,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Bagaimana jika saya belum memiliki berkas CV?",
-    a: "Pasbana AI menyediakan fitur Kuesioner Terpandu di halaman Onboarding sehingga Anda dapat menyusun resume standar ATS dari nol secara otomatis.",
+    a: "Pasbana menyediakan fitur Kuesioner Terpandu di halaman Onboarding sehingga Anda dapat menyusun resume standar ATS dari nol secara otomatis.",
   },
   {
-    q: "Role apa saja yang tersedia di Pasbana AI?",
-    a: "Pasbana AI menyediakan 3 role utama: Pencari Kerja (User) untuk evaluasi CV dan rekomendasi karir, Perusahaan (Company) untuk mitra rekrutmen, serta Administrator (Admin) untuk pengelolaan sistem.",
+    q: "Role apa saja yang tersedia di Pasbana?",
+    a: "Pasbana menyediakan 3 role utama: Pencari Kerja (User) untuk evaluasi CV dan rekomendasi karir, Perusahaan (Company) untuk mitra rekrutmen, serta Administrator (Admin) untuk pengelolaan sistem.",
   },
 ];
 
@@ -124,7 +124,7 @@ export default function LoginPage() {
     targetPath?: string;
   }>({
     active: false,
-    msg: "Memuat Pasbana AI...",
+    msg: "Memuat Pasbana...",
     sub: "Platform Evaluasi CV Objektif & Pencocokan Karir",
   });
 
@@ -351,7 +351,7 @@ export default function LoginPage() {
             {/* Title & Subtitle */}
             <div className="space-y-1.5 text-center animate-fade-in-up delay-200">
               <span className="inline-block px-3 py-1 rounded-full bg-[#0f2c56]/10 text-[#0f2c56] text-[10.5px] font-extrabold tracking-widest uppercase">
-                PORTAL KARIR • PASBANA AI
+                PORTAL KARIR • PASBANA
               </span>
               <h1 className="text-3xl sm:text-4xl font-black text-[#0f2c56] tracking-tight">
                 Selamat Datang
@@ -503,8 +503,8 @@ export default function LoginPage() {
           {/* Footer Note */}
           <div className="text-center space-y-1.5">
             <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              Pasbana AI - Platform Evaluasi CV &amp; Pencocokan Karir <br />
-              © 2026 Pasbana AI. All rights reserved.
+              Pasbana - Platform Evaluasi CV &amp; Pencocokan Karir <br />
+              © 2026 Pasbana. All rights reserved.
             </p>
           </div>
         </div>
@@ -565,7 +565,7 @@ export default function LoginPage() {
               </span>
             </>
           }
-          title="Panduan Akses & Fitur Pasbana AI"
+          title="Panduan Akses & Fitur Pasbana"
           subtitle="Informasi singkat mengenai peran akun, evaluasi CV ATS, dan perlindungan data."
           size="md"
           footer={

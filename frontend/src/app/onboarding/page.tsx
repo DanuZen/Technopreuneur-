@@ -97,7 +97,7 @@ export default function OnboardingPage() {
                 Buat CV Profesional dari Nol dalam 5 Langkah Singkat
               </h2>
               <p className="text-xs sm:text-sm text-white leading-relaxed max-w-xl">
-                Tidak perlu bingung memikirkan desain atau format. Cukup lengkapi informasi diri, pendidikan, keahlian, dan pengalaman Anda, lalu sistem Pasbana AI akan menyusun CV standar ATS 1-kolom yang siap dipakai melamar kerja.
+                Tidak perlu bingung memikirkan desain atau format. Cukup lengkapi informasi diri, pendidikan, keahlian, dan pengalaman Anda, lalu sistem Pasbana akan menyusun CV standar ATS 1-kolom yang siap dipakai melamar kerja.
               </p>
             </div>
 

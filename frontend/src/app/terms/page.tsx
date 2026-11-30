@@ -3,16 +3,16 @@ import Link from "next/link";
 import { FileCheck2, ShieldAlert, Scale, Users, ArrowLeft, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Syarat & Ketentuan Layanan | Pasbana AI",
+  title: "Syarat & Ketentuan Layanan | Pasbana",
   description:
-    "Syarat dan ketentuan penggunaan platform Pasbana AI untuk pencari kerja, mitra perusahaan, dan hak privasi pengguna.",
+    "Syarat dan ketentuan penggunaan platform Pasbana untuk pencari kerja, mitra perusahaan, dan hak privasi pengguna.",
 };
 
 const TERMS_SECTIONS = [
   {
     icon: FileCheck2,
     title: "1. Sifat Layanan & Estimasi Penilaian ATS",
-    body: "Pasbana AI menyediakan layanan evaluasi kesiapan CV (PDF/DOCX berbasis teks dan penyusunan kuesioner Harvard ATS) serta pencocokan lowongan secara gratis untuk mahasiswa dan pencari kerja. Skor dan saran AI bersifat pendampingan objektif (estimator), bukan keputusan rekrutmen otomatis oleh pihak ketiga.",
+    body: "Pasbana menyediakan layanan evaluasi kesiapan CV (PDF/DOCX berbasis teks dan penyusunan kuesioner Harvard ATS) serta pencocokan lowongan secara gratis untuk mahasiswa dan pencari kerja. Skor dan saran AI bersifat pendampingan objektif (estimator), bukan keputusan rekrutmen otomatis oleh pihak ketiga.",
   },
   {
     icon: Users,
@@ -22,12 +22,12 @@ const TERMS_SECTIONS = [
   {
     icon: Scale,
     title: "3. Kepatuhan Anti-Bias & Larangan Penyalahgunaan",
-    body: "Pengguna dilarang menyisipkan instruksi manipulasi (prompt injection), mengunggah file rusak/scan non-teks secara berulang, atau melakukan penyalahgunaan endpoint API di luar antarmuka resmi Pasbana AI.",
+    body: "Pengguna dilarang menyisipkan instruksi manipulasi (prompt injection), mengunggah file rusak/scan non-teks secara berulang, atau melakukan penyalahgunaan endpoint API di luar antarmuka resmi Pasbana.",
   },
   {
     icon: ShieldAlert,
     title: "4. Perubahan Ketentuan & Penghentian Akun",
-    body: "Tim Pasbana AI dapat memperbarui ketentuan ini demi menjaga kepatuhan hukum dan keamanan ekosistem. Pengguna berhak menghentikan penggunaan dan menghapus seluruh akun serta dokumen CV secara permanen kapan saja melalui menu Privasi & CV.",
+    body: "Tim Pasbana dapat memperbarui ketentuan ini demi menjaga kepatuhan hukum dan keamanan ekosistem. Pengguna berhak menghentikan penggunaan dan menghapus seluruh akun serta dokumen CV secara permanen kapan saja melalui menu Privasi & CV.",
   },
 ];
 
@@ -49,10 +49,10 @@ export default function TermsPage() {
             <span>Ketentuan Penggunaan Platform</span>
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f2c56]">
-            Syarat &amp; Ketentuan Pasbana AI
+            Syarat &amp; Ketentuan Pasbana
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-            Dengan mendaftar akun atau mengunggah dokumen CV di Pasbana AI, Anda menyetujui ketentuan operasional berikut yang disusun untuk melindungi hak kandidat maupun mitra perusahaan.
+            Dengan mendaftar akun atau mengunggah dokumen CV di Pasbana, Anda menyetujui ketentuan operasional berikut yang disusun untuk melindungi hak kandidat maupun mitra perusahaan.
           </p>
         </div>
       </div>
