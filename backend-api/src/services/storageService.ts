@@ -5,7 +5,10 @@ import { UPLOADS_DIR } from "../store/dataStore";
 function getSupabaseStorageConfig() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
+    "";
   const bucket = process.env.STORAGE_BUCKET || "careermatch-cv-vault";
   const enabled =
     url.startsWith("https://") &&
@@ -13,6 +16,14 @@ function getSupabaseStorageConfig() {
     key.length > 20 &&
     !key.includes("your");
   return { url, key, bucket, enabled };
+}
+
+function getStorageAuthHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: key };
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
 }
 
 export interface StoredObjectResult {
@@ -43,8 +54,7 @@ export async function storeCvBuffer(params: {
         {
           method: "POST",
           headers: {
-            apikey: cfg.key,
-            Authorization: `Bearer ${cfg.key}`,
+            ...getStorageAuthHeaders(cfg.key),
             "Content-Type": params.contentType || "application/octet-stream",
             "x-upsert": "true",
           },
@@ -89,8 +99,7 @@ export async function createSignedCvUrl(
       {
         method: "POST",
         headers: {
-          apikey: cfg.key,
-          Authorization: `Bearer ${cfg.key}`,
+          ...getStorageAuthHeaders(cfg.key),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ expiresIn: expiresInSeconds }),
@@ -129,10 +138,7 @@ export async function deleteStoredCvObject(storedPath?: string): Promise<void> {
             `${cfg.url}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`,
             {
               method: "DELETE",
-              headers: {
-                apikey: cfg.key,
-                Authorization: `Bearer ${cfg.key}`,
-              },
+              headers: getStorageAuthHeaders(cfg.key),
             }
           );
         } catch {
