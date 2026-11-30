@@ -241,14 +241,14 @@ gantt
 - [x] Menyiapkan driver `pg` Node.js dan skema `vector(1536)` di `backend-api/sql/schema.sql` serta fallback `local-json-vault`
 - [x] Membangun orkestrasi pemanggilan HTTP ke `backend-ai` (`aiService.ts`) lengkap dengan timeout, fallback deterministik, dan pencocokan 2-tahap
 - [x] Menerapkan proteksi privasi *blind screening* dan mekanisme hapus permanen dokumen CV (`DELETE /api/cvs/:id`)
-- [x] Implementasi mekanisme *pre-signed URL* (15 menit) Supabase Storage & endpoint `GET /api/cvs/:id/download-url` (`src/services/storageService.ts`, aktif penuh saat bucket privat & `SUPABASE_SERVICE_ROLE_KEY` diisi, dengan fallback aman ke vault lokal)
+- [x] Implementasi mekanisme *pre-signed URL* (15 menit) Supabase Storage & endpoint `GET /api/cvs/:id/download-url` (`src/services/storageService.ts`, aktif penuh saat bucket privat & `SUPABASE_SECRET_KEY` diisi, dengan fallback aman ke vault lokal)
 
 #### B. Database & Infrastruktur Penyimpanan
 - [x] Pembuatan skrip migrasi SQL tabel inti + ekstensi `vector` (`backend-api/sql/schema.sql`, termasuk `saved_jobs`)
 - [x] Setup **Prisma ORM** (`backend-api/prisma/schema.prisma`, `prisma.config.ts`, migrasi `init`, `align_frontend_contract`, & `enable_supabase_rls`) & penyelarasan kontrak field frontend (`salaryRange`, `active`, `companyName`, `postinstall: prisma generate`)
 - [x] Provisioning database PostgreSQL Supabase (`pgvector` aktif) & menghubungkan runtime `backend-api` via `PrismaClient` (`src/config/prisma.ts`, `src/store/prismaStore.ts`, `src/store/dataStore.ts` dengan auto-seed & fallback `local-json-vault`)
 - [x] Penerapan kebijakan **RLS (*Row-Level Security*)** pada seluruh 12 tabel Supabase (`20261130225500_enable_supabase_rls`)
-- [ ] Pembuatan bucket privat `careermatch-cv-vault` di Dashboard Supabase + pengisian `SUPABASE_SERVICE_ROLE_KEY` di `.env` agar upload file pindah penuh dari vault lokal ke cloud
+- [ ] Pembuatan bucket privat `careermatch-cv-vault` di Dashboard Supabase + pengisian `SUPABASE_SECRET_KEY` di `.env` agar upload file pindah penuh dari vault lokal ke cloud
 
 #### C. Keamanan, Autentikasi & Kepatuhan PDP
 - [x] Implementasi hashing kata sandi aman menggunakan `bcryptjs`
@@ -324,7 +324,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Tinggi (Ditunda)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | **Ditunda ke pasca-MVP (`docs/future.md` #3)** karena agregator eksternal (Jooble/Karirhub) belum diaktifkan pada pameran saat ini. |
 | **Tinggi (DB Schema)** | [x] | **Setup Skema Prisma ORM & Penyelarasan Kontrak Frontend** | `prisma.config.ts`, `prisma/schema.prisma`, migrasi `init` + `align_frontend_contract` + `enable_supabase_rls`, dan `postinstall: prisma generate` sudah dimigrasi ke Supabase dan terverifikasi `tsc`. |
 | **Tinggi (Runtime & RLS)** | [x] | **Koneksi Supabase via `PrismaClient` & Kebijakan RLS** | Selesai & terverifikasi: `src/config/prisma.ts`, `src/store/prismaStore.ts`, `dataStore.ts` terhubung ke Supabase (`pgvector`), plus RLS aktif pada seluruh 12 tabel `public`. *(Item over-engineering dicatat di `docs/future.md`.)* |
-| **Tinggi (Infra File)** | [ ] | **Bucket Privat Supabase Storage & *Service Role Key*** | Kode `storageService.ts` + endpoint `GET /api/cvs/:id/download-url` (signed URL 15 menit) & fallback lokal sudah siap. **Tersisa (eksternal):** buat bucket privat `careermatch-cv-vault` di Dashboard Supabase dan isi `SUPABASE_SERVICE_ROLE_KEY`. |
+| **Tinggi (Infra File)** | [ ] | **Bucket Privat Supabase Storage & *Service Role Key*** | Kode `storageService.ts` + endpoint `GET /api/cvs/:id/download-url` (signed URL 15 menit) & fallback lokal sudah siap. **Tersisa (eksternal):** buat bucket privat `careermatch-cv-vault` di Dashboard Supabase dan isi `SUPABASE_SECRET_KEY`. |
 | **Sedang (Deploy)** | [ ] | **Deploy Produksi `backend-api` (plus Sentry / Resend opsional)** | `backend-api/Dockerfile`, `Procfile`, `render.yaml`, dan `.env.example` sudah siap. **Tersisa (eksternal):** deploy ke Render/Railway & isi DSN Sentry/Resend bila diperlukan. |
 | **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Teks `/privacy` & `/terms` sudah diaudit selaras UU PDP No. 27/2022 & brand `Pasbana`; tinggal pengesahan akhir bersama tim.)* |
 

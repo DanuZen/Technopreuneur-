@@ -23,7 +23,7 @@
    ```bash
    copy .env.example .env
    # Sesuaikan DATABASE_URL Supabase, JWT_SECRET, SUPABASE_URL, SUPABASE_KEY,
-   # SUPABASE_SERVICE_ROLE_KEY, AI_SERVICE_URL, dan AI_INTERNAL_TOKEN
+   # SUPABASE_SECRET_KEY, AI_SERVICE_URL, dan AI_INTERNAL_TOKEN
    ```
 
 3. Sinkronkan migrasi Prisma (jika memakai database baru):

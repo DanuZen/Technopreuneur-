@@ -5,7 +5,11 @@ import { UPLOADS_DIR } from "../store/dataStore";
 function getSupabaseStorageConfig() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.STORAGE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
+    "";
   const bucket = process.env.STORAGE_BUCKET || "careermatch-cv-vault";
   const enabled =
     url.startsWith("https://") &&
@@ -15,54 +19,51 @@ function getSupabaseStorageConfig() {
   return { url, key, bucket, enabled };
 }
 
+function getStorageAuthHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: key };
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export interface StoredObjectResult {
   storedPath: string;
   storageType: "supabase" | "local";
 }
 
-/**
- * Menyimpan berkas CV ke Supabase Storage privat (jika kredensial memiliki izin)
- * serta menjaga salinan vault lokal agar proses tetap berjalan di lingkungan offline.
- */
+/** Menyimpan berkas CV ke Supabase Storage privat. */
 export async function storeCvBuffer(params: {
   objectName: string;
   buffer: Buffer;
   contentType: string;
 }): Promise<StoredObjectResult> {
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  }
-  const localPath = path.join(UPLOADS_DIR, path.basename(params.objectName));
-  fs.writeFileSync(localPath, params.buffer);
-
   const cfg = getSupabaseStorageConfig();
-  if (cfg.enabled) {
-    try {
-      const res = await fetch(
-        `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${params.objectName}`,
-        {
-          method: "POST",
-          headers: {
-            apikey: cfg.key,
-            Authorization: `Bearer ${cfg.key}`,
-            "Content-Type": params.contentType || "application/octet-stream",
-            "x-upsert": "true",
-          },
-          body: new Uint8Array(params.buffer),
-        }
-      );
-      if (res.ok) {
-        return {
-          storedPath: `supabase://${cfg.bucket}/${params.objectName}`,
-          storageType: "supabase",
-        };
-      }
-    } catch {
-      // fallback ke vault lokal
-    }
+  if (!cfg.enabled) {
+    throw new Error("Supabase Storage is not configured");
   }
 
-  return { storedPath: localPath, storageType: "local" };
+  const res = await fetch(
+    `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${params.objectName}`,
+    {
+      method: "POST",
+      headers: {
+        ...getStorageAuthHeaders(cfg.key),
+        "Content-Type": params.contentType || "application/octet-stream",
+        "x-upsert": "true",
+      },
+      body: new Uint8Array(params.buffer),
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Supabase Storage upload failed (HTTP ${res.status})`);
+  }
+
+  return {
+    storedPath: `supabase://${cfg.bucket}/${params.objectName}`,
+    storageType: "supabase",
+  };
 }
 
 /**
@@ -89,8 +90,7 @@ export async function createSignedCvUrl(
       {
         method: "POST",
         headers: {
-          apikey: cfg.key,
-          Authorization: `Bearer ${cfg.key}`,
+          ...getStorageAuthHeaders(cfg.key),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ expiresIn: expiresInSeconds }),
@@ -129,10 +129,7 @@ export async function deleteStoredCvObject(storedPath?: string): Promise<void> {
             `${cfg.url}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`,
             {
               method: "DELETE",
-              headers: {
-                apikey: cfg.key,
-                Authorization: `Bearer ${cfg.key}`,
-              },
+              headers: getStorageAuthHeaders(cfg.key),
             }
           );
         } catch {
