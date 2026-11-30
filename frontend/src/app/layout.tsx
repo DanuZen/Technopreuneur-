@@ -31,7 +31,9 @@ export const metadata: Metadata = {
     description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://pasbana.dann.studio/og-image.jpg",
+        secureUrl: "https://pasbana.dann.studio/og-image.jpg",
+        type: "image/jpeg",
         width: 1200,
         height: 630,
         alt: "Pasbana AI — Evaluasi CV Instan & Rekomendasi Karir Presisi",
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Pasbana AI: Evaluasi CV & Rekomendasi Karir Presisi",
     description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
-    images: ["/og-image.png"],
+    images: ["https://pasbana.dann.studio/og-image.jpg"],
   },
   icons: {
     icon: [
