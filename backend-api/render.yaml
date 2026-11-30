@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: pasbana-backend-api
+    runtime: node
+    rootDir: backend-api
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: STORAGE_BUCKET
+        value: careermatch-cv-vault
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_INTERNAL_TOKEN
+        sync: false
