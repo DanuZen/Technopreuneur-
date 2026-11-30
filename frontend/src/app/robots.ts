@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"],
     },
-    sitemap: "https://pasbana.ai/sitemap.xml",
+    sitemap: "https://pasbana.dann.studio/sitemap.xml",
   };
 }
 
