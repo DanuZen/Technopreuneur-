@@ -228,7 +228,7 @@ class ApiClient {
           "Perbanyak pengalaman kepemimpinan atau kepanitiaan yang menonjolkan soft skills.",
         ],
         profile: {
-          fullName: data.fullName || "Kandidat CareerMatch",
+          fullName: data.fullName || "Kandidat Pasbana",
           headline: data.targetRole || "Fresh Graduate",
           contactEmail: data.email,
           summary: `Lulusan ${data.educationLevel} jurusan ${data.major || "Teknologi"} dari ${data.institution || "Perguruan Tinggi"}, dengan spesialisasi pada posisi ${data.targetRole || "bidang terkait"}. Berkomitmen menerapkan keahlian teknis untuk memberikan dampak nyata pada perusahaan.`,

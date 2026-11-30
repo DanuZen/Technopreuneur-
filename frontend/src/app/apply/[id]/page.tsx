@@ -52,7 +52,7 @@ const SAMPLE_JOBS: Record<string, JobItem> = {
     location: "Surabaya",
     workType: "full-time",
     salaryRange: "Rp 6.500.000 - Rp 9.500.000",
-    source: "jooble",
+    source: "internal",
     description:
       "Tanggung jawab mencakup pengembangan API RESTful menggunakan Node.js Express atau Python FastAPI serta integrasi database PostgreSQL.",
     requiredSkills: ["Node.js", "Express", "PostgreSQL", "REST API"],

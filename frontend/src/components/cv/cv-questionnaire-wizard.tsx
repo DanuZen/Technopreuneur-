@@ -314,7 +314,7 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
           <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2 text-xs text-blue-900">
             <span className="font-semibold flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
-              Siap Disusun oleh CareerMatch AI Engine
+              Siap Disusun oleh Mesin Analisis Pasbana
             </span>
             <p className="text-blue-800 leading-relaxed">
               Setelah tombol ditekan, AI akan menyusun berkas CV digital lengkap dengan ringkasan profesional, 5 dimensi nilai, serta mencarikan lowongan yang sesuai dengan keahlian Anda.
