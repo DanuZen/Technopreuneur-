@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
 import bcrypt from "bcryptjs";
+import { isPrismaAvailable, prisma } from "../config/prisma";
+import {
+  loadStateFromSupabase,
+  syncStateToSupabase,
+} from "./prismaStore";
 
 export type UserRole = "jobseeker" | "employer" | "admin";
 
@@ -137,6 +142,12 @@ export interface AdminStandards {
   retentionDays: string;
 }
 
+export interface StoredSavedJob {
+  userId: string;
+  jobId: string;
+  createdAt: string;
+}
+
 export interface DatabaseState {
   users: StoredUser[];
   profiles: StoredProfile[];
@@ -144,6 +155,7 @@ export interface DatabaseState {
   companies: StoredCompany[];
   jobs: StoredJob[];
   applications: StoredApplication[];
+  savedJobs?: StoredSavedJob[];
   standards: AdminStandards;
   weeklyPipeline: Array<{
     day: string;
@@ -441,6 +453,7 @@ function buildInitialSeed(): DatabaseState {
         createdAt: now,
       },
     ],
+    savedJobs: [],
     standards: {
       minAtsScore: 75,
       maxCvSizeMb: 5,
@@ -472,23 +485,63 @@ function ensureDirs(): void {
 }
 
 let cachedDb: DatabaseState | null = null;
+let supabaseActive = false;
+let syncQueue: Promise<void> = Promise.resolve();
+
+function loadLocalJsonOrSeed(): DatabaseState {
+  ensureDirs();
+  if (fs.existsSync(DB_FILE)) {
+    try {
+      const raw = fs.readFileSync(DB_FILE, "utf8");
+      return JSON.parse(raw) as DatabaseState;
+    } catch {
+      // recreate if corrupted
+    }
+  }
+  const seeded = buildInitialSeed();
+  fs.writeFileSync(DB_FILE, JSON.stringify(seeded, null, 2), "utf8");
+  return seeded;
+}
+
+export function isSupabaseActive(): boolean {
+  return supabaseActive;
+}
+
+export async function initDataStore(): Promise<void> {
+  const localState = loadLocalJsonOrSeed();
+  const canUsePrisma = await isPrismaAvailable();
+
+  if (!canUsePrisma) {
+    supabaseActive = false;
+    cachedDb = localState;
+    console.warn("[DataStore] Supabase/PostgreSQL tidak terjangkau; memakai local-json-vault.");
+    return;
+  }
+
+  try {
+    const userCount = await prisma.user.count();
+    if (userCount === 0) {
+      await syncStateToSupabase(localState);
+      cachedDb = localState;
+      console.log("[DataStore] Supabase kosong -> seed awal berhasil disinkronkan ke Supabase.");
+    } else {
+      cachedDb = await loadStateFromSupabase(localState.weeklyPipeline);
+      fs.writeFileSync(DB_FILE, JSON.stringify(cachedDb, null, 2), "utf8");
+      console.log(`[DataStore] Terhubung ke Supabase PostgreSQL via Prisma (${cachedDb.users.length} users, ${cachedDb.jobs.length} jobs).`);
+    }
+    supabaseActive = true;
+  } catch (err) {
+    supabaseActive = false;
+    cachedDb = localState;
+    console.error("[DataStore] Gagal inisialisasi Supabase, fallback ke local-json-vault:", err);
+  }
+}
 
 export function getDb(): DatabaseState {
   ensureDirs();
   if (cachedDb) return cachedDb;
 
-  if (fs.existsSync(DB_FILE)) {
-    try {
-      const raw = fs.readFileSync(DB_FILE, "utf8");
-      cachedDb = JSON.parse(raw) as DatabaseState;
-      return cachedDb;
-    } catch {
-      // recreate if corrupted
-    }
-  }
-
-  cachedDb = buildInitialSeed();
-  saveDb(cachedDb);
+  cachedDb = loadLocalJsonOrSeed();
   return cachedDb;
 }
 
@@ -496,4 +549,13 @@ export function saveDb(state: DatabaseState): void {
   ensureDirs();
   cachedDb = state;
   fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2), "utf8");
+
+  if (supabaseActive) {
+    const snapshot = JSON.parse(JSON.stringify(state)) as DatabaseState;
+    syncQueue = syncQueue
+      .then(() => syncStateToSupabase(snapshot))
+      .catch((err) => {
+        console.error("[DataStore] Gagal sinkronisasi perubahan ke Supabase:", err);
+      });
+  }
 }
