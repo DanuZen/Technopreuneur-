@@ -27,7 +27,7 @@ const PRIVACY_SECTIONS = [
   {
     icon: Trash2,
     title: "4. Hak Subjek Data & Penghapusan Permanen",
-    body: "Anda memiliki hak penuh untuk mengakses, memperbarui, maupun menghapus berkas CV tertentu atau seluruh akun beserta riwayat lamaran kapan saja melalui tab Privasi & CV pada popup profil akun Anda (menghubungi penghapusan permanen di server dan penyimpanan lokal).",
+    body: "Anda memiliki hak penuh untuk mengakses, memperbarui, maupun menghapus berkas CV tertentu atau seluruh akun beserta riwayat lamaran kapan saja melalui tab Privasi & CV pada popup profil akun Anda (memicu penghapusan permanen di server dan penyimpanan lokal).",
   },
 ];
 
