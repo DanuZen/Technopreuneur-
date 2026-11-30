@@ -1,18 +1,17 @@
-# CareerMatch AI — Layanan AI
+# PASBANA — Layanan AI
 
 > **Lead Pengembang:** Muhammad Gilang Ramadhan (NIM: 23346013)
 
-Layanan AI untuk CareerMatch AI (Pasbana). Hanya dipanggil oleh backend API, tidak pernah langsung dari browser.
+Layanan AI untuk **PASBANA**. Hanya dipanggil oleh `backend-api` melalui header `X-Internal-Token`, tidak pernah langsung dari browser.
 
 ## Fitur
 
-- Ekstraksi teks CV (PDF berbasis teks dan DOCX), termasuk deteksi scan dan dua kolom
+- Ekstraksi teks CV (PDF berbasis teks dan DOCX), termasuk deteksi PDF hasil scan dan dua kolom
 - Penilaian ATS 0–100 dengan lima dimensi (`public_dimensions`), deterministik
 - Sanitasi data demografis sebelum dikirim ke LLM
 - Saran perbaikan CV dan konsultasi chatbot interaktif (`Gemini`) dengan *guard* injeksi/demografis
 - Embedding CV & lowongan 1536 dimensi, dinormalisasi
 - Pencocokan CV dengan lowongan dua tahap (*Stage 2*), lengkap dengan bukti kutipan dari CV & *custom keywords*
-- Klien live **Jooble Publisher API**, normalizer Jooble/Arbeitnow, serta sinkronisasi berkala ke `backend-api`
 - Korpus uji **40 CV anonim + 120 sampel lowongan** dan benchmark **Golden Dataset (20 CV)**
 
 Dokumentasi kontrak: [`docs/handover.md`](docs/handover.md) dan [`docs/contract/examples/`](docs/contract/examples/).
@@ -37,7 +36,7 @@ Buat berkas `.env` di root proyek dari `.env.example`:
 
 ```
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-2.5-flash
 INTERNAL_TOKEN=
 LLM_ALLOW_MOCK=false
 ```
@@ -75,7 +74,7 @@ Semua endpoint di bawah `/internal/v1/` wajib header `X-Internal-Token`.
 | `POST /internal/v1/embed` | Batch embedding vektor 1536-dimensi | Ya |
 | `POST /internal/v1/match/stage2` | Skor kecocokan, missing skills, dan bukti kutipan | Tidak |
 | `POST /internal/v1/cv/chat` | Konsultasi chatbot AI berbasis konteks CV | Ya |
-| `POST /internal/v1/jobs/sync` | Tarik lowongan live Jooble dan kirim ke `backend-api` | Tidak |
+| `POST /internal/v1/jobs/sync` | Sinkronisasi lowongan eksternal *(opsional — belum diaktifkan pada MVP demo)* | Tidak |
 | `POST /internal/v1/cv/ats-check` | Hanya ATS (pengujian) | Tidak |
 | `POST /internal/v1/cv/advice` | ATS dan saran (pengujian) | Ya |
 
@@ -125,4 +124,4 @@ tests/            # 206 unit test + datasets/ (40 CV, 120 loker, 20 Golden Datas
 
 ## Deployment Produksi
 
-Tersedia [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml), dan [`Procfile`](Procfile) untuk deploy ke Render, Railway, atau Hugging Face Spaces (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Pastikan `LLM_ALLOW_MOCK=false`, `INTERNAL_TOKEN`, `GEMINI_API_KEY`, dan `JOOBLE_API_KEY` terisi di environment produksi.
+Tersedia [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml), dan [`Procfile`](Procfile) untuk deploy ke Render, Railway, atau Hugging Face Spaces (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Pastikan `LLM_ALLOW_MOCK=false`, `INTERNAL_TOKEN`, dan `GEMINI_API_KEY` terisi di environment produksi.

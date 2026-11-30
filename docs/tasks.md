@@ -1,4 +1,4 @@
-# CareerMatch AI (Pasbana) - Implementation Tasks & Pembagian Tugas Tim
+# PASBANA (CareerMatch AI) - Implementation Tasks & Pembagian Tugas Tim
 
 Dokumen ini memuat rincian daftar tugas (*work breakdown structure*), status progres aktual, roadmap peluncuran 6 minggu, checklist persiapan infrastruktur, dan pembagian tugas lanjutan per anggota tim:
 - **Wira Fikri Ramadanu (NIM: 23343023)** - *Frontend Lead* (`frontend/`)
@@ -6,9 +6,9 @@ Dokumen ini memuat rincian daftar tugas (*work breakdown structure*), status pro
 - **Florensius Panca Gati (NIM: 23343006)** - *Backend Lead* (`backend-api/`)
 
 > **Status Integrasi Terkini (Update 30 Nov 2026):**
-> Ketiga layanan utama (`frontend/` port `3000`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terintegrasi penuh secara lokal (`local-json-vault` + Gemini API + **`206` unit test `pytest` lulus** + `0` error TypeScript & Next.js build bersih). Pembaruan mencakup **Harvard ATS CV Template**, penyeragaman popup (`ModalShell`), halaman legal `/privacy` & `/terms` berstandar UU PDP + modal *Consent Form* unggah CV, sinkronisasi bookmark `/api/saved-jobs`, landing mobile *fit-to-viewport* non-scrollable, klien live Jooble + 40-CV/120-loker & 20 Golden Dataset (`avg_skill_recall: 1.0`, `20/20` akurasi ranking), serta kesiapan kontainer/deploy `backend-ai` (`Dockerfile`, `render.yaml`).
+> Ketiga layanan utama (`frontend/` port `3000` + Vercel `https://pasbana.dann.studio`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terhubung ke **Supabase PostgreSQL (`pgvector`) + Prisma ORM + RLS** (`storageMode: "supabase-postgresql-prisma"`, dengan fallback otomatis `local-json-vault`), Gemini API, **`206` unit test `pytest` lulus**, dan **`0` error TypeScript**. Pembaruan mencakup **Route Guard Redirect (`/[role]/dashboard`)** di frontend, endpoint **`/api/saved-jobs`**, *Rate Limiting* (`express-rate-limit`), moderasi anti-loker palsu (`jobModeration.ts`), skema Prisma terselaraskan (`salaryRange`, `active`, `companyName`, `postinstall`), layanan *signed URL* Storage (`storageService.ts`), file deploy `backend-api` (`Dockerfile`, `Procfile`, `render.yaml`), [spesifikasi_teknis_pasbana.docx](spesifikasi_teknis_pasbana.docx) (15 screenshot), dan [README.md](../README.md).
 >
-> **Ringkasan Bagian yang Belum & Harus Dikerjakan:** lihat langsung bagian **[5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)](#5-daftar-tugas-yang-belum--harus-dikerjakan-per-anggota-tim)** di bawah.
+> **Catatan Rancangan Lanjutan:** Daftar 5 bagian *over-engineering* dari PR #3 Panca yang ditunda untuk pasca-MVP dirangkum khusus pada [future.md](future.md), sedangkan pekerjaan aktif yang tersisa ada pada **[5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)](#5-daftar-tugas-yang-belum--harus-dikerjakan-per-anggota-tim)**.
 
 ---
 
@@ -61,18 +61,18 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 
 ### 2.2 Persiapan Akun & Layanan Eksternal (PIC Ditugaskan)
 - [x] Inisialisasi Git Repository, setup `.gitignore`, dan baseline project **[PIC: Seluruh Tim]**
-- [ ] Penyediaan database PostgreSQL dengan ekstensi `pgvector` aktif (Supabase / Neon / Railway) **[PIC: Florensius Panca Gati]**
+- [x] Penyediaan & koneksi runtime database PostgreSQL Supabase dengan ekstensi `pgvector` aktif (`aws-1-ap-southeast-1.pooler.supabase.com`, terhubung via `PrismaClient` di `backend-api`) **[PIC: Florensius Panca Gati]**
 - [ ] Penyediaan bucket privat Object Storage (Supabase Storage / Cloudflare R2 / AWS S3) **[PIC: Florensius Panca Gati]**
 - [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Florensius Panca Gati]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Muhammad Gilang Ramadhan]**
-- [ ] Pendaftaran API Key Jooble Publisher API untuk agregasi lowongan kerja **[PIC: Muhammad Gilang Ramadhan]**
+- [ ] Pendaftaran API Key Jooble Publisher API *(Ditunda ke pasca-MVP di `docs/future.md` — tidak diterapkan pada MVP pameran)* **[PIC: Muhammad Gilang Ramadhan]**
 
 ---
 
 ### 2.3 Dokumen Legal, Privasi & Kepatuhan UU PDP
 - [x] Draf & halaman Kebijakan Privasi (`/privacy`) serta Syarat Ketentuan (`/terms`) berstandar UU PDP No. 27/2022 *(siap review final)* **[PIC: Florensius Panca Gati & Wira Fikri Ramadanu]**
 - [x] Formulir persetujuan eksplisit (*Consent Form* via `ModalShell`) saat pertama kali pengguna mengunggah CV di `frontend/src/components/cv/cv-dropzone.tsx` **[PIC: Wira Fikri Ramadanu]**
-- [ ] Aturan moderasi konten lowongan kerja untuk mencegah loker palsu/penipuan **[PIC: Florensius Panca Gati]**
+- [x] Aturan moderasi konten lowongan kerja untuk mencegah loker palsu/penipuan (`backend-api/src/utils/jobModeration.ts` pada `POST /api/jobs` & `POST /api/company/jobs`) **[PIC: Florensius Panca Gati]**
 - [ ] Surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI **[PIC: Seluruh Tim]**
 
 ---
@@ -167,6 +167,7 @@ gantt
 #### C. Modul Pencari Kerja (Job Seeker)
 - [x] Landing page full-slide responsif mobile (`360px–430px`) *fit-to-viewport* non-scrollable (`page.tsx` & `app-shell.tsx`) serta deployment Vercel
 - [x] Routing dashboard berbasis role (`/[role]/dashboard/*` untuk `user`, `company`, dan `admin` beserta sub-route `evaluasi`, `onboarding`, `dokumen`, `lowongan`, dan `riwayat/[id]`)
+- [x] **Route Guard Redirect** pada `app-shell.tsx`, `routes.ts`, dan `[role]/dashboard/layout.tsx` (otomatis redirect ke `/login` bila belum login dan ke dashboard role masing-masing bila akses lintas-role)
 - [x] Halaman Evaluasi CV (`/user/dashboard/evaluasi`) dengan Drag-and-Drop Dropzone (.pdf / .docx maks 5 MB), validasi scan gambar, dan pintasan menuju Onboarding CV
 - [x] Halaman Onboarding CV (`/user/dashboard/onboarding`) dengan halaman pengantar terpisah sebelum memulai *Multi-step Form Wizard* 5 langkah (Identitas, Pendidikan, Target Peran, Skill, Pengalaman/Proyek)
 - [x] Halaman Riwayat Sesi & Konsultasi AI (`/user/dashboard/riwayat/[id]`) yang menyimpan hasil evaluasi/onboarding nyata (tanpa data dummy), menampilkan Circular Score Gauge (0–100), Diagram Radar 5 Dimensi, kartu solid Kekuatan Utama & Rekomendasi Perbaikan, serta chat konsultasi AI interaktif
@@ -240,13 +241,14 @@ gantt
 - [x] Menyiapkan driver `pg` Node.js dan skema `vector(1536)` di `backend-api/sql/schema.sql` serta fallback `local-json-vault`
 - [x] Membangun orkestrasi pemanggilan HTTP ke `backend-ai` (`aiService.ts`) lengkap dengan timeout, fallback deterministik, dan pencocokan 2-tahap
 - [x] Menerapkan proteksi privasi *blind screening* dan mekanisme hapus permanen dokumen CV (`DELETE /api/cvs/:id`)
-- [ ] Uji coba mekanisme *pre-signed URL* upload file privat Object Storage cloud (kedaluwarsa 15 menit) untuk deployment produksi
+- [x] Implementasi mekanisme *pre-signed URL* (15 menit) Supabase Storage & endpoint `GET /api/cvs/:id/download-url` (`src/services/storageService.ts`, aktif penuh saat bucket privat & `SUPABASE_SERVICE_ROLE_KEY` diisi, dengan fallback aman ke vault lokal)
 
 #### B. Database & Infrastruktur Penyimpanan
-- [x] Pembuatan skrip migrasi SQL tabel inti + ekstensi `vector` (`backend-api/sql/schema.sql`)
-- [ ] Provisioning database PostgreSQL cloud (`Supabase` / `Neon`) dan mengaktifkan koneksi `DATABASE_URL` produksi
-- [ ] Integrasi **Prisma ORM** (`backend-api/prisma/schema.prisma`) serta penerapan kebijakan **RLS (*Row-Level Security*)** pada tabel PostgreSQL/Supabase untuk isolasi data per pengguna & perusahaan
-- [ ] Setup koneksi Object Storage cloud (`S3` / `Cloudflare R2` / `Supabase Storage`) untuk menggantikan vault lokal `backend-api/uploads/`
+- [x] Pembuatan skrip migrasi SQL tabel inti + ekstensi `vector` (`backend-api/sql/schema.sql`, termasuk `saved_jobs`)
+- [x] Setup **Prisma ORM** (`backend-api/prisma/schema.prisma`, `prisma.config.ts`, migrasi `init`, `align_frontend_contract`, & `enable_supabase_rls`) & penyelarasan kontrak field frontend (`salaryRange`, `active`, `companyName`, `postinstall: prisma generate`)
+- [x] Provisioning database PostgreSQL Supabase (`pgvector` aktif) & menghubungkan runtime `backend-api` via `PrismaClient` (`src/config/prisma.ts`, `src/store/prismaStore.ts`, `src/store/dataStore.ts` dengan auto-seed & fallback `local-json-vault`)
+- [x] Penerapan kebijakan **RLS (*Row-Level Security*)** pada seluruh 12 tabel Supabase (`20261130225500_enable_supabase_rls`)
+- [ ] Pembuatan bucket privat `careermatch-cv-vault` di Dashboard Supabase + pengisian `SUPABASE_SERVICE_ROLE_KEY` di `.env` agar upload file pindah penuh dari vault lokal ke cloud
 
 #### C. Keamanan, Autentikasi & Kepatuhan PDP
 - [x] Implementasi hashing kata sandi aman menggunakan `bcryptjs`
@@ -254,7 +256,7 @@ gantt
 - [x] Endpoint masuk pengguna (`POST /api/auth/login`) yang menghasilkan token JWT terproteksi
 - [x] Middleware otentikasi JWT dan otorisasi role (*Role-Based Access Control / RBAC*)
 - [x] Middleware proteksi keamanan (*Helmet* & *CORS*)
-- [ ] Tambahkan *Rate Limiting* ketat pada rute upload CV & login untuk environment produksi
+- [x] Aktivasi *Rate Limiting* ketat (`src/middlewares/rateLimiter.ts`) pada `/api/auth/login`, `/api/auth/register`, `/api/cvs/upload`, `/api/cvs/from-questionnaire`, dan `/api/cvs/chat`
 - [x] Endpoint pencatatan persetujuan data pribadi (`pdpConsent`) saat registrasi
 - [x] Endpoint penerimaan data kuesioner profil bagi pengguna tanpa CV (`POST /api/cvs/from-questionnaire` terhubung ke `/internal/v1/cv/analyze-text`)
 - [x] Endpoint konsultasi chatbot evaluasi CV (`POST /api/cvs/chat` terhubung ke `/internal/v1/cv/chat`)
@@ -271,7 +273,7 @@ gantt
 - [x] Endpoint pengajuan lamaran kerja internal (`POST /api/applications`)
 - [x] Endpoint peninjauan daftar pelamar lintas lowongan terurut skor ATS dalam mode *blind screening* (`GET /api/company/applicants`)
 - [x] Endpoint pengubahan status pelamar oleh employer (`PATCH /api/company/applicants/:id/status`)
-- [ ] Endpoint simpan dan hapus bookmark lowongan di sisi backend (`POST/DELETE /api/saved-jobs/:jobId`)
+- [x] Endpoint simpan dan hapus bookmark lowongan di sisi backend (`GET/POST/DELETE /api/saved-jobs` di `backend-api/src/routes/savedJobRoutes.ts`)
 
 #### F. API Administrator Platform (Admin)
 - [x] Endpoint ringkasan agregat ekosistem & pipeline AI (`GET /api/admin/overview`)
@@ -295,9 +297,10 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 
 | Prioritas | Status | Tugas yang Dikerjakan | Keterangan / Berkas Terkait |
 | :--- | :---: | :--- | :--- |
-| **Tinggi (Kode)** | [x] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Selesai di sisi frontend: `syncSavedJobIds()` (`GET /saved-jobs`) & `toggleSavedJob()` (`POST/DELETE /saved-jobs/:jobId`) di `frontend/src/lib/api.ts`, dihubungkan ke `dashboard/lowongan/page.tsx` & `jobs/page.tsx` dengan *fallback* aman ke `localStorage` sambil menunggu endpoint Panca aktif. |
+| **Tinggi (Kode)** | [x] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Selesai & terverifikasi penuh: `syncSavedJobIds()` (`GET /saved-jobs`) & `toggleSavedJob()` (`POST/DELETE /saved-jobs/:jobId`) di `frontend/src/lib/api.ts` kini terhubung langsung ke `backend-api` (`200`/`201`/`200`). |
+| **Tinggi (Keamanan UI)** | [x] | **Route Guard Redirect (`/[role]/dashboard`)** | Selesai & terverifikasi browser (`T-04`): `getDashboardAuthRedirect()` di `routes.ts`, `app-shell.tsx`, dan `[role]/dashboard/layout.tsx` otomatis redirect ke `/login` atau dashboard role yang benar tanpa merender shell UI/fallback statis. |
 | **Tinggi (Legal UI)** | [x] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Halaman `/privacy` (`frontend/src/app/privacy/page.tsx`) & `/terms` (`frontend/src/app/terms/page.tsx`) selesai beserta tautan di footer, `/register`, dan `sitemap.ts`, serta modal *Consent Form* (`pasbana_upload_consent_v1`) di `frontend/src/components/cv/cv-dropzone.tsx`. |
-| **Sedang (Deploy)** | [x] | **Deployment Frontend ke Vercel & Persiapan Produksi** | Sudah di-deploy ke Vercel; `frontend/.env.example`, `next.config.mjs`, `tsc --noEmit`, dan `npm run build` terverifikasi lolos. *(Tinggal update `NEXT_PUBLIC_API_URL` / `BACKEND_API_URL` di Vercel + uji staging mobile `360px–430px` setelah `backend-api` Panca live)* |
+| **Sedang (Deploy)** | [x] | **Deployment Frontend ke Vercel & Dokumentasi Teknis** | Sudah di-deploy ke Vercel (`https://pasbana.dann.studio`); `tsc --noEmit` & uji mobile `375×812` lolos. Dokumen [spesifikasi_teknis_pasbana.docx](spesifikasi_teknis_pasbana.docx) (beserta 15 screenshot), [README.md](../README.md), dan [future.md](future.md) telah diperbarui. *(Tinggal update `NEXT_PUBLIC_API_URL` / `BACKEND_API_URL` di Vercel setelah `backend-api` live.)* |
 
 ---
 
@@ -305,29 +308,30 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 
 | Prioritas | Status | Tugas yang Dikerjakan | Keterangan / Berkas Terkait |
 | :--- | :---: | :--- | :--- |
-| **Kritis (Integrasi)** | [x] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Kode selesai: `backend-ai/app/jobs/jooble_client.py` (`fetch_jooble_jobs`, `fetch_indonesia_jobs`), `app/jobs/sync.py`, rute `POST /internal/v1/jobs/sync`, dan CLI `scripts/sync_jooble.py` (`--loop`). *(Tinggal isi `JOOBLE_API_KEY` di environment produksi.)* |
+| **Kritis (Integrasi)** | [x] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Kode selesai (`jooble_client.py`, `sync.py`, `/internal/v1/jobs/sync`), namun **sengaja dinonaktifkan sementara untuk MVP pameran** (kolom aggregator eksternal dicatat di `docs/future.md` #3). |
 | **Tinggi (Dataset)** | [x] | **Pengumpulan 30–50 CV Uji Anonim & 100+ Sampel Lowongan** | Selesai: `tests/datasets/cv_corpus_40.json` (40 CV ID/EN, 5 variasi layout + renderer `.pdf`/`.docx` `cv_builder.py`), `tests/datasets/jobs_corpus_120.json` (120 loker), dan generator `scripts/generate_test_datasets.py`. |
 | **Tinggi (Kalibrasi)** | [x] | **Benchmarking Akurasi AI dengan Golden Dataset (20 CV)** | Selesai: `tests/datasets/golden_dataset_20.json`, skrip `scripts/benchmark_golden.py`, kalibrasi kata kerja aksi Inggris di `app/contract/public_dimensions.py`, serta suite regresi `tests/test_datasets_and_golden.py` (`avg_skill_recall: 1.0`, `20/20` akurasi ranking). |
-| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | **Sebagian selesai:** `backend-ai/Dockerfile`, `render.yaml`, `Procfile`, `main.py`, `.env.example`, `/health`, dan `206` test `pytest` sudah siap & lolos. **Tersisa (eksternal):** daftar `JOOBLE_API_KEY` & deploy ke Render / Railway / Hugging Face Spaces dengan `LLM_ALLOW_MOCK=false`. |
+| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | **Sebagian selesai:** `backend-ai/Dockerfile`, `render.yaml`, `Procfile`, `main.py`, `.env.example`, `/health`, dan `206` test `pytest` sudah siap & lolos. **Tersisa (eksternal):** deploy ke Render / Railway / Hugging Face Spaces dengan `LLM_ALLOW_MOCK=false`. |
 
 ---
 
-### 5.4 Tugas yang Belum Dikerjakan — Florensius Panca Gati (Panca) — *Backend Lead* (`backend-api/`)
+### 5.4 Tugas yang Belum & Sudah Dikerjakan — Florensius Panca Gati (Panca) — *Backend Lead* (`backend-api/`)
 
 | Prioritas | Status | Tugas yang Harus Dikerjakan | Keterangan / Target Berkas |
 | :--- | :---: | :--- | :--- |
-| **Kritis (Kode)** | [ ] | **Endpoint Bookmark Persisten (`GET/POST/DELETE /api/saved-jobs`)** | Buat rute `/api/saved-jobs` & simpan relasinya per `userId` (`backend-api/src/routes/` & daftarkan di `backend-api/src/index.ts`). |
-| **Kritis (Keamanan)** | [ ] | **Aktivasi *Rate Limiting* Login & Upload CV** | Paket `express-rate-limit` sudah ada di `package.json`; pasang limiter ketat di `/api/auth/login`, `/api/cvs/upload`, dan `/api/cvs/chat`. |
-| **Tinggi (Kode)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | Tambahkan filter `expires_at > NOW()`, scheduler/cron penyembunyian loker kedaluwarsa, serta deduplikasi `external_id` saat menerima hasil sinkronisasi Jooble di `backend-api/src/routes/jobRoutes.ts`. |
-| **Tinggi (Infra DB)** | [ ] | **Provisioning PostgreSQL Cloud `pgvector` Produksi** | Aktifkan database PostgreSQL cloud (Supabase / Neon) dengan ekstensi `vector`, jalankan `backend-api/sql/schema.sql`, dan isi `DATABASE_URL` produksi untuk menggantikan mode `local-json-vault`. |
-| **Tinggi (DB & Keamanan)** | [ ] | **Integrasi Prisma ORM & Kebijakan RLS (*Row-Level Security*)** | Gunakan **Prisma ORM** untuk lapisan akses data (`backend-api/prisma/schema.prisma`) dan aktifkan **RLS** pada tabel sensitif PostgreSQL/Supabase (`users`, `profiles`, `cvs`, `applications`, `saved_jobs`) agar akses data terisolasi per `userId`/`companyId`. |
-| **Tinggi (Infra File)** | [ ] | **Object Storage Cloud & *Pre-signed URL* (15 Menit)** | Pindahkan penyimpanan berkas CV fisik dari `backend-api/uploads/` ke Supabase Storage / Cloudflare R2 / AWS S3 lengkap dengan uji coba *pre-signed URL*. |
-| **Sedang (Infra)** | [ ] | **Observabilitas (Sentry), Email Transaksional (Resend/Brevo) & Deploy** | Pasang pelacakan error Sentry + notifikasi email status lamaran/akun via Resend/Brevo, lalu deploy `backend-api` ke Render / Railway / Koyeb. |
-| **Sedang (Aturan)** | [ ] | **Aturan Moderasi Anti-Loker Palsu & Review Kebijakan Privasi UU PDP** | Susun aturan validasi/moderasi konten lowongan penipuan serta review teks final `/privacy` & `/terms` bersama Danu. |
+| **Kritis (Kode)** | [x] | **Endpoint Bookmark Persisten (`GET/POST/DELETE /api/saved-jobs`)** | Selesai & terverifikasi (`200`/`201`/`200`): `backend-api/src/routes/savedJobRoutes.ts`, `dataStore.ts`, `profileRoutes.ts`, `sql/schema.sql`, dan didaftarkan di `backend-api/src/index.ts`. |
+| **Kritis (Keamanan)** | [x] | **Aktivasi *Rate Limiting* Login, Register, Upload CV & Chat** | Selesai: `backend-api/src/middlewares/rateLimiter.ts` (`authLimiter`, `cvUploadLimiter`, `cvChatLimiter`) aktif di `authRoutes.ts` & `cvRoutes.ts`. |
+| **Tinggi (Ditunda)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | **Ditunda ke pasca-MVP (`docs/future.md` #3)** karena agregator eksternal (Jooble/Karirhub) belum diaktifkan pada pameran saat ini. |
+| **Tinggi (DB Schema)** | [x] | **Setup Skema Prisma ORM & Penyelarasan Kontrak Frontend** | `prisma.config.ts`, `prisma/schema.prisma`, migrasi `init` + `align_frontend_contract` + `enable_supabase_rls`, dan `postinstall: prisma generate` sudah dimigrasi ke Supabase dan terverifikasi `tsc`. |
+| **Tinggi (Runtime & RLS)** | [x] | **Koneksi Supabase via `PrismaClient` & Kebijakan RLS** | Selesai & terverifikasi: `src/config/prisma.ts`, `src/store/prismaStore.ts`, `dataStore.ts` terhubung ke Supabase (`pgvector`), plus RLS aktif pada seluruh 12 tabel `public`. *(Item over-engineering dicatat di `docs/future.md`.)* |
+| **Tinggi (Infra File)** | [ ] | **Bucket Privat Supabase Storage & *Service Role Key*** | Kode `storageService.ts` + endpoint `GET /api/cvs/:id/download-url` (signed URL 15 menit) & fallback lokal sudah siap. **Tersisa (eksternal):** buat bucket privat `careermatch-cv-vault` di Dashboard Supabase dan isi `SUPABASE_SERVICE_ROLE_KEY`. |
+| **Sedang (Deploy)** | [ ] | **Deploy Produksi `backend-api` (plus Sentry / Resend opsional)** | `backend-api/Dockerfile`, `Procfile`, `render.yaml`, dan `.env.example` sudah siap. **Tersisa (eksternal):** deploy ke Render/Railway & isi DSN Sentry/Resend bila diperlukan. |
+| **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Tersisa: review final teks `/privacy` & `/terms` bersama tim.)* |
 
 ---
 
 ### 5.5 Tugas Bersama Seluruh Tim (Sebelum Rilis Beta)
-- [ ] **Uji *End-to-End* Lintas Role Terpadu:** Registrasi Company (NIB/NPWP) → Audit & Verifikasi Admin → Publikasi Loker (`embed` 1536d) → Registrasi Jobseeker (*Consent* UU PDP) → Upload / Onboarding CV Harvard ATS → Konsultasi Chat AI → Bookmark & Lamar Loker → Seleksi Kandidat oleh Company (*Blind Screening*).
-- [ ] **Finalisasi Golden Dataset (20 CV):** Review bersama akurasi penilaian ATS dan skor kecocokan lowongan.
+- [x] **Uji *End-to-End* Lintas Role Lokal di Browser:** Registrasi Jobseeker (*Consent* UU PDP) → Kuesioner Onboarding 5 Langkah & Harvard ATS PDF → Konsultasi Chat AI → Filter, Bookmark `/api/saved-jobs`, & Lamar Loker → Hapus Akun Permanen (`DELETE /api/users/me`) → Panel Company (*Blind Screening*) → Panel Admin (Audit Mitra & Standar) → Route Guard `T-04` (`15` screenshot tersimpan di `docs/screenshots/`). *(Tersisa uji manual 3 berkas PDF upload di UI browser untuk `T-01`..`T-03`.)*
+- [ ] **Validasi Pengguna Nyata (Wawancara / Uji Coba Lapangan):** Mengumpulkan umpan balik langsung dari responden *fresh graduate* dan UMKM/HRD untuk melengkapi Bagian 6 di `docs/spesifikasi_teknis_pasbana.docx`.
+- [ ] **Finalisasi Golden Dataset (20 CV) & Penyelarasan Flyer:** Review bersama skor ATS serta pastikan klaim di `Flyer_Produk_Pasbana.pdf` selaras dengan kondisi deploy aktual.
 - [ ] **Finalisasi Kepatuhan & Kemitraan Resmi:** Pengesahan teks Kebijakan Privasi & ToS UU PDP serta pengiriman surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI.

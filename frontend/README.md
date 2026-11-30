@@ -1,7 +1,7 @@
-# Frontend Web App — CareerMatch AI
+# Frontend Web App — PASBANA
 
 > **Lead Pengembang:** Wira Fikri Ramadanu (NIM: 23343023)  
-> **Teknologi:** Next.js (App Router, TypeScript), Tailwind CSS, Lucide React
+> **Teknologi:** Next.js 14 (App Router, React 18, TypeScript), Tailwind CSS, Lucide React
 
 ## Ruang Lingkup Tanggung Jawab
 1. Desain antarmuka mobile-first responsif berpedoman pada `docs/styleguide.md`, termasuk landing page full-slide *fit-to-viewport* non-scrollable (`360px–430px`) dan *Reveal Sidebar*.
