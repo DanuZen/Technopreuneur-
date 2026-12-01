@@ -26,7 +26,8 @@
 3. Konfigurasi file environment:
    ```bash
    copy .env.example .env.local
-   # Sesuaikan NEXT_PUBLIC_API_URL (dan BACKEND_API_URL untuk rewrite produksi di Vercel)
+   # Sesuaikan NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SENTRY_DSN, dan
+   # BACKEND_API_URL untuk rewrite produksi di Vercel
    ```
 
 4. Jalankan server pengembangan Next.js:

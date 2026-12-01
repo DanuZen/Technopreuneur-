@@ -39,9 +39,12 @@ GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.5-flash
 INTERNAL_TOKEN=
 LLM_ALLOW_MOCK=false
+SENTRY_DSN=
+SENTRY_ENVIRONMENT=development
 ```
 
 Jangan commit `.env`. Berkas ini sudah diabaikan oleh `.gitignore`.
+`SENTRY_DSN` bersifat opsional saat lokal; isi dengan DSN project Sentry backend AI untuk mengirim error dan tracing. Request body, query string, cookies, headers, dan local variables tidak dikirim. Pada Render, isi `SENTRY_DSN` lewat Environment dan biarkan `SENTRY_ENVIRONMENT=production`.
 
 Buat token acak untuk pengembangan lokal:
 

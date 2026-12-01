@@ -26,7 +26,7 @@ Repositori ini terdiri atas 3 layanan utama:
 ## Instalasi dan Reproduksi Demo Lokal
 
 ### 1. Prasyarat
-* **Node.js** `>= 20` (terverifikasi pada `v26.13.0`) dan `npm`
+* **Node.js** `>= 22.12.0 < 23` (dibutuhkan oleh Sentry SDK) dan `npm`
 * **Python** `3.11` atau `3.12` (terverifikasi pada `3.11.9`; target produksi `3.12.7`)
 * **PostgreSQL + ekstensi `pgvector`** *(opsional untuk lokal — jika belum terhubung, `backend-api` otomatis memakai `local-json-vault` di `backend-api/data/db.json`)*
 * **Google Gemini API Key** (`GEMINI_API_KEY`) & koneksi internet

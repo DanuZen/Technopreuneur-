@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+import { withSentryConfig } from '@sentry/nextjs/config';
+
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
@@ -6,6 +8,7 @@ const nextConfig = {
   experimental: {
     workerThreads: false,
     cpus: 1,
+    instrumentationHook: true,
   },
   webpack: (config, { dev }) => {
     if (dev) {
@@ -45,4 +48,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  silent: !process.env.CI,
+  sourcemaps: {
+    disable: true,
+  },
+});
