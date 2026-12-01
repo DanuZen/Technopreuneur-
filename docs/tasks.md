@@ -62,7 +62,7 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 ### 2.2 Persiapan Akun & Layanan Eksternal (PIC Ditugaskan)
 - [x] Inisialisasi Git Repository, setup `.gitignore`, dan baseline project **[PIC: Seluruh Tim]**
 - [x] Penyediaan & koneksi runtime database PostgreSQL Supabase dengan ekstensi `pgvector` aktif (`aws-1-ap-southeast-1.pooler.supabase.com`, terhubung via `PrismaClient` di `backend-api`) **[PIC: Florensius Panca Gati]**
-- [ ] Penyediaan bucket privat Object Storage (Supabase Storage / Cloudflare R2 / AWS S3) **[PIC: Florensius Panca Gati]**
+- [x] Penyediaan bucket privat Object Storage (`careermatch-cv-vault` di Supabase Storage, `public: false`, terverifikasi upload, *signed URL* 15 menit, & delete dengan `SUPABASE_SECRET_KEY`) **[PIC: Florensius Panca Gati]**
 - [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Florensius Panca Gati]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Muhammad Gilang Ramadhan]**
 - [ ] Pendaftaran API Key Jooble Publisher API *(Ditunda ke pasca-MVP di `docs/future.md` — tidak diterapkan pada MVP pameran)* **[PIC: Muhammad Gilang Ramadhan]**
@@ -248,7 +248,7 @@ gantt
 - [x] Setup **Prisma ORM** (`backend-api/prisma/schema.prisma`, `prisma.config.ts`, migrasi `init`, `align_frontend_contract`, & `enable_supabase_rls`) & penyelarasan kontrak field frontend (`salaryRange`, `active`, `companyName`, `postinstall: prisma generate`)
 - [x] Provisioning database PostgreSQL Supabase (`pgvector` aktif) & menghubungkan runtime `backend-api` via `PrismaClient` (`src/config/prisma.ts`, `src/store/prismaStore.ts`, `src/store/dataStore.ts` dengan auto-seed & fallback `local-json-vault`)
 - [x] Penerapan kebijakan **RLS (*Row-Level Security*)** pada seluruh 12 tabel Supabase (`20261130225500_enable_supabase_rls`)
-- [ ] Pembuatan bucket privat `careermatch-cv-vault` di Dashboard Supabase + pengisian `SUPABASE_SECRET_KEY` di `.env` *(bucket privat sudah dibuat di Supabase; tinggal pengisian `SUPABASE_SECRET_KEY` di `.env` & verifikasi upload cloud)*
+- [x] Pembuatan bucket privat `careermatch-cv-vault` di Dashboard Supabase + pengisian `SUPABASE_SECRET_KEY` di `.env` (terverifikasi *live* upload cloud, *signed URL* 15 menit HTTP `200`, proteksi akses publik HTTP `400`, dan hapus objek di `storage.objects`)
 
 #### C. Keamanan, Autentikasi & Kepatuhan PDP
 - [x] Implementasi hashing kata sandi aman menggunakan `bcryptjs`
@@ -324,7 +324,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Tinggi (Ditunda)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | **Ditunda ke pasca-MVP (`docs/future.md` #3)** karena agregator eksternal (Jooble/Karirhub) belum diaktifkan pada pameran saat ini. |
 | **Tinggi (DB Schema)** | [x] | **Setup Skema Prisma ORM & Penyelarasan Kontrak Frontend** | `prisma.config.ts`, `prisma/schema.prisma`, migrasi `init` + `align_frontend_contract` + `enable_supabase_rls`, dan `postinstall: prisma generate` sudah dimigrasi ke Supabase dan terverifikasi `tsc`. |
 | **Tinggi (Runtime & RLS)** | [x] | **Koneksi Supabase via `PrismaClient` & Kebijakan RLS** | Selesai & terverifikasi: `src/config/prisma.ts`, `src/store/prismaStore.ts`, `dataStore.ts` terhubung ke Supabase (`pgvector`), plus RLS aktif pada seluruh 12 tabel `public`. *(Item over-engineering dicatat di `docs/future.md`.)* |
-| **Tinggi (Infra File)** | [ ] | **Bucket Privat Supabase Storage & *Secret Key*** | Kode `storageService.ts` (mendukung `SUPABASE_SECRET_KEY` `sb_secret_...` & fallback lokal) + bucket privat `careermatch-cv-vault` di Supabase sudah siap. **Tersisa (eksternal):** isi `SUPABASE_SECRET_KEY` ke `.env` dan uji upload + *signed URL* ke cloud. |
+| **Tinggi (Infra File)** | [x] | **Bucket Privat Supabase Storage & *Secret Key*** | Selesai & terverifikasi: bucket privat `careermatch-cv-vault` (`public: false`) + `SUPABASE_SECRET_KEY` (`sb_secret_...`) di `backend-api/.env` lulus uji `storeCvBuffer()`, *signed URL* 15 menit (HTTP `200`), blokir URL publik (`400`), dan `deleteStoredCvObject()`. |
 | **Sedang (Deploy)** | [ ] | **Deploy Produksi `backend-api` (plus Sentry / Resend opsional)** | `backend-api/Dockerfile`, `Procfile`, `render.yaml`, dan `.env.example` sudah siap. **Tersisa (eksternal):** deploy ke Render/Railway & isi DSN Sentry/Resend bila diperlukan. |
 | **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Teks `/privacy` & `/terms` sudah diaudit selaras UU PDP No. 27/2022 & brand `Pasbana`; tinggal pengesahan akhir bersama tim.)* |
 
