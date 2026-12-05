@@ -16,6 +16,10 @@ services:
         value: gemini-2.5-flash
       - key: INTERNAL_TOKEN
         sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: production
       - key: LLM_ALLOW_MOCK
         value: "false"
       - key: JOOBLE_API_KEY

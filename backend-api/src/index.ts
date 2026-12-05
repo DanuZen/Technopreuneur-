@@ -1,7 +1,8 @@
+import "./instrument";
+import * as Sentry from "@sentry/node";
 import express, { Request, Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import dotenv from "dotenv";
 import authRoutes from "./routes/authRoutes";
 import jobRoutes from "./routes/jobRoutes";
 import applicationRoutes from "./routes/applicationRoutes";
@@ -13,8 +14,6 @@ import savedJobRoutes from "./routes/savedJobRoutes";
 import { checkAiHealth } from "./services/aiService";
 import { isPostgresAvailable } from "./config/db";
 import { initDataStore, isSupabaseActive } from "./store/dataStore";
-
-dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -58,6 +57,10 @@ app.get("/health", async (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+if (Sentry.isInitialized()) {
+  Sentry.setupExpressErrorHandler(app);
+}
 
 async function bootstrap() {
   await initDataStore();
