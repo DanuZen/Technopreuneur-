@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.git
+data/uploads
+data/tmp_test_pdfs
+src/generated
