@@ -12,11 +12,11 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 
 ### A. Untuk Pencari Kerja (*Fresh Graduate* / Mahasiswa)
 > Halo! Minta tolong bantu uji coba aplikasi web tugas akhir kami **PASBANA** (Evaluasi CV ATS & Pencocokan Lowongan Berbasis AI) sekitar **5 menit** ya:
-> 1. Buka aplikasi demo, daftar sebagai **Pencari Kerja**, lalu centang persetujuan privasi (UU PDP).
-> 2. Coba **unggah CV (PDF/DOCX)** atau susun lewat **kuesioner 5 langkah**.
+> 1. Buka **`https://pasbana.dann.studio`**, daftar sebagai **Pencari Kerja** (atau masuk pakai akun uji bila dibagikan tim), lalu centang persetujuan privasi (UU PDP).
+> 2. Coba **unggah CV (PDF/DOCX)** atau susun lewat **kuesioner 5 langkah** di menu Evaluasi CV.
 > 3. Lihat **skor ATS 5 dimensi**, coba **chatbot konsultasi AI**, dan cek **pratinjau CV format Harvard ATS (A4)**.
 > 4. Buka menu **Lowongan**, lihat **skor & alasan kecocokan + skill yang kurang (*missing skills*)**, lalu coba simpan/lamar 1 lowongan.
-> 5. Setelah selesai, isi 5 pertanyaan singkat di bawah (skala 1 = sangat tidak setuju/sulit, 5 = sangat setuju/mudah). Terima kasih!
+> 5. Setelah selesai, isi pertanyaan singkat di bawah (skala 1 = sangat tidak setuju/sulit, 5 = sangat setuju/mudah). Terima kasih!
 
 **Pertanyaan Pencari Kerja (Google Form / Chat):**
 1. **Nama / Inisial & Latar Belakang** *(contoh: "A.R. — Fresh Graduate Teknik Informatika")*
@@ -31,8 +31,8 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 
 ### B. Untuk Pemberi Kerja (HRD / Pemilik UMKM / Rekruter)
 > Halo Bapak/Ibu/Kak! Mohon bantuannya meninjau prototipe dashboard rekrutmen **PASBANA** (~5 menit):
-> 1. Masuk sebagai **Employer**, lihat alur pasang lowongan & validasi legalitas usaha (NIB/NPWP).
-> 2. Buka daftar pelamar yang sudah **diurutkan berdasarkan skor kecocokan ATS** dengan **mode *blind screening* (`Kandidat #ATS-xxx`)** dan ringkasan AI.
+> 1. Buka **`https://pasbana.dann.studio/login`** dan masuk sebagai **Employer** (daftar akun perusahaan atau pakai kredensial demo tim).
+> 2. Lihat alur pasang lowongan & validasi legalitas usaha (NIB/NPWP), lalu buka daftar pelamar yang sudah **diurutkan berdasarkan skor kecocokan ATS** dengan **mode *blind screening* (`Kandidat #ATS-xxx`)** dan ringkasan AI.
 > 3. Isi 4 pertanyaan singkat di bawah (skala 1–5). Terima kasih!
 
 **Pertanyaan Pemberi Kerja:**
@@ -74,6 +74,7 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 - **Rata-rata Manfaat Evaluasi CV & Saran AI:** `.../5,0`
 - **Rata-rata Relevansi Rekomendasi Lowongan:** `.../5,0`
 - **Rata-rata Kepuasan Employer (*Blind Screening* & Ranking):** `.../5,0`
+- **Rata-rata Kejelasan Pasang Lowongan & Verifikasi:** `.../5,0`
 - **Tingkat Keberhasilan Menyelesaikan Alur Tanpa Bantuan:** `.../... responden (...%)`
 - **Temuan Kualitatif Utama & Rencana Perbaikan:**
   1. `...`

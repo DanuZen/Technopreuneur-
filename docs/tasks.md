@@ -67,7 +67,7 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 - [x] Inisialisasi Git Repository, setup `.gitignore`, dan baseline project **[PIC: Seluruh Tim]**
 - [x] Penyediaan & koneksi runtime database PostgreSQL Supabase dengan ekstensi `pgvector` aktif (`aws-1-ap-southeast-1.pooler.supabase.com`, terhubung via `PrismaClient` di `backend-api`) **[PIC: Florensius Panca Gati]**
 - [x] Penyediaan bucket privat Object Storage (`careermatch-cv-vault` di Supabase Storage, `public: false`, terverifikasi upload, *signed URL* 15 menit, & delete dengan `SUPABASE_SECRET_KEY`) **[PIC: Florensius Panca Gati]**
-- [ ] Konfigurasi Sentry & email transaksional (integrasi SDK Sentry di `frontend`, `backend-api`, & `backend-ai` sudah masuk ke `main` pada `c4ab30a`; tinggal isi DSN produksi bila belum aktif dan integrasi Resend/Brevo belum dimulai) **[PIC: Florensius Panca Gati]**
+- [x] ~~Konfigurasi Sentry DSN produksi & email transaksional (Resend/Brevo)~~ *(Diputuskan tidak digunakan / di luar cakupan demo — SDK Sentry sudah terpasang aman nonaktif pada `c4ab30a` saat DSN kosong)* **[PIC: Florensius Panca Gati]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Muhammad Gilang Ramadhan]**
 - [x] ~~Pendaftaran API Key Jooble Publisher API~~ *(Tidak digunakan / keluar dari ruang lingkup — sistem fokus pada lowongan internal terverifikasi)* **[PIC: Muhammad Gilang Ramadhan]**
 
@@ -77,7 +77,7 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 - [x] Draf & halaman Kebijakan Privasi (`/privacy`) serta Syarat Ketentuan (`/terms`) berstandar UU PDP No. 27/2022 *(siap review final)* **[PIC: Florensius Panca Gati & Wira Fikri Ramadanu]**
 - [x] Formulir persetujuan eksplisit (*Consent Form* via `ModalShell`) saat pertama kali pengguna mengunggah CV di `frontend/src/components/cv/cv-dropzone.tsx` **[PIC: Wira Fikri Ramadanu]**
 - [x] Aturan moderasi konten lowongan kerja untuk mencegah loker palsu/penipuan (`backend-api/src/utils/jobModeration.ts` pada `POST /api/jobs` & `POST /api/company/jobs`) **[PIC: Florensius Panca Gati]**
-- [ ] Surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI **[PIC: Seluruh Tim]**
+- [x] ~~Surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI~~ *(Diputuskan tidak dilakukan / di luar cakupan MVP sesuai keputusan tim)* **[PIC: Seluruh Tim]**
 
 ---
 
@@ -338,4 +338,4 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 - [x] **Uji *End-to-End* Lintas Role Lokal di Browser:** Registrasi Jobseeker (*Consent* UU PDP) → Kuesioner Onboarding 5 Langkah & Harvard ATS PDF → Konsultasi Chat AI → Filter, Bookmark `/api/saved-jobs`, & Lamar Loker → Hapus Akun Permanen (`DELETE /api/users/me`) → Panel Company (*Blind Screening*) → Panel Admin (Audit Mitra & Standar) → Route Guard `T-04` (`17` screenshot tersimpan di `docs/screenshots/` & terlampir di `docs/spesifikasi_teknis_pasbana.docx`), serta verifikasi *live endpoint* `POST /api/cvs/upload` untuk `T-01` (`HTTP 200`, `3,09 dtk`, skor `85`), `T-02` (`HTTP 413`/`422`), dan `T-03` (`HTTP 422`). *(Tersisa pengambilan screenshot unggah 3 berkas PDF langsung di UI browser karena pembatasan `upload_file` MCP.)*
 - [ ] **Validasi Pengguna Nyata (Wawancara / Uji Coba Lapangan):** Mengumpulkan umpan balik langsung dari responden *fresh graduate* dan UMKM/HRD untuk melengkapi Bagian 6 di `docs/spesifikasi_teknis_pasbana.docx`.
 - [ ] **Finalisasi Golden Dataset (20 CV) & Penyelarasan Flyer:** Review bersama skor ATS pada `golden_dataset_20.json` *(3 klaim teknis pada `Flyer_Produk_Pasbana.pdf` dan akses publik QR `https://pasbana.dann.studio` kini sudah terverifikasi terhubung ke backend Fly.io `https://pasbana-backend-api.fly.dev/api`; tinggal review final `golden_dataset_20.json` bersama tim)*.
-- [ ] **Finalisasi Kepatuhan & Kemitraan Resmi:** Pengesahan teks Kebijakan Privasi & ToS UU PDP serta pengiriman surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI.
+- [x] **Audit Halaman Kebijakan Privasi & ToS UU PDP:** Teks `/privacy` (`frontend/src/app/privacy/page.tsx`) dan `/terms` (`frontend/src/app/terms/page.tsx`) terverifikasi lengkap dan selaras UU PDP No. 27/2022 *(kemitraan Pasker ID diputuskan tidak dilakukan)*.
