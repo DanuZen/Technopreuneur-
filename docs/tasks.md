@@ -5,8 +5,12 @@ Dokumen ini memuat rincian daftar tugas (*work breakdown structure*), status pro
 - **Muhammad Gilang Ramadhan (NIM: 23346013)** - *Backend AI Lead* (`backend-ai/`)
 - **Florensius Panca Gati (NIM: 23343006)** - *Backend Lead* (`backend-api/`)
 
-> **Status Integrasi Terkini (Update 30 Nov 2026):**
-> Ketiga layanan utama (`frontend/` port `3000` + Vercel `https://pasbana.dann.studio`, `backend-api/` port `5000`, dan `backend-ai/` port `8000`) telah terhubung ke **Supabase PostgreSQL (`pgvector`) + Prisma ORM + RLS** (`storageMode: "supabase-postgresql-prisma"`, dengan fallback otomatis `local-json-vault`), Gemini API, **`206` unit test `pytest` lulus**, dan **`0` error TypeScript**. Pembaruan mencakup **Route Guard Redirect (`/[role]/dashboard`)** di frontend, endpoint **`/api/saved-jobs`**, *Rate Limiting* (`express-rate-limit`), moderasi anti-loker palsu (`jobModeration.ts`), skema Prisma terselaraskan (`salaryRange`, `active`, `companyName`, `postinstall`), layanan *signed URL* Storage (`storageService.ts`), file deploy `backend-api` (`Dockerfile`, `Procfile`, `render.yaml`), [spesifikasi_teknis_pasbana.docx](spesifikasi_teknis_pasbana.docx) (17 screenshot), dan [README.md](../README.md).
+> **Status Integrasi Terkini (Update 6 Des 2026):**
+> Ketiga layanan utama kini **live & terhubung penuh di produksi**:
+> - **Frontend (Vercel):** `https://pasbana.dann.studio` (`NEXT_PUBLIC_API_URL` & `BACKEND_API_URL` mengarah ke `https://pasbana-backend-api.fly.dev/api`; `0` error TypeScript, `17/17` halaman statis & rute dinamis ter-build bersih).
+> - **Backend API (Fly.io):** `https://pasbana-backend-api.fly.dev` terhubung ke **Supabase PostgreSQL (`pgvector`) + Prisma ORM (`prisma-client-js`) + RLS** (`storageMode: "supabase-postgresql-prisma"`), bucket privat `careermatch-cv-vault`, Sentry SDK (`c4ab30a`), dan `aiService.reachable: true`.
+> - **Backend AI (Fly.io):** `https://pasbana-backend-ai.fly.dev` (`/health` `200 OK`, `rules_version: 1.0.0`, Gemini API, `.dockerignore`, Sentry SDK, dan **`206` unit test `pytest` lulus**).
+> - **Verifikasi Live End-to-End Browser (`https://pasbana.dann.studio`):** CORS `204`, `POST /api/auth/login` (`200`), `GET /api/jobs` (`200`), `GET /api/jobs/recommendations` (`200`), `GET /api/applications/me` (`200`), dan bookmark `GET/POST/DELETE /api/saved-jobs` (`200`/`201`/`200`) lulus dengan `0` console error dan `0` CORS error; endpoint live `POST /api/cvs/chat` (`https://pasbana-backend-api.fly.dev/api/cvs/chat`) juga terverifikasi `200 OK`.
 >
 > **Catatan Rancangan Lanjutan:** Daftar 5 bagian *over-engineering* dari PR #3 Panca yang ditunda untuk pasca-MVP dirangkum khusus pada [future.md](future.md), sedangkan pekerjaan aktif yang tersisa ada pada **[5. Daftar Tugas yang Belum & Harus Dikerjakan (Per Anggota Tim)](#5-daftar-tugas-yang-belum--harus-dikerjakan-per-anggota-tim)**.
 
@@ -63,9 +67,9 @@ Riset awal difokuskan secara eksklusif pada **riset teknis** untuk memvalidasi k
 - [x] Inisialisasi Git Repository, setup `.gitignore`, dan baseline project **[PIC: Seluruh Tim]**
 - [x] Penyediaan & koneksi runtime database PostgreSQL Supabase dengan ekstensi `pgvector` aktif (`aws-1-ap-southeast-1.pooler.supabase.com`, terhubung via `PrismaClient` di `backend-api`) **[PIC: Florensius Panca Gati]**
 - [x] Penyediaan bucket privat Object Storage (`careermatch-cv-vault` di Supabase Storage, `public: false`, terverifikasi upload, *signed URL* 15 menit, & delete dengan `SUPABASE_SECRET_KEY`) **[PIC: Florensius Panca Gati]**
-- [ ] Konfigurasi akun Sentry (error tracking) dan Resend/Brevo (email transaksional) **[PIC: Florensius Panca Gati]**
+- [ ] Konfigurasi Sentry & email transaksional (integrasi SDK Sentry di `frontend`, `backend-api`, & `backend-ai` sudah masuk ke `main` pada `c4ab30a`; tinggal isi DSN produksi bila belum aktif dan integrasi Resend/Brevo belum dimulai) **[PIC: Florensius Panca Gati]**
 - [x] Konfigurasi akun API Key penyedia model AI (Google Gemini API & `gemini-embedding-001`) di `backend-ai/.env` **[PIC: Muhammad Gilang Ramadhan]**
-- [ ] Pendaftaran API Key Jooble Publisher API *(Ditunda ke pasca-MVP di `docs/future.md` — tidak diterapkan pada MVP pameran)* **[PIC: Muhammad Gilang Ramadhan]**
+- [x] ~~Pendaftaran API Key Jooble Publisher API~~ *(Tidak digunakan / keluar dari ruang lingkup — sistem fokus pada lowongan internal terverifikasi)* **[PIC: Muhammad Gilang Ramadhan]**
 
 ---
 
@@ -267,7 +271,7 @@ gantt
 - [x] Endpoint pembuatan lowongan kerja oleh employer (`POST /api/jobs` & `POST /api/company/jobs`) lengkap dengan pembuatan `jobEmbedding` via `/internal/v1/embed`
 - [x] Endpoint pembacaan daftar lowongan dengan filter kata kunci, lokasi, dan tipe kerja (`GET /api/jobs`) serta rekomendasi terurut AI (`GET /api/jobs/recommendations`)
 - [x] Endpoint jeda/aktifkan lowongan (`PATCH /api/company/jobs/:id`) dan manajemen profil perusahaan (`GET/PUT /api/company/profile`)
-- [ ] Logika deduplikasi lowongan eksternal & scheduled job auto-hide untuk lowongan kedaluwarsa (`expires_at`)
+- [x] ~~Logika deduplikasi lowongan eksternal & scheduled job auto-hide untuk lowongan kedaluwarsa (`expires_at`)~~ *(Tidak digunakan — agregator eksternal/Jooble tidak diaktifkan)*
 
 #### E. API Pengajuan Lamaran & Employer Review
 - [x] Endpoint pengajuan lamaran kerja internal (`POST /api/applications`)
@@ -300,7 +304,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Tinggi (Kode)** | [x] | **Sinkronisasi Bookmark (`Saved Jobs`) ke Backend** | Selesai & terverifikasi penuh: `syncSavedJobIds()` (`GET /saved-jobs`) & `toggleSavedJob()` (`POST/DELETE /saved-jobs/:jobId`) di `frontend/src/lib/api.ts` kini terhubung langsung ke `backend-api` (`200`/`201`/`200`). |
 | **Tinggi (Keamanan UI)** | [x] | **Route Guard Redirect (`/[role]/dashboard`)** | Selesai & terverifikasi browser (`T-04`): `getDashboardAuthRedirect()` di `routes.ts`, `app-shell.tsx`, dan `[role]/dashboard/layout.tsx` otomatis redirect ke `/login` atau dashboard role yang benar tanpa merender shell UI/fallback statis. |
 | **Tinggi (Legal UI)** | [x] | **Halaman Kebijakan Privasi, ToS & Consent Khusus Unggah CV** | Halaman `/privacy` (`frontend/src/app/privacy/page.tsx`) & `/terms` (`frontend/src/app/terms/page.tsx`) selesai beserta tautan di footer, `/register`, dan `sitemap.ts`, serta modal *Consent Form* (`pasbana_upload_consent_v1`) di `frontend/src/components/cv/cv-dropzone.tsx`. |
-| **Sedang (Deploy)** | [x] | **Deployment Frontend ke Vercel & Dokumentasi Teknis** | Sudah di-deploy ke Vercel (`https://pasbana.dann.studio`); `tsc --noEmit` & uji mobile `375×812` lolos. Dokumen [spesifikasi_teknis_pasbana.docx](spesifikasi_teknis_pasbana.docx) (beserta 17 screenshot), [README.md](../README.md), dan [future.md](future.md) telah diperbarui. *(Tinggal update `NEXT_PUBLIC_API_URL` / `BACKEND_API_URL` di Vercel setelah `backend-api` live.)* |
+| **Sedang (Deploy)** | [x] | **Deployment Frontend ke Vercel & Koneksi Backend Fly.io** | Sudah di-deploy ke Vercel (`https://pasbana.dann.studio`) dan terhubung penuh ke `https://pasbana-backend-api.fly.dev/api` (`NEXT_PUBLIC_API_URL` & `BACKEND_API_URL` bertipe `Config` di Vercel); `tsc --noEmit`, `npm run build`, uji mobile `375×812`, serta verifikasi live browser login/jobs/recommendations/saved-jobs lulus (`0` console/CORS error). |
 
 ---
 
@@ -311,7 +315,7 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | **Kritis (Integrasi)** | [x] | **Klien HTTP Live Jooble Publisher API & Sinkronisasi Berkala** | Kode selesai (`jooble_client.py`, `sync.py`, `/internal/v1/jobs/sync`), namun **sengaja dinonaktifkan sementara untuk MVP pameran** (kolom aggregator eksternal dicatat di `docs/future.md` #3). |
 | **Tinggi (Dataset)** | [x] | **Pengumpulan 30–50 CV Uji Anonim & 100+ Sampel Lowongan** | Selesai: `tests/datasets/cv_corpus_40.json` (40 CV ID/EN, 5 variasi layout + renderer `.pdf`/`.docx` `cv_builder.py`), `tests/datasets/jobs_corpus_120.json` (120 loker), dan generator `scripts/generate_test_datasets.py`. |
 | **Tinggi (Kalibrasi)** | [x] | **Benchmarking Akurasi AI dengan Golden Dataset (20 CV)** | Selesai: `tests/datasets/golden_dataset_20.json`, skrip `scripts/benchmark_golden.py`, kalibrasi kata kerja aksi Inggris di `app/contract/public_dimensions.py`, serta suite regresi `tests/test_datasets_and_golden.py` (`avg_skill_recall: 1.0`, `20/20` akurasi ranking). |
-| **Sedang (Deploy)** | [ ] | **Deployment Service `backend-ai` Produksi** | **Sebagian selesai:** `backend-ai/Dockerfile`, `render.yaml`, `Procfile`, `main.py`, `.env.example`, `/health`, dan `206` test `pytest` sudah siap & lolos. **Tersisa (eksternal):** deploy ke Render / Railway / Hugging Face Spaces dengan `LLM_ALLOW_MOCK=false`. |
+| **Sedang (Deploy)** | [x] | **Deployment Service `backend-ai` Produksi** | **Selesai & terverifikasi live di Fly.io:** `https://pasbana-backend-ai.fly.dev` (`/health` mengembalikan `HTTP 200 OK`, `rules_version: 1.0.0`), dilengkapi `.dockerignore` (dari PR #6), Sentry SDK (`c4ab30a`), dan `206` unit test `pytest` lulus (`19.23s`). |
 
 ---
 
@@ -321,11 +325,11 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 | :--- | :---: | :--- | :--- |
 | **Kritis (Kode)** | [x] | **Endpoint Bookmark Persisten (`GET/POST/DELETE /api/saved-jobs`)** | Selesai & terverifikasi (`200`/`201`/`200`): `backend-api/src/routes/savedJobRoutes.ts`, `dataStore.ts`, `profileRoutes.ts`, `sql/schema.sql`, dan didaftarkan di `backend-api/src/index.ts`. |
 | **Kritis (Keamanan)** | [x] | **Aktivasi *Rate Limiting* Login, Register, Upload CV & Chat** | Selesai: `backend-api/src/middlewares/rateLimiter.ts` (`authLimiter`, `cvUploadLimiter`, `cvChatLimiter`) aktif di `authRoutes.ts` & `cvRoutes.ts`. |
-| **Tinggi (Ditunda)** | [ ] | **Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`** | **Ditunda ke pasca-MVP (`docs/future.md` #3)** karena agregator eksternal (Jooble/Karirhub) belum diaktifkan pada pameran saat ini. |
+| **Tidak Digunakan** | [x] | **~~Deduplikasi Loker Eksternal & *Auto-Hide* `expires_at`~~** | **Tidak digunakan** — agregator eksternal (Jooble/Karirhub) diputuskan tidak dipakai; sistem hanya memakai lowongan internal terverifikasi. |
 | **Tinggi (DB Schema)** | [x] | **Setup Skema Prisma ORM & Penyelarasan Kontrak Frontend** | `prisma.config.ts`, `prisma/schema.prisma`, migrasi `init` + `align_frontend_contract` + `enable_supabase_rls`, dan `postinstall: prisma generate` sudah dimigrasi ke Supabase dan terverifikasi `tsc`. |
 | **Tinggi (Runtime & RLS)** | [x] | **Koneksi Supabase via `PrismaClient` & Kebijakan RLS** | Selesai & terverifikasi: `src/config/prisma.ts`, `src/store/prismaStore.ts`, `dataStore.ts` terhubung ke Supabase (`pgvector`), plus RLS aktif pada seluruh 12 tabel `public`. *(Item over-engineering dicatat di `docs/future.md`.)* |
 | **Tinggi (Infra File)** | [x] | **Bucket Privat Supabase Storage & *Secret Key*** | Selesai & terverifikasi: bucket privat `careermatch-cv-vault` (`public: false`) + `SUPABASE_SECRET_KEY` (`sb_secret_...`) di `backend-api/.env` lulus uji `storeCvBuffer()`, *signed URL* 15 menit (HTTP `200`), blokir URL publik (`400`), dan `deleteStoredCvObject()`. |
-| **Sedang (Deploy)** | [ ] | **Deploy Produksi `backend-api` (plus Sentry / Resend opsional)** | `backend-api/Dockerfile`, `Procfile`, `render.yaml`, dan `.env.example` sudah siap. **Tersisa (eksternal):** deploy ke Render/Railway & isi DSN Sentry/Resend bila diperlukan. |
+| **Sedang (Deploy)** | [x] | **Deploy Produksi `backend-api` (plus Sentry SDK)** | **Selesai & terverifikasi live di Fly.io:** `https://pasbana-backend-api.fly.dev` (`/health` mengembalikan `storageMode: "supabase-postgresql-prisma"`, `aiService.reachable: true`), menggunakan `prisma-client-js` CJS + OpenSSL Alpine (`5fac4d2`), CORS `https://pasbana.dann.studio`, serta Sentry SDK (`c4ab30a`). *(Opsional tersisa: isi `SENTRY_DSN` produksi & Resend/Brevo bila diperlukan.)* |
 | **Sedang (Aturan)** | [x] | **Aturan Moderasi Anti-Loker Palsu** | Selesai & terverifikasi: `backend-api/src/utils/jobModeration.ts` aktif pada `POST /api/jobs` dan `POST /api/company/jobs`. *(Teks `/privacy` & `/terms` sudah diaudit selaras UU PDP No. 27/2022 & brand `Pasbana`; tinggal pengesahan akhir bersama tim.)* |
 
 ---
@@ -333,5 +337,5 @@ Bagian ini memisahkan seluruh pekerjaan yang **masih belum selesai (`[ ]`)** dan
 ### 5.5 Tugas Bersama Seluruh Tim (Sebelum Rilis Beta)
 - [x] **Uji *End-to-End* Lintas Role Lokal di Browser:** Registrasi Jobseeker (*Consent* UU PDP) → Kuesioner Onboarding 5 Langkah & Harvard ATS PDF → Konsultasi Chat AI → Filter, Bookmark `/api/saved-jobs`, & Lamar Loker → Hapus Akun Permanen (`DELETE /api/users/me`) → Panel Company (*Blind Screening*) → Panel Admin (Audit Mitra & Standar) → Route Guard `T-04` (`17` screenshot tersimpan di `docs/screenshots/` & terlampir di `docs/spesifikasi_teknis_pasbana.docx`), serta verifikasi *live endpoint* `POST /api/cvs/upload` untuk `T-01` (`HTTP 200`, `3,09 dtk`, skor `85`), `T-02` (`HTTP 413`/`422`), dan `T-03` (`HTTP 422`). *(Tersisa pengambilan screenshot unggah 3 berkas PDF langsung di UI browser karena pembatasan `upload_file` MCP.)*
 - [ ] **Validasi Pengguna Nyata (Wawancara / Uji Coba Lapangan):** Mengumpulkan umpan balik langsung dari responden *fresh graduate* dan UMKM/HRD untuk melengkapi Bagian 6 di `docs/spesifikasi_teknis_pasbana.docx`.
-- [ ] **Finalisasi Golden Dataset (20 CV) & Penyelarasan Flyer:** Review bersama skor ATS pada `golden_dataset_20.json` *(3 klaim teknis pada `Flyer_Produk_Pasbana.pdf`—evaluasi `<30 dtk` vs aktual `3,09–5 dtk`, kuesioner Harvard A4, dan bukti CV + blind screening—sudah terverifikasi sesuai; tinggal penyesuaian akses QR saat backend sudah di-deploy)*.
+- [ ] **Finalisasi Golden Dataset (20 CV) & Penyelarasan Flyer:** Review bersama skor ATS pada `golden_dataset_20.json` *(3 klaim teknis pada `Flyer_Produk_Pasbana.pdf` dan akses publik QR `https://pasbana.dann.studio` kini sudah terverifikasi terhubung ke backend Fly.io `https://pasbana-backend-api.fly.dev/api`; tinggal review final `golden_dataset_20.json` bersama tim)*.
 - [ ] **Finalisasi Kepatuhan & Kemitraan Resmi:** Pengesahan teks Kebijakan Privasi & ToS UU PDP serta pengiriman surat permohonan kemitraan data resmi ke Pasker ID / Kemnaker RI.
