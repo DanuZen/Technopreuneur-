@@ -45,7 +45,11 @@ interface CompanyJobItem {
   title: string;
   location: string;
   type: string;
+  salaryRange?: string;
+  description?: string;
+  requiredSkills?: string[];
   applicants: number;
+  active?: boolean;
 }
 
 const INITIAL_COMPANY_JOBS: CompanyJobItem[] = [
@@ -105,12 +109,17 @@ function CompanyDashboardView() {
   const [showNewJobForm, setShowNewJobForm] = useState(false);
   const [newJobTitle, setNewJobTitle] = useState("");
   const [newJobLocation, setNewJobLocation] = useState("");
+  const [newJobType, setNewJobType] = useState("Full-time");
+  const [newJobDescription, setNewJobDescription] = useState("");
+  const [newJobError, setNewJobError] = useState<string | null>(null);
+  const [savingJob, setSavingJob] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<CompanyJobItem | null>(null);
 
   useEffect(() => {
     api
       .getCompanyJobs<CompanyJobItem[]>()
       .then((res) => {
-        if (Array.isArray(res) && res.length > 0) setJobs(res);
+        if (Array.isArray(res)) setJobs(res);
       })
       .catch(() => {});
 
@@ -124,31 +133,33 @@ function CompanyDashboardView() {
 
   const handleAddJob = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newJobTitle.trim()) return;
+    if (!newJobTitle.trim() || savingJob) return;
+    setNewJobError(null);
+    setSavingJob(true);
     const cleanTitle = newJobTitle.trim();
     const cleanLoc = newJobLocation.trim() || "Indonesia (Remote)";
     try {
       const created = await api.createCompanyJob<CompanyJobItem>({
         title: cleanTitle,
         location: cleanLoc,
-        type: "Full-time",
+        type: newJobType,
+        description: newJobDescription.trim() || undefined,
       });
       setJobs((prev) => [created, ...prev]);
-    } catch {
-      setJobs((prev) => [
-        {
-          id: `job-${Date.now()}`,
-          title: cleanTitle,
-          location: cleanLoc,
-          type: "Full-time",
-          applicants: 0,
-        },
-        ...prev,
-      ]);
+      setNewJobTitle("");
+      setNewJobLocation("");
+      setNewJobType("Full-time");
+      setNewJobDescription("");
+      setShowNewJobForm(false);
+    } catch (err) {
+      setNewJobError(
+        err instanceof Error
+          ? err.message
+          : "Gagal menerbitkan lowongan baru ke server."
+      );
+    } finally {
+      setSavingJob(false);
     }
-    setNewJobTitle("");
-    setNewJobLocation("");
-    setShowNewJobForm(false);
   };
 
   const shortlistedCount = applicants.filter((a) => a.status === "shortlisted").length;
@@ -213,14 +224,20 @@ function CompanyDashboardView() {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                disabled={savingJob}
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] disabled:opacity-60 text-white text-xs font-extrabold transition-colors cursor-pointer"
               >
-                Simpan &amp; Terbitkan
+                {savingJob ? "Menyimpan..." : "Simpan & Terbitkan"}
               </button>
             </div>
           }
         >
           <div className="space-y-3.5">
+            {newJobError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#ce2731]">
+                {newJobError}
+              </div>
+            )}
             <label className="block space-y-1.5">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
                 Judul Posisi Lowongan
@@ -234,18 +251,96 @@ function CompanyDashboardView() {
                 required
               />
             </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                  Lokasi / Sistem Kerja
+                </span>
+                <input
+                  type="text"
+                  value={newJobLocation}
+                  onChange={(e) => setNewJobLocation(e.target.value)}
+                  placeholder="Contoh: Jakarta (Hybrid)"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                  Tipe Pekerjaan
+                </span>
+                <select
+                  value={newJobType}
+                  onChange={(e) => setNewJobType(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                >
+                  <option value="Full-time">Full-time</option>
+                  <option value="Part-time">Part-time</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Remote">Remote</option>
+                </select>
+              </label>
+            </div>
             <label className="block space-y-1.5">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
-                Lokasi / Sistem Kerja
+                Deskripsi Singkat
               </span>
-              <input
-                type="text"
-                value={newJobLocation}
-                onChange={(e) => setNewJobLocation(e.target.value)}
-                placeholder="Contoh: Jakarta (Hybrid)"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+              <textarea
+                rows={3}
+                value={newJobDescription}
+                onChange={(e) => setNewJobDescription(e.target.value)}
+                placeholder="Ringkasan tanggung jawab & kualifikasi utama..."
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-[#0f2c56] focus:outline-none focus:border-[#0f2c56] resize-none"
               />
             </label>
+          </div>
+        </ModalShell>
+      )}
+
+      {selectedJob && (
+        <ModalShell
+          onClose={() => setSelectedJob(null)}
+          ariaLabel={`Detail lowongan ${selectedJob.title}`}
+          size="md"
+          badge={selectedJob.active === false ? "Dijeda" : "Aktif"}
+          title={selectedJob.title}
+          subtitle={`${selectedJob.location} • ${selectedJob.type}`}
+          footer={
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedJob(null)}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] text-xs font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+              <Link
+                href="/company/dashboard/lowongan"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <span>Kelola &amp; Edit Lowongan</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          }
+        >
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {selectedJob.description ||
+                `Posisi ${selectedJob.title} (${selectedJob.type}) di ${selectedJob.location}.`}
+            </p>
+            {selectedJob.requiredSkills && selectedJob.requiredSkills.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedJob.requiredSkills.map((sk, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#0f2c56] text-white font-bold"
+                  >
+                    {sk}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </ModalShell>
       )}
@@ -315,7 +410,12 @@ function CompanyDashboardView() {
 
             <div className="divide-y divide-slate-200/80">
               {jobs.map((job) => (
-                <div key={job.id} className="py-3 flex items-center justify-between gap-3">
+                <button
+                  key={job.id}
+                  type="button"
+                  onClick={() => setSelectedJob(job)}
+                  className="w-full text-left py-3 flex items-center justify-between gap-3 hover:bg-slate-50 px-1.5 rounded-xl transition-colors cursor-pointer"
+                >
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-extrabold truncate">{job.title}</p>
                     <p className="text-xs truncate">
@@ -325,7 +425,7 @@ function CompanyDashboardView() {
                   <span className="px-2.5 py-1 rounded-full bg-[#edf2f9] text-[#0f2c56] text-[11px] font-bold shrink-0">
                     {job.applicants} Pelamar
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>

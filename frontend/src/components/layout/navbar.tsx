@@ -26,6 +26,7 @@ const LANDING_SECTIONS = [
   { label: "Asisten", href: "/#asisten", slide: 3 },
   { label: "Prinsip", href: "/#prinsip", slide: 4 },
   { label: "Cara Kerja", href: "/#cara-kerja", slide: 5 },
+  { label: "Lowongan", href: "/#lowongan", slide: 6 },
 ];
 
 export interface NavbarProps {

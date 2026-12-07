@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { getDb, saveDb } from "../store/dataStore";
+import { getDb, saveDbAsync } from "../store/dataStore";
 import {
   authenticateJWT,
   AuthenticatedRequest,
@@ -12,6 +12,7 @@ import {
   rankJobsWithBackendAi,
 } from "../services/aiService";
 import { moderateJobPosting } from "../utils/jobModeration";
+import { getJwtSecret } from "../utils/jwt";
 
 const router = Router();
 
@@ -20,10 +21,7 @@ function getOptionalUserId(req: Request): string | null {
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
   try {
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "super_secret_jwt_key_careermatch_2026"
-    ) as AuthUserPayload;
+    const decoded = jwt.verify(token, getJwtSecret()) as AuthUserPayload;
     return decoded.userId;
   } catch {
     return null;
@@ -124,6 +122,24 @@ router.get("/", async (req: Request, res: Response) => {
   return res.json(filtered);
 });
 
+// GET /api/jobs/:id (Detail satu lowongan aktif)
+router.get("/:id", (req: Request, res: Response) => {
+  const db = getDb();
+  const verifiedCompanyIds = new Set(
+    db.companies.filter((c) => c.status === "verified").map((c) => c.id)
+  );
+  const job = db.jobs.find(
+    (j) =>
+      j.id === req.params.id &&
+      j.active &&
+      (j.source !== "internal" || verifiedCompanyIds.has(j.companyId))
+  );
+  if (!job) {
+    return res.status(404).json({ message: "Lowongan tidak ditemukan atau sedang tidak aktif." });
+  }
+  return res.json(job);
+});
+
 // POST /api/jobs (Employer terverifikasi membuat lowongan)
 router.post(
   "/",
@@ -189,7 +205,7 @@ router.post(
     };
 
     db.jobs.unshift(enrichedJob);
-    saveDb(db);
+    await saveDbAsync(db);
 
     return res.status(201).json(enrichedJob);
   }

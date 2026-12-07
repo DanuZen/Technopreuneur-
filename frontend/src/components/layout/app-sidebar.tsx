@@ -33,7 +33,8 @@ const PUBLIC_LANDING_SLIDES = [
   { label: "Asisten Kalimat Aktif", href: "/#asisten", slide: 3, icon: MessageSquareText },
   { label: "Fitur & Prinsip", href: "/#prinsip", slide: 4, icon: Sparkles },
   { label: "Cara Kerja Otomatis", href: "/#cara-kerja", slide: 5, icon: FileSpreadsheet },
-  { label: "Pertanyaan Umum", href: "/#mulai", slide: 6, icon: HelpCircle },
+  { label: "Lowongan Aktif", href: "/#lowongan", slide: 6, icon: Briefcase },
+  { label: "Pertanyaan Umum", href: "/#mulai", slide: 7, icon: HelpCircle },
 ];
 
 export interface ItemRiwayatEvaluasi {

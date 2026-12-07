@@ -4,7 +4,7 @@ import {
   AuthenticatedRequest,
   requireRole,
 } from "../middlewares/auth";
-import { getDb, saveDb } from "../store/dataStore";
+import { getDb, saveDb, saveDbAsync, StoredJob } from "../store/dataStore";
 import { embedTextsWithBackendAi } from "../services/aiService";
 import { moderateJobPosting } from "../utils/jobModeration";
 
@@ -15,6 +15,59 @@ function getEmployerCompany(userId?: string) {
   return (
     db.companies.find((c) => c.ownerUserId === userId) || db.companies[0]
   );
+}
+
+function formatWorkTypeLabel(workType: StoredJob["workType"]): string {
+  if (workType === "internship") return "Internship";
+  if (workType === "contract") return "Contract";
+  if (workType === "part-time") return "Part-time";
+  if (workType === "remote") return "Remote";
+  return "Full-time";
+}
+
+function normalizeWorkTypeInput(raw?: string): StoredJob["workType"] {
+  const v = String(raw || "Full-time").trim().toLowerCase();
+  if (v === "internship" || v === "magang") return "internship";
+  if (v === "contract" || v === "kontrak") return "contract";
+  if (v === "part-time" || v === "part time") return "part-time";
+  if (v === "remote") return "remote";
+  return "full-time";
+}
+
+function parseSkillsInput(raw: unknown, fallbackKeywords: string): string[] {
+  if (Array.isArray(raw)) {
+    const cleaned = raw.map((s) => String(s).trim()).filter(Boolean);
+    if (cleaned.length > 0) return cleaned;
+  } else if (typeof raw === "string" && raw.trim()) {
+    const cleaned = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (cleaned.length > 0) return cleaned;
+  }
+  const kwSkills = (fallbackKeywords || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return kwSkills.length > 0 ? kwSkills : ["Komunikasi", "Analisis Data"];
+}
+
+function serializeCompanyJob(j: StoredJob, applicantsCount: number) {
+  return {
+    id: j.id,
+    companyId: j.companyId,
+    companyName: j.companyName,
+    title: j.title,
+    location: j.location,
+    type: formatWorkTypeLabel(j.workType),
+    workType: j.workType,
+    salaryRange: j.salaryRange || "",
+    description: j.description,
+    requiredSkills: j.requiredSkills || [],
+    applicants: applicantsCount,
+    active: j.active,
+    postedAt: j.postedAt,
+  };
 }
 
 // GET /api/company/jobs
@@ -31,20 +84,7 @@ router.get(
         const applicantsCount = db.applications.filter(
           (a) => a.jobId === j.id
         ).length;
-        const normalizedType =
-          j.workType === "internship"
-            ? "Internship"
-            : j.workType === "contract"
-            ? "Contract"
-            : "Full-time";
-        return {
-          id: j.id,
-          title: j.title,
-          location: j.location,
-          type: normalizedType,
-          applicants: applicantsCount,
-          active: j.active,
-        };
+        return serializeCompanyJob(j, applicantsCount);
       });
     return res.json(jobs);
   }
@@ -65,7 +105,8 @@ router.post(
       });
     }
 
-    const { title, location, type, description } = req.body || {};
+    const { title, location, type, workType: rawWorkType, salaryRange, description, requiredSkills } =
+      req.body || {};
     if (!title || !String(title).trim()) {
       return res.status(400).json({ message: "Nama posisi lowongan wajib diisi." });
     }
@@ -75,94 +116,165 @@ router.post(
       return res.status(400).json({ message: moderation.reason });
     }
 
-    const rawType = String(type || "Full-time").toLowerCase();
-    const workType: "full-time" | "contract" | "internship" =
-      rawType === "contract"
-        ? "contract"
-        : rawType === "internship"
-        ? "internship"
-        : "full-time";
+    const workType = normalizeWorkTypeInput(rawWorkType || type);
+    const skills = parseSkillsInput(requiredSkills, company.keywords || "");
 
-    const kwSkills = (company.keywords || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const newJob = {
+    const newJob: StoredJob = {
       id: `job-${Date.now()}`,
       companyId: company.id,
       companyName: company.companyName,
       title: String(title).trim(),
       location: String(location || company.city || "Indonesia (Remote)").trim(),
       workType,
-      source: "internal" as const,
+      salaryRange: salaryRange ? String(salaryRange).trim() : undefined,
+      source: "internal",
       description:
-        description ||
-        `Lowongan ${title} di ${company.companyName}. Membutuhkan kompetensi ${
-          kwSkills.join(", ") || "relevan"
-        }.`,
-      requiredSkills: kwSkills.length > 0 ? kwSkills : ["Komunikasi", "Analisis Data"],
+        description && String(description).trim()
+          ? String(description).trim()
+          : `Lowongan ${String(title).trim()} di ${company.companyName}. Membutuhkan kompetensi ${skills.join(", ")}.`,
+      requiredSkills: skills,
       active: true,
       postedAt: new Date().toISOString(),
     };
 
     const jobSummaryText = `${newJob.title}. ${newJob.description}. Kata kunci: ${newJob.requiredSkills.join(", ")}`;
     const vectors = await embedTextsWithBackendAi([jobSummaryText]);
-    const enrichedJob = {
+    const enrichedJob: StoredJob = {
       ...newJob,
       ...(vectors && vectors[0] ? { jobEmbedding: vectors[0] } : {}),
     };
 
     db.jobs.unshift(enrichedJob);
-    saveDb(db);
+    await saveDbAsync(db);
 
-    return res.status(201).json({
-      id: newJob.id,
-      title: newJob.title,
-      location: newJob.location,
-      type: type || "Full-time",
-      applicants: 0,
-      active: true,
-    });
+    return res.status(201).json(serializeCompanyJob(enrichedJob, 0));
   }
 );
 
-// PATCH /api/company/jobs/:id
+async function handleUpdateCompanyJob(req: AuthenticatedRequest, res: Response) {
+  const db = getDb();
+  const company = getEmployerCompany(req.user?.userId);
+  const job = db.jobs.find(
+    (j) => j.id === req.params.id && j.companyId === company.id
+  );
+  if (!job) {
+    return res.status(404).json({ message: "Lowongan tidak ditemukan." });
+  }
+
+  const {
+    title,
+    location,
+    type,
+    workType,
+    salaryRange,
+    description,
+    requiredSkills,
+    active,
+  } = req.body || {};
+
+  const nextTitle = title !== undefined ? String(title).trim() : job.title;
+  const nextDescription =
+    description !== undefined ? String(description).trim() : job.description;
+
+  if (!nextTitle) {
+    return res.status(400).json({ message: "Nama posisi lowongan wajib diisi." });
+  }
+
+  if (title !== undefined || description !== undefined) {
+    const moderation = moderateJobPosting({
+      title: nextTitle,
+      description: nextDescription,
+    });
+    if (!moderation.allowed) {
+      return res.status(400).json({ message: moderation.reason });
+    }
+  }
+
+  const contentChanged =
+    nextTitle !== job.title ||
+    nextDescription !== job.description ||
+    requiredSkills !== undefined;
+
+  job.title = nextTitle;
+  if (location !== undefined) {
+    job.location = String(location).trim() || job.location;
+  }
+  if (workType !== undefined || type !== undefined) {
+    job.workType = normalizeWorkTypeInput(workType || type);
+  }
+  if (salaryRange !== undefined) {
+    const trimmedSalary = String(salaryRange).trim();
+    job.salaryRange = trimmedSalary || undefined;
+  }
+  job.description = nextDescription || job.description;
+  if (requiredSkills !== undefined) {
+    job.requiredSkills = parseSkillsInput(requiredSkills, company.keywords || "");
+  }
+
+  if (typeof active === "boolean") {
+    job.active = active;
+  } else if (
+    req.method === "PATCH" &&
+    title === undefined &&
+    location === undefined &&
+    type === undefined &&
+    workType === undefined &&
+    salaryRange === undefined &&
+    description === undefined &&
+    requiredSkills === undefined
+  ) {
+    job.active = !job.active;
+  }
+
+  if (contentChanged) {
+    const jobSummaryText = `${job.title}. ${job.description}. Kata kunci: ${job.requiredSkills.join(", ")}`;
+    const vectors = await embedTextsWithBackendAi([jobSummaryText]);
+    if (vectors && vectors[0]) {
+      job.jobEmbedding = vectors[0];
+    }
+  }
+
+  await saveDbAsync(db);
+
+  const applicantsCount = db.applications.filter((a) => a.jobId === job.id).length;
+  return res.json(serializeCompanyJob(job, applicantsCount));
+}
+
+// PUT /api/company/jobs/:id (Edit lengkap lowongan)
+router.put(
+  "/jobs/:id",
+  authenticateJWT,
+  requireRole(["employer"]),
+  handleUpdateCompanyJob
+);
+
+// PATCH /api/company/jobs/:id (Toggle aktif atau edit parsial)
 router.patch(
   "/jobs/:id",
   authenticateJWT,
   requireRole(["employer"]),
-  (req: AuthenticatedRequest, res: Response) => {
+  handleUpdateCompanyJob
+);
+
+// DELETE /api/company/jobs/:id
+router.delete(
+  "/jobs/:id",
+  authenticateJWT,
+  requireRole(["employer"]),
+  async (req: AuthenticatedRequest, res: Response) => {
     const db = getDb();
     const company = getEmployerCompany(req.user?.userId);
-    const job = db.jobs.find(
+    const target = db.jobs.find(
       (j) => j.id === req.params.id && j.companyId === company.id
     );
-    if (!job) {
+    if (!target) {
       return res.status(404).json({ message: "Lowongan tidak ditemukan." });
     }
-
-    if (typeof req.body?.active === "boolean") {
-      job.active = req.body.active;
-    } else {
-      job.active = !job.active;
-    }
-    saveDb(db);
-
-    const applicantsCount = db.applications.filter((a) => a.jobId === job.id).length;
-    return res.json({
-      id: job.id,
-      title: job.title,
-      location: job.location,
-      type:
-        job.workType === "internship"
-          ? "Internship"
-          : job.workType === "contract"
-          ? "Contract"
-          : "Full-time",
-      applicants: applicantsCount,
-      active: job.active,
-    });
+    db.jobs = db.jobs.filter((j) => j.id !== target.id);
+    db.applications = db.applications.filter((a) => a.jobId !== target.id);
+    db.savedJobs = (db.savedJobs || []).filter((s) => s.jobId !== target.id);
+    await saveDbAsync(db);
+    return res.json({ success: true, message: "Lowongan berhasil dihapus." });
   }
 );
 

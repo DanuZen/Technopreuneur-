@@ -120,16 +120,10 @@ function computeJobMatchPercent(
 
   const skillRatioPercent =
     hasAnalysis && job.requiredSkills.length > 0
-      ? Math.min(
-          98,
-          Math.max(
-            matchedCount > 0 ? 65 : 45,
-            Math.round((matchedCount / job.requiredSkills.length) * 100)
-          )
-        )
+      ? Math.min(98, Math.round((matchedCount / job.requiredSkills.length) * 100))
       : null;
 
-  if (typeof job.matchScore === "number" && job.matchScore > 0) {
+  if (typeof job.matchScore === "number") {
     return skillRatioPercent !== null
       ? Math.max(job.matchScore, skillRatioPercent)
       : job.matchScore;
@@ -183,7 +177,7 @@ export default function LowonganCocokPage() {
   const [jobs, setJobs] = useState<JobItem[]>(DEFAULT_RECOMMENDED_JOBS);
   const [applications, setApplications] = useState<MyApplicationItem[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState<"all" | "saved" | "applied">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "matched" | "unmatched" | "saved" | "applied">("all");
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
 
   useEffect(() => {
@@ -194,7 +188,8 @@ export default function LowonganCocokPage() {
     setSavedIds(api.getSavedJobIds());
 
     const loadAll = async () => {
-      const [recResult, appsResult, syncedSaved] = await Promise.all([
+      const [syncedCvs, recResult, appsResult, syncedSaved] = await Promise.all([
+        api.syncMyCVs().catch(() => api.getHistory()),
         api
           .getRecommendedJobs()
           .catch(() => api.getJobs().catch(() => DEFAULT_RECOMMENDED_JOBS)),
@@ -202,7 +197,12 @@ export default function LowonganCocokPage() {
         api.syncSavedJobIds().catch(() => api.getSavedJobIds()),
       ]);
 
-      if (recResult && recResult.length > 0) {
+      const freshAnalysis = api.getCurrentAnalysis() || syncedCvs[0] || null;
+      if (freshAnalysis) {
+        setAnalysis(freshAnalysis);
+      }
+
+      if (recResult && Array.isArray(recResult)) {
         setJobs(recResult);
       }
       setApplications(appsResult);
@@ -238,35 +238,78 @@ export default function LowonganCocokPage() {
 
   const appliedJobIds = new Set(applications.map((a) => a.jobId));
 
+  const jobsWithScore = jobs.map((job) => ({
+    job,
+    matchPercent: computeJobMatchPercent(job, userTechSkills, Boolean(analysis)),
+  }));
+  const matchedJobsCount = jobsWithScore.filter(
+    ({ matchPercent }) => matchPercent !== null && matchPercent >= 40
+  ).length;
+  const unmatchedJobsCount = jobsWithScore.filter(
+    ({ matchPercent }) => matchPercent === null || matchPercent < 40
+  ).length;
+
   const visibleJobs =
-    activeTab === "saved" ? jobs.filter((j) => savedIds.includes(j.id)) : jobs;
+    activeTab === "saved"
+      ? jobs.filter((j) => savedIds.includes(j.id))
+      : activeTab === "matched"
+      ? jobsWithScore
+          .filter(({ matchPercent }) => matchPercent !== null && matchPercent >= 40)
+          .map(({ job }) => job)
+      : activeTab === "unmatched"
+      ? jobsWithScore
+          .filter(({ matchPercent }) => matchPercent === null || matchPercent < 40)
+          .map(({ job }) => job)
+      : jobs;
 
   return (
     <main className="h-full min-h-0 overflow-hidden w-full px-3.5 sm:px-6 pt-1 sm:pt-1.5 pb-3 sm:pb-4 flex flex-col gap-3 sm:gap-4">
       <div className="shrink-0">
       <DashboardPageHeading
-        badge="Lowongan Cocok"
+        badge="Eksplorasi Lowongan"
         titleLine1="Temukan peluang karir"
-        titleLine2Prefix="yang paling"
-        titleHighlight="sesuai profil!"
+        titleLine2Prefix="yang aktif dan"
+        titleHighlight="siap dilamar!"
         rightSlot={
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
-            <div className="grid grid-cols-3 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto gap-0.5">
               <button
                 type="button"
                 onClick={() => setActiveTab("all")}
-                className={`px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center truncate ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
                   activeTab === "all"
                     ? "bg-[#0f2c56] text-white"
                     : "text-slate-600 hover:text-[#0f2c56]"
                 }`}
               >
-                Rekomendasi ({jobs.length})
+                Semua ({jobs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("matched")}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
+                  activeTab === "matched"
+                    ? "bg-[#0f2c56] text-white"
+                    : "text-slate-600 hover:text-[#0f2c56]"
+                }`}
+              >
+                Cocok ({matchedJobsCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("unmatched")}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
+                  activeTab === "unmatched"
+                    ? "bg-[#0f2c56] text-white"
+                    : "text-slate-600 hover:text-[#0f2c56]"
+                }`}
+              >
+                Belum Cocok ({unmatchedJobsCount})
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("saved")}
-                className={`px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center truncate ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
                   activeTab === "saved"
                     ? "bg-[#ce2731] text-white"
                     : "text-slate-600 hover:text-[#0f2c56]"
@@ -277,7 +320,7 @@ export default function LowonganCocokPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("applied")}
-                className={`px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center truncate ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
                   activeTab === "applied"
                     ? "bg-[#0f2c56] text-white"
                     : "text-slate-600 hover:text-[#0f2c56]"
@@ -382,17 +425,25 @@ export default function LowonganCocokPage() {
       ) : visibleJobs.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-[24px] p-8 text-center space-y-3">
           <p className="text-sm font-bold text-[#0f2c56]">
-            Belum ada lowongan yang Anda simpan.
+            {activeTab === "saved"
+              ? "Belum ada lowongan yang Anda simpan."
+              : activeTab === "matched"
+              ? "Belum ada lowongan pada kategori Cocok saat ini."
+              : activeTab === "unmatched"
+              ? "Semua lowongan aktif saat ini cocok dengan profil Anda."
+              : "Belum ada lowongan aktif tersedia saat ini."}
           </p>
           <p className="text-xs text-slate-500">
-            Tekan ikon bookmark pada kartu lowongan untuk menyimpannya dan meninjau kembali nanti.
+            {activeTab === "saved"
+              ? "Tekan ikon bookmark pada kartu lowongan untuk menyimpannya dan meninjau kembali nanti."
+              : "Gunakan tab Semua untuk melihat seluruh lowongan kerja aktif dari mitra perusahaan."}
           </p>
           <button
             type="button"
             onClick={() => setActiveTab("all")}
             className="px-4 py-2 rounded-xl bg-[#0f2c56] text-white text-xs font-bold cursor-pointer"
           >
-            Lihat Semua Rekomendasi
+            Lihat Semua Lowongan Aktif
           </button>
         </div>
       ) : (
@@ -426,10 +477,16 @@ export default function LowonganCocokPage() {
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`text-[10px] sm:text-[11px] font-mono px-2.5 py-0.5 rounded-full text-white font-bold ${
-                          matchPercent !== null ? "bg-[#ce2731]" : "bg-[#0f2c56]"
+                          matchPercent !== null && matchPercent >= 40
+                            ? "bg-[#ce2731]"
+                            : "bg-[#0f2c56]"
                         }`}
                       >
-                        {matchPercent !== null ? `${matchPercent}% Cocok` : "Terbuka"}
+                        {matchPercent === null
+                          ? "Terbuka"
+                          : matchPercent >= 40
+                          ? `${matchPercent}% Cocok`
+                          : `Belum Cocok (${matchPercent}%)`}
                       </span>
                       <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-md bg-slate-100 text-[#0f2c56] font-bold">
                         {job.source === "jooble" ? "Jooble" : "Internal"}

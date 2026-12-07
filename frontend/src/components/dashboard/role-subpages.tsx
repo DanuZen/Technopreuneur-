@@ -18,6 +18,9 @@ import {
   X,
   XCircle,
   AlertTriangle,
+  Pencil,
+  Eye,
+  Trash2,
 } from "lucide-react";
 import { DashboardPageHeading } from "@/components/dashboard/dashboard-page-heading";
 import {
@@ -34,8 +37,13 @@ interface CompanyJobItem {
   title: string;
   location: string;
   type: string;
+  workType?: string;
+  salaryRange?: string;
+  description?: string;
+  requiredSkills?: string[];
   applicants: number;
   active: boolean;
+  postedAt?: string;
 }
 
 interface CompanyCandidateItem {
@@ -135,59 +143,120 @@ const INITIAL_COMPANY_CANDIDATES: CompanyCandidateItem[] = [
 export function CompanyJobsSubpage() {
   const [jobs, setJobs] = useState<CompanyJobItem[]>(INITIAL_COMPANY_JOBS);
   const [showForm, setShowForm] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [detailJob, setDetailJob] = useState<CompanyJobItem | null>(null);
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [type, setType] = useState("Full-time");
+  const [salaryRange, setSalaryRange] = useState("");
+  const [description, setDescription] = useState("");
+  const [skillsText, setSkillsText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     api
       .getCompanyJobs<CompanyJobItem[]>()
       .then((res) => {
-        if (Array.isArray(res) && res.length > 0) setJobs(res);
+        if (Array.isArray(res)) setJobs(res);
       })
       .catch(() => {});
   }, []);
 
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    const cleanTitle = title.trim();
-    const cleanLoc = location.trim() || "Indonesia (Remote)";
-    try {
-      const created = await api.createCompanyJob<CompanyJobItem>({
-        title: cleanTitle,
-        location: cleanLoc,
-        type,
-      });
-      setJobs((prev) => [created, ...prev]);
-    } catch {
-      setJobs((prev) => [
-        {
-          id: `job-${Date.now()}`,
-          title: cleanTitle,
-          location: cleanLoc,
-          type,
-          applicants: 0,
-          active: true,
-        },
-        ...prev,
-      ]);
-    }
+  const resetJobForm = () => {
+    setEditingJobId(null);
     setTitle("");
     setLocation("");
-    setShowForm(false);
+    setType("Full-time");
+    setSalaryRange("");
+    setDescription("");
+    setSkillsText("");
+    setFormError(null);
+  };
+
+  const openCreateForm = () => {
+    resetJobForm();
+    setShowForm(true);
+  };
+
+  const openEditForm = (job: CompanyJobItem) => {
+    setEditingJobId(job.id);
+    setTitle(job.title);
+    setLocation(job.location);
+    setType(job.type || "Full-time");
+    setSalaryRange(job.salaryRange || "");
+    setDescription(job.description || "");
+    setSkillsText((job.requiredSkills || []).join(", "));
+    setFormError(null);
+    setDetailJob(null);
+    setShowForm(true);
+  };
+
+  const handleSaveJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || saving) return;
+    setFormError(null);
+    setSaving(true);
+
+    const payload = {
+      title: title.trim(),
+      location: location.trim() || "Indonesia (Remote)",
+      type,
+      salaryRange: salaryRange.trim() || undefined,
+      description: description.trim() || undefined,
+      requiredSkills: skillsText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+
+    try {
+      if (editingJobId) {
+        const updated = await api.updateCompanyJob<CompanyJobItem>(editingJobId, payload);
+        setJobs((prev) => prev.map((j) => (j.id === editingJobId ? updated : j)));
+      } else {
+        const created = await api.createCompanyJob<CompanyJobItem>(payload);
+        setJobs((prev) => [created, ...prev]);
+      }
+      resetJobForm();
+      setShowForm(false);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan data lowongan ke server."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleActive = async (id: string) => {
     const target = jobs.find((j) => j.id === id);
     const nextActive = target ? !target.active : true;
-    setJobs((prev) =>
-      prev.map((j) => (j.id === id ? { ...j, active: nextActive } : j))
-    );
+    setActionError(null);
     try {
-      await api.toggleCompanyJob(id, nextActive);
-    } catch {
-      // tetap gunakan state optimis lokal jika offline
+      const updated = await api.toggleCompanyJob<CompanyJobItem>(id, nextActive);
+      setJobs((prev) => prev.map((j) => (j.id === id ? updated : j)));
+      if (detailJob?.id === id) setDetailJob(updated);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Gagal memperbarui status lowongan."
+      );
+    }
+  };
+
+  const handleDeleteJob = async (id: string) => {
+    setActionError(null);
+    try {
+      await api.deleteCompanyJob(id);
+      setJobs((prev) => prev.filter((j) => j.id !== id));
+      if (detailJob?.id === id) setDetailJob(null);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Gagal menghapus lowongan."
+      );
     }
   };
 
@@ -207,7 +276,7 @@ export function CompanyJobsSubpage() {
         rightSlot={
           <button
             type="button"
-            onClick={() => setShowForm(true)}
+            onClick={openCreateForm}
             className="morph-pill inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -216,11 +285,27 @@ export function CompanyJobsSubpage() {
         }
       />
 
+      {actionError && (
+        <div className="shrink-0 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#ce2731] flex items-center justify-between gap-2">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="p-1 rounded-lg hover:bg-rose-100 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {showForm && (
         <ModalShell
-          onClose={() => setShowForm(false)}
-          ariaLabel="Publikasikan Lowongan Baru"
-          badge="Lowongan Baru"
+          onClose={() => {
+            resetJobForm();
+            setShowForm(false);
+          }}
+          ariaLabel={editingJobId ? "Edit Data Lowongan" : "Publikasikan Lowongan Baru"}
+          badge={editingJobId ? "Edit Lowongan" : "Lowongan Baru"}
           headerPills={
             <>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
@@ -231,72 +316,215 @@ export function CompanyJobsSubpage() {
               </span>
             </>
           }
-          title="Publikasikan Lowongan Baru"
-          subtitle="Lowongan aktif otomatis terindeks oleh sistem pencocokan AI."
-          size="md"
-          onSubmit={handleAdd}
+          title={editingJobId ? "Perbarui Detail Lowongan" : "Publikasikan Lowongan Baru"}
+          subtitle={
+            editingJobId
+              ? "Perubahan lowongan langsung disinkronkan ke daftar pencari kerja & landing page."
+              : "Lowongan aktif otomatis terindeks dan muncul untuk seluruh pencari kerja."
+          }
+          size="lg"
+          onSubmit={handleSaveJob}
           footer={
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={() => {
+                  resetJobForm();
+                  setShowForm(false);
+                }}
                 className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] text-xs font-bold cursor-pointer transition-colors"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-extrabold cursor-pointer transition-colors"
+                disabled={saving}
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer transition-colors"
               >
-                Simpan &amp; Terbitkan
+                {saving
+                  ? "Menyimpan..."
+                  : editingJobId
+                  ? "Simpan Perubahan"
+                  : "Simpan & Terbitkan"}
               </button>
             </div>
           }
         >
-            <div className="space-y-3.5">
+          <div className="space-y-3.5">
+            {formError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-[#ce2731]">
+                {formError}
+              </div>
+            )}
+
+            <label className="block space-y-1.5">
+              <span className="text-[11px] font-bold uppercase text-slate-500">
+                Nama Posisi *
+              </span>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Misal: Junior Frontend Developer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                required
+              />
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="block space-y-1.5">
                 <span className="text-[11px] font-bold uppercase text-slate-500">
-                  Nama Posisi
+                  Lokasi
                 </span>
                 <input
                   type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Misal: Data Analyst"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Misal: Jakarta / Remote"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
-                  required
                 />
               </label>
+              <label className="block space-y-1.5">
+                <span className="text-[11px] font-bold uppercase text-slate-500">
+                  Tipe Pekerjaan
+                </span>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                >
+                  <option value="Full-time">Full-time</option>
+                  <option value="Part-time">Part-time</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Remote">Remote</option>
+                </select>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-[11px] font-bold uppercase text-slate-500">
+                  Rentang Gaji (Opsional)
+                </span>
+                <input
+                  type="text"
+                  value={salaryRange}
+                  onChange={(e) => setSalaryRange(e.target.value)}
+                  placeholder="Misal: Rp 6 - 9 Juta"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                />
+              </label>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase text-slate-500">
-                    Lokasi
-                  </span>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Misal: Jakarta / Remote"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase text-slate-500">
-                    Tipe Pekerjaan
-                  </span>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
-                  >
-                    <option value="Full-time">Full-time</option>
-                    <option value="Contract">Contract</option>
-                    <option value="Internship">Internship</option>
-                  </select>
-                </label>
+            <label className="block space-y-1.5">
+              <span className="text-[11px] font-bold uppercase text-slate-500">
+                Keahlian Dibutuhkan (Pisahkan dengan koma)
+              </span>
+              <input
+                type="text"
+                value={skillsText}
+                onChange={(e) => setSkillsText(e.target.value)}
+                placeholder="React, TypeScript, REST API, PostgreSQL"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-[11px] font-bold uppercase text-slate-500">
+                Deskripsi &amp; Kualifikasi Pekerjaan
+              </span>
+              <textarea
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Jelaskan tanggung jawab peran, lingkungan tim, serta kualifikasi kandidat yang diharapkan..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-[#0f2c56] leading-relaxed focus:outline-none focus:border-[#0f2c56] resize-none"
+              />
+            </label>
+          </div>
+        </ModalShell>
+      )}
+
+      {detailJob && (
+        <ModalShell
+          onClose={() => setDetailJob(null)}
+          ariaLabel={`Detail lowongan ${detailJob.title}`}
+          size="lg"
+          badge={detailJob.active ? "Lowongan Aktif" : "Dijeda"}
+          headerPills={
+            <>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                {detailJob.type}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                {detailJob.applicants} Pelamar
+              </span>
+            </>
+          }
+          title={detailJob.title}
+          subtitle={
+            <span className="font-semibold text-white/85">
+              {detailJob.location}
+              {detailJob.salaryRange ? ` • ${detailJob.salaryRange}` : ""}
+            </span>
+          }
+          footer={
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => handleDeleteJob(detailJob.id)}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-[#ce2731] hover:bg-rose-50 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleActive(detailJob.id)}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] text-xs font-bold cursor-pointer"
+                >
+                  {detailJob.active ? "Jeda Lowongan" : "Aktifkan Lowongan"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditForm(detailJob)}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Lowongan</span>
+                </button>
               </div>
             </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                Deskripsi Lowongan
+              </h3>
+              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                {detailJob.description ||
+                  `Posisi ${detailJob.title} (${detailJob.type}) di ${detailJob.location}.`}
+              </p>
+            </div>
+
+            {detailJob.requiredSkills && detailJob.requiredSkills.length > 0 && (
+              <div className="p-3 rounded-2xl bg-[#f8fafc] border border-slate-200/80 space-y-2">
+                <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                  Keahlian yang Dibutuhkan ({detailJob.requiredSkills.length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {detailJob.requiredSkills.map((skill, idx) => (
+                    <span
+                      key={idx}
+                      className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#0f2c56] text-white font-bold"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </ModalShell>
       )}
 
@@ -305,7 +533,16 @@ export function CompanyJobsSubpage() {
           {jobs.map((job) => (
           <div
             key={job.id}
-            className="morph-surface rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4 shadow-xs"
+            onClick={() => setDetailJob(job)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setDetailJob(job);
+              }
+            }}
+            className="morph-surface rounded-2xl border border-slate-200 hover:border-[#0f2c56] bg-white p-5 flex flex-col justify-between gap-4 shadow-xs cursor-pointer transition-colors"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -327,23 +564,46 @@ export function CompanyJobsSubpage() {
                 <MapPin className="w-3.5 h-3.5 text-[#ce2731]" />
                 <span>{job.location}</span>
               </p>
+              {job.description && (
+                <p className="text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                  {job.description}
+                </p>
+              )}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#0f2c56]">
                 {job.applicants} Pelamar
               </span>
-              <button
-                type="button"
-                onClick={() => toggleActive(job.id)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors cursor-pointer ${
-                  job.active
-                    ? "bg-[#0f2c56] hover:bg-[#ce2731]"
-                    : "bg-[#ce2731] hover:bg-[#0f2c56]"
-                }`}
-              >
-                {job.active ? "Jeda Lowongan" : "Aktifkan"}
-              </button>
+              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => setDetailJob(job)}
+                  title="Lihat Detail Lowongan"
+                  className="p-1.5 rounded-lg border border-slate-200 text-[#0f2c56] hover:bg-slate-50 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditForm(job)}
+                  title="Edit Lowongan"
+                  className="p-1.5 rounded-lg border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] hover:bg-[#edf2f9] cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleActive(job.id)}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors cursor-pointer ${
+                    job.active
+                      ? "bg-[#0f2c56] hover:bg-[#ce2731]"
+                      : "bg-[#ce2731] hover:bg-[#0f2c56]"
+                  }`}
+                >
+                  {job.active ? "Jeda" : "Aktifkan"}
+                </button>
+              </div>
             </div>
           </div>
         ))}

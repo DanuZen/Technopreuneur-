@@ -69,11 +69,7 @@ export default function JobsPage() {
     setError(null);
     try {
       const data = await api.getJobs({ keyword, location, workType });
-      if (!data || data.length === 0) {
-        setJobs(SAMPLE_JOBS);
-      } else {
-        setJobs(data);
-      }
+      setJobs(Array.isArray(data) ? data : []);
     } catch {
       setJobs(SAMPLE_JOBS);
     } finally {
@@ -437,8 +433,10 @@ export default function JobsPage() {
             ariaLabel={`Detail lowongan ${selectedJob.title}`}
             size="lg"
             badge={
-              selectedJob.matchScore
-                ? `${selectedJob.matchScore}% Cocok`
+              selectedJob.matchScore !== undefined
+                ? selectedJob.matchScore >= 40
+                  ? `${selectedJob.matchScore}% Cocok`
+                  : `Belum Cocok (${selectedJob.matchScore}%)`
                 : "Lowongan Terbuka"
             }
             headerPills={
@@ -598,10 +596,18 @@ function JobCard({
           </div>
         </div>
 
-        {job.matchScore !== undefined && job.matchScore > 0 && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-[#ce2731] text-white rounded-full text-[10px] sm:text-[11px] font-bold self-start shrink-0">
+        {job.matchScore !== undefined && (
+          <div
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 text-white rounded-full text-[10px] sm:text-[11px] font-bold self-start shrink-0 ${
+              job.matchScore >= 40 ? "bg-[#ce2731]" : "bg-[#0f2c56]"
+            }`}
+          >
             <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" aria-hidden="true" />
-            <span>{job.matchScore}% Cocok</span>
+            <span>
+              {job.matchScore >= 40
+                ? `${job.matchScore}% Cocok`
+                : `Belum Cocok (${job.matchScore}%)`}
+            </span>
           </div>
         )}
       </div>

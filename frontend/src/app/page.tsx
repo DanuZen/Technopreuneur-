@@ -12,9 +12,17 @@ import {
   Bell,
   Plus,
   Minus,
+  MapPin,
+  Briefcase,
+  RefreshCw,
+  ExternalLink,
+  ChevronRight,
 } from "lucide-react";
+import { api } from "@/lib/api";
+import { JobItem } from "@/types";
+import { ModalShell } from "@/components/ui/modal-shell";
 
-const TOTAL_SLIDES = 7;
+const TOTAL_SLIDES = 8;
 
 interface FeatureGridItem {
   id: number;
@@ -126,6 +134,34 @@ export default function HomePage() {
   const [activeFeatureIdx, setActiveFeatureIdx] = useState<number>(0);
   const [inputMode, setInputMode] = useState<"pdf" | "questionnaire">("pdf");
   const [openAccordionId, setOpenAccordionId] = useState<number>(0);
+  const [liveJobs, setLiveJobs] = useState<JobItem[]>([]);
+  const [loadingLiveJobs, setLoadingLiveJobs] = useState<boolean>(true);
+  const [selectedLiveJob, setSelectedLiveJob] = useState<JobItem | null>(null);
+
+  const fetchLiveJobs = useCallback(async () => {
+    setLoadingLiveJobs(true);
+    try {
+      const data = await api.getJobs();
+      if (Array.isArray(data)) {
+        setLiveJobs(data);
+      }
+    } catch {
+      // biarkan state sebelumnya bila backend sementara tidak terjangkau
+    } finally {
+      setLoadingLiveJobs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLiveJobs();
+    const onFocus = () => fetchLiveJobs();
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(fetchLiveJobs, 30000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      clearInterval(interval);
+    };
+  }, [fetchLiveJobs]);
 
   const isAnimatingRef = useRef<boolean>(false);
   const touchStartYRef = useRef<number | null>(null);
@@ -203,7 +239,8 @@ export default function HomePage() {
       "#asisten": 3,
       "#prinsip": 4,
       "#cara-kerja": 5,
-      "#mulai": 6,
+      "#lowongan": 6,
+      "#mulai": 7,
     };
 
     const syncSlideFromHash = () => {
@@ -231,6 +268,18 @@ export default function HomePage() {
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
+      if (selectedLiveJob) return;
+      const target = e.target as HTMLElement | null;
+      const scrollContainer = target?.closest("[data-landing-jobs-scroll='true']") as HTMLElement | null;
+      if (scrollContainer && scrollContainer.scrollHeight > scrollContainer.clientHeight + 2) {
+        const atTop = scrollContainer.scrollTop <= 1;
+        const atBottom =
+          scrollContainer.scrollTop + scrollContainer.clientHeight >=
+          scrollContainer.scrollHeight - 2;
+        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) {
+          return;
+        }
+      }
       e.preventDefault();
       if (isAnimatingRef.current) return;
       if (Math.abs(e.deltaY) < 22) return;
@@ -243,6 +292,7 @@ export default function HomePage() {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedLiveJob) return;
       if (isAnimatingRef.current) return;
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
@@ -265,7 +315,7 @@ export default function HomePage() {
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [goToSlide]);
+  }, [goToSlide, selectedLiveJob]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) {
@@ -402,6 +452,15 @@ export default function HomePage() {
           backgroundColor: "#0f2c56",
         };
       case 6:
+        return {
+          top: "0px",
+          left: "0px",
+          width: "100%",
+          height: "100%",
+          borderRadius: "34px",
+          backgroundColor: "#0f2c56",
+        };
+      case 7:
       default:
         return {
           top: "4px",
@@ -488,6 +547,20 @@ export default function HomePage() {
                 Belum Punya CV
               </Link>
             </div>
+
+            <button
+              type="button"
+              onClick={() => goToSlide(6)}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#edf2f9] hover:bg-[#0f2c56] text-[#0f2c56] hover:text-white border border-slate-200 text-xs font-bold transition-colors cursor-pointer ${getTextRevealClass(0, "delay-300")}`}
+            >
+              <Briefcase className="w-3.5 h-3.5 text-[#ce2731]" />
+              <span>
+                {loadingLiveJobs
+                  ? "Memuat lowongan aktif..."
+                  : `${liveJobs.length} Lowongan Kerja Aktif Terhubung`}
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           {/* Right 6 Cols: Solid Isometric Vector UI Illustration inside Solid #0f2c56 Stage */}
@@ -1163,31 +1236,165 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SLIDE 6 (#mulai): 12-COL ASYMMETRIC BENTO + SOLID ACCORDION CARDS
+          SLIDE 6 (#lowongan): LIVE REAL-TIME DATABASE JOBS SHOWCASE
           ===================================================================== */}
       <section
         className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(6)}`}
+      >
+        <div className="w-full h-full mx-auto rounded-[24px] sm:rounded-[34px] bg-[#0f2c56] lg:bg-transparent px-4 py-4 sm:px-10 lg:px-14 sm:py-6 flex flex-col gap-3 sm:gap-5 text-white overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+            <div className="space-y-1">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#ce2731] text-[10px] sm:text-xs font-bold text-white ${getTextRevealClass(6, "delay-75")}`}>
+                <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <span>Sinkronisasi Database Real-Time</span>
+              </span>
+              <h2 className={`text-lg sm:text-3xl font-extrabold text-white leading-tight ${getTextRevealClass(6, "delay-150")}`}>
+                {liveJobs.length > 0
+                  ? `${liveJobs.length} Lowongan Aktif Tersedia Sekarang`
+                  : "Lowongan Kerja Aktif Terkini"}
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={fetchLiveJobs}
+                className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#0f2c56] text-[11px] sm:text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingLiveJobs ? "animate-spin" : ""}`} />
+                <span>Segarkan</span>
+              </button>
+              <Link
+                href="/jobs"
+                className="px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#ce2731] hover:bg-white text-white hover:text-[#0f2c56] text-[11px] sm:text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>Portal Semua Lowongan</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div
+            data-landing-jobs-scroll="true"
+            className="flex-1 min-h-0 overflow-y-auto scrollbar-none pr-0.5 select-text"
+          >
+            {loadingLiveJobs && liveJobs.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-xs sm:text-sm text-white/80 font-medium">
+                Memuat daftar lowongan aktual dari database...
+              </div>
+            ) : liveJobs.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center bg-white/10 rounded-3xl p-6 space-y-2">
+                <Briefcase className="w-9 h-9 text-white/80" />
+                <p className="text-sm font-bold text-white">
+                  Belum ada lowongan aktif di database saat ini.
+                </p>
+                <p className="text-xs text-white/75 max-w-md">
+                  Lowongan yang dipublikasikan perusahaan mitra terverifikasi akan langsung muncul secara otomatis di sini.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pb-2">
+                {liveJobs.slice(0, 9).map((job) => (
+                  <article
+                    key={job.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedLiveJob(job)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedLiveJob(job);
+                      }
+                    }}
+                    className="p-4 sm:p-5 rounded-2xl bg-white text-[#0f2c56] border border-white hover:border-[#ce2731] flex flex-col justify-between gap-3 transition-colors cursor-pointer"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#0f2c56] text-white text-[10px] font-bold uppercase">
+                          {job.source === "jooble" ? "Jooble" : "Mitra Aktif"}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-[#0f2c56]">
+                          {job.workType}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#0f2c56] line-clamp-1">
+                          {job.title}
+                        </h3>
+                        <p className="text-xs font-bold text-slate-600 truncate">
+                          {job.companyName}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <MapPin className="w-3 h-3 text-[#ce2731] shrink-0" />
+                          <span>{job.location}</span>
+                        </span>
+                        {job.salaryRange && (
+                          <>
+                            <span>•</span>
+                            <span className="font-bold text-[#0f2c56]">{job.salaryRange}</span>
+                          </>
+                        )}
+                      </div>
+
+                      <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug">
+                        {job.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                      <div className="flex flex-wrap gap-1">
+                        {job.requiredSkills.slice(0, 3).map((sk, idx) => (
+                          <span
+                            key={idx}
+                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#edf2f9] text-[#0f2c56] font-bold"
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between text-xs font-extrabold text-[#ce2731]">
+                        <span>Lihat Detail &amp; Lamar</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SLIDE 7 (#mulai): 12-COL ASYMMETRIC BENTO + SOLID ACCORDION CARDS
+          ===================================================================== */}
+      <section
+        className={`absolute inset-0 pt-1 sm:pt-1.5 pb-2 sm:pb-3.5 px-2.5 sm:px-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${getSectionAnimClass(7)}`}
       >
         <div className="w-full h-full mx-auto px-1 sm:px-4 flex flex-col justify-start lg:grid lg:grid-cols-12 gap-3 sm:gap-5 lg:items-stretch overflow-hidden lg:overflow-visible">
           {/* Left 5 Cols: Solid Navy CTA Card */}
           <div className="lg:col-span-5 flex flex-col lg:py-1 shrink-0">
             <div className="bg-[#0f2c56] lg:bg-transparent text-white rounded-[20px] sm:rounded-[28px] p-3.5 sm:p-7 lg:p-10 flex flex-col justify-center items-center text-center gap-2.5 sm:gap-5 lg:gap-6 flex-1">
               <div className="space-y-1.5 sm:space-y-4 lg:space-y-5 flex flex-col items-center">
-                <span className={`hidden lg:inline-flex items-center px-3.5 py-1 rounded-full bg-[#ce2731] text-white text-xs font-bold ${getTextRevealClass(6, "delay-75")}`}>
+                <span className={`hidden lg:inline-flex items-center px-3.5 py-1 rounded-full bg-[#ce2731] text-white text-xs font-bold ${getTextRevealClass(7, "delay-75")}`}>
                   Mulai Langkah Karir
                 </span>
-                <h2 className={`text-[18px] sm:text-3xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.22] sm:leading-[1.35] ${getTextRevealClass(6, "delay-150")}`}>
+                <h2 className={`text-[18px] sm:text-3xl lg:text-[40px] font-extrabold tracking-normal text-white leading-[1.22] sm:leading-[1.35] ${getTextRevealClass(7, "delay-150")}`}>
                   Petakan langkah menuju{" "}
-                  <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-lg sm:rounded-xl mt-1 sm:mt-2.5 ${getHighlightPopClass(6, "delay-300")}`}>
+                  <span className={`inline-block bg-[#ce2731] text-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-lg sm:rounded-xl mt-1 sm:mt-2.5 ${getHighlightPopClass(7, "delay-300")}`}>
                     karir terbaik Anda.
                   </span>
                 </h2>
-                <p className={`text-[11px] sm:text-sm lg:text-base text-white/95 max-w-md mx-auto leading-snug sm:leading-[1.8] ${getTextRevealClass(6, "delay-200")}`}>
+                <p className={`text-[11px] sm:text-sm lg:text-base text-white/95 max-w-md mx-auto leading-snug sm:leading-[1.8] ${getTextRevealClass(7, "delay-200")}`}>
                   Pastikan CV Anda terbaca sempurna oleh sistem ATS, perkuat poin pencapaian, dan temukan posisi kerja yang paling pas bana.
                 </p>
               </div>
 
-              <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${getTextRevealClass(6, "delay-300")}`}>
+              <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${getTextRevealClass(7, "delay-300")}`}>
                 <Link
                   href="/evaluate"
                   className="px-3 py-2 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-white text-white hover:text-[#0f2c56] text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2"
@@ -1207,7 +1414,7 @@ export default function HomePage() {
 
           {/* Right 7 Cols: Clean Header + 5 Solid Interactive Accordion Cards */}
           <div
-            className={`lg:col-span-7 flex-1 min-h-0 flex flex-col justify-start lg:justify-center gap-2 sm:gap-3 lg:py-2 lg:pl-4 ${getChildAnimClass(6, "right", "delay-150")}`}
+            className={`lg:col-span-7 flex-1 min-h-0 flex flex-col justify-start lg:justify-center gap-2 sm:gap-3 lg:py-2 lg:pl-4 ${getChildAnimClass(7, "right", "delay-150")}`}
           >
             <div className="space-y-1 sm:space-y-2 shrink-0">
               <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[10px] sm:text-xs font-bold text-white">
@@ -1275,6 +1482,103 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {selectedLiveJob && (
+        <ModalShell
+          onClose={() => setSelectedLiveJob(null)}
+          ariaLabel={`Detail lowongan ${selectedLiveJob.title}`}
+          size="lg"
+          badge="Lowongan Aktif"
+          headerPills={
+            <>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                {selectedLiveJob.source === "jooble" ? "Jooble" : "Mitra Internal"}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                {selectedLiveJob.workType}
+              </span>
+            </>
+          }
+          title={selectedLiveJob.title}
+          subtitle={
+            <span className="font-semibold text-white/85">
+              {selectedLiveJob.companyName}
+            </span>
+          }
+          headerExtra={
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90 pt-2.5 border-t border-white/15">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#ce2731] shrink-0" />
+                <span>{selectedLiveJob.location}</span>
+              </span>
+              {selectedLiveJob.salaryRange && (
+                <>
+                  <span className="text-white/40">•</span>
+                  <span className="font-extrabold text-white">
+                    {selectedLiveJob.salaryRange}
+                  </span>
+                </>
+              )}
+            </div>
+          }
+          footer={
+            <div className="flex items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => setSelectedLiveJob(null)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] text-xs font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+              {selectedLiveJob.externalUrl ? (
+                <a
+                  href={selectedLiveJob.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#0f2c56] hover:bg-[#ce2731] text-white text-xs font-bold transition-colors"
+                >
+                  <span>Lamar di Sumber Asli</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ) : (
+                <Link
+                  href={`/apply/${selectedLiveJob.id}`}
+                  className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors"
+                >
+                  <span>Kirim Lamaran Cepat</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                Deskripsi Pekerjaan
+              </h3>
+              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                {selectedLiveJob.description}
+              </p>
+            </div>
+            <div className="p-3 rounded-2xl bg-[#f8fafc] border border-slate-200/80 space-y-2">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                Keahlian yang Dibutuhkan ({selectedLiveJob.requiredSkills.length})
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedLiveJob.requiredSkills.map((skill, idx) => (
+                  <span
+                    key={idx}
+                    className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#0f2c56] text-white font-bold"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </ModalShell>
+      )}
     </div>
   );
 }
