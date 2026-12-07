@@ -232,9 +232,9 @@ export default function OnboardingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1 min-h-0 lg:overflow-hidden">
           {/* Kolom Kiri (5 Kolom): Panduan 5 Langkah Onboarding Solid Navy */}
           <div className="lg:col-span-5 flex flex-col min-h-0">
-            <div className="bg-[#0f2c56] text-white rounded-[28px] p-5 sm:p-6 flex flex-col justify-between flex-1 min-h-0 lg:overflow-hidden">
-              <div className="flex flex-col min-h-0 flex-1">
-                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#ce2731] text-white text-[10.5px] font-bold uppercase tracking-wider mb-2.5 self-start shrink-0">
+            <div className="bg-[#0f2c56] text-white rounded-[28px] p-5 sm:p-6 flex flex-col justify-between gap-3 flex-1 min-h-0 lg:overflow-hidden">
+              <div className="flex flex-col min-h-0">
+                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#ce2731] text-white text-[10.5px] font-bold uppercase tracking-wider mb-2 self-start shrink-0">
                   <span>Belum Punya CV</span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug mb-1.5 font-heading shrink-0">
@@ -243,12 +243,12 @@ export default function OnboardingPage() {
                     dari Kuesioner
                   </span>
                 </h2>
-                <p className="text-xs text-white/80 leading-relaxed mb-3.5 shrink-0">
+                <p className="text-xs text-white/80 leading-relaxed mb-3 shrink-0">
                   Jawab 5 langkah singkat berikut untuk menyusun CV 1-kolom berstandar ATS sekaligus menghitung skor kesiapan karir Anda.
                 </p>
 
                 {/* Daftar 5 Tahap Onboarding */}
-                <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1.5">
                   {ONBOARDING_STEPS.map((item) => {
                     const Icon = item.icon;
                     const isActive = currentStep === item.num;
@@ -256,7 +256,7 @@ export default function OnboardingPage() {
                     return (
                       <div
                         key={item.num}
-                        className={`p-2.5 rounded-2xl flex items-center gap-3 transition-colors ${
+                        className={`p-2 rounded-xl flex items-center gap-2.5 transition-colors ${
                           isActive
                             ? "bg-white text-[#0f2c56]"
                             : isDone
@@ -265,7 +265,7 @@ export default function OnboardingPage() {
                         }`}
                       >
                         <div
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xs ${
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-xs ${
                             isActive
                               ? "bg-[#ce2731] text-white"
                               : isDone
@@ -298,6 +298,21 @@ export default function OnboardingPage() {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Kartu Info Output ATS (Solid Crimson di paling bawah dalam card biru) */}
+              <div className="bg-[#ce2731] text-white rounded-2xl p-3.5 flex items-center gap-3 shrink-0 mt-auto">
+                <div className="w-9 h-9 rounded-xl bg-white text-[#ce2731] flex items-center justify-center shrink-0">
+                  <FileCheck2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-black text-white leading-tight">
+                    Langsung Dapat Dokumen CV Siap Cetak
+                  </p>
+                  <p className="text-[11px] text-white/85 mt-0.5 leading-snug">
+                    Hasil kuesioner dapat langsung disalin atau dicetak menjadi PDF bersih di Dashboard.
+                  </p>
                 </div>
               </div>
             </div>
