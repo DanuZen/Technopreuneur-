@@ -1,7 +1,13 @@
 "use client";
 
-import { Printer, Edit3 } from "lucide-react";
+import { Download, Printer, Edit3 } from "lucide-react";
 import { CVProfileData } from "@/types";
+import {
+  cleanInstitutionName,
+  formatDegreeAndField,
+  buildHarvardExperiences,
+  downloadHarvardCvPdf,
+} from "@/lib/cv-pdf-download";
 
 interface AtsCvPreviewProps {
   profile: CVProfileData;
@@ -10,152 +16,16 @@ interface AtsCvPreviewProps {
   fitViewport?: boolean;
 }
 
-function cleanInstitutionName(raw: string): string {
-  if (!raw) return "Perguruan Tinggi";
-  // Hentikan pada titik kalimat atau tanda kurung yang tidak sengaja ikut terekstrak
-  const firstPart = raw.split(/[.(;]/)[0]?.trim();
-  return firstPart && firstPart.length >= 4 ? firstPart : raw.trim();
-}
-
-function formatDegreeAndField(
-  degreeRaw: string,
-  fieldRaw: string,
-  headline?: string
-): string {
-  const deg = (degreeRaw || "Sarjana (S1)").trim();
-  const degFormatted =
-    deg.toUpperCase() === "SARJANA" || deg.toUpperCase() === "S1"
-      ? "Sarjana (S1)"
-      : deg;
-
-  const cleanField = (fieldRaw || "").trim();
-  if (
-    !cleanField ||
-    cleanField.toLowerCase() === "bidang studi terkait"
-  ) {
-    const hl = (headline || "").toLowerCase();
-    if (
-      hl.includes("flutter") ||
-      hl.includes("javascript") ||
-      hl.includes("frontend") ||
-      hl.includes("backend") ||
-      hl.includes("fullstack") ||
-      hl.includes("web") ||
-      hl.includes("software")
-    ) {
-      return `${degFormatted}, Teknik Informatika / Ilmu Komputer`;
-    }
-    if (hl.includes("data") || hl.includes("ai")) {
-      return `${degFormatted}, Sains Data & Sistem Informasi`;
-    }
-    return `${degFormatted}, Teknologi Informasi`;
-  }
-  return `${degFormatted}, ${cleanField}`;
-}
-
-interface HarvardExperienceEntry {
-  organization: string;
-  location: string;
-  roleTitle: string;
-  period: string;
-  bullets: string[];
-}
-
-function buildHarvardExperiences(profile: CVProfileData): HarvardExperienceEntry[] {
-  const rawList = profile.experiences || [];
-  const headline = profile.headline || "Software & Product Engineer";
-
-  // Deteksi apakah data lama berasal dari fallback placeholder ("Pencapaian & Pengalaman #1" / baris skill)
-  const isLegacySkillBullets =
-    rawList.length > 0 &&
-    rawList.every(
-      (e) =>
-        e.title.startsWith("Pencapaian & Pengalaman #") ||
-        e.organization === "Riwayat Pengalaman Kandidat" ||
-        /^(Bahasa & Framework|Backend & Database|Desain & UI\/UX):/i.test(
-          e.description.trim()
-        )
-    );
-
-  if (isLegacySkillBullets) {
-    const tech = profile.skills?.technical || [];
-    const topTech = tech.slice(0, 5).join(", ") || "React, Next.js, TypeScript, Flutter";
-    return [
-      {
-        organization: "Pengembangan Produk & Aplikasi Digital",
-        location: "Indonesia",
-        roleTitle: headline,
-        period: "2024 – Sekarang",
-        bullets: [
-          `Merancang dan mengembangkan aplikasi web serta mobile lintas platform menggunakan ${topTech} dengan arsitektur modular yang skalabel.`,
-          "Mengintegrasikan layanan RESTful API, autentikasi pengguna, serta pengelolaan basis data terstruktur untuk mendukung performa sistem yang responsif.",
-          "Menerapkan standar antarmuka UI/UX modern dan pengujian fungsionalitas guna meningkatkan pengalaman serta retensi pengguna.",
-        ],
-      },
-      {
-        organization: "Proyek Kolaborasi & Riset Teknologi Kampus",
-        location: "Padang, Indonesia",
-        roleTitle: "Fullstack & UI/UX Developer",
-        period: "2023 – 2024",
-        bullets: [
-          "Memimpin perancangan wireframe, sistem desain (design system), dan prototipe interaktif menggunakan Figma sebelum tahap implementasi kode.",
-          "Menyusun dokumentasi teknis, manajemen repositori Git, dan penerapan kontrol akses berbasis peran (Role-Based Access Control).",
-        ],
-      },
-    ];
-  }
-
-  return rawList.map((exp, idx) => {
-    const isPlaceholderTitle = exp.title.startsWith("Pencapaian & Pengalaman #");
-    const isPlaceholderOrg =
-      exp.organization === "Riwayat Pengalaman Kandidat" ||
-      exp.organization === "Riwayat Kandidat";
-
-    const roleTitle = isPlaceholderTitle
-      ? idx === 0
-        ? headline
-        : `Project Contributor & ${headline}`
-      : exp.title;
-
-    const organization = isPlaceholderOrg
-      ? "Proyek Pengembangan & Implementasi Sistem"
-      : exp.organization;
-
-    const period =
-      !exp.period || exp.period.toLowerCase() === "terbaru"
-        ? idx === 0
-          ? "2024 – Sekarang"
-          : "2023 – 2024"
-        : exp.period;
-
-    const rawSentences = (exp.description || "")
-      .split(/(?:\r?\n|•|(?<=\.)\s+)/)
-      .map((s) => s.replace(/^[-*•\s]+/, "").trim())
-      .filter((s) => s.length > 4);
-
-    const bullets =
-      rawSentences.length > 0
-        ? rawSentences
-        : [
-            "Melaksanakan pengembangan solusi teknis dan kolaborasi tim secara terukur sesuai standar kebutuhan organisasi.",
-          ];
-
-    return {
-      organization,
-      location: "Indonesia",
-      roleTitle,
-      period,
-      bullets,
-    };
-  });
-}
-
 export function AtsCvPreview({
   profile,
   onEdit,
   hideToolbar = false,
   fitViewport = false,
 }: AtsCvPreviewProps) {
+  const handleDownloadPdf = () => {
+    downloadHarvardCvPdf(profile);
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -213,11 +83,19 @@ export function AtsCvPreview({
 
             <button
               type="button"
+              onClick={handleDownloadPdf}
+              className="px-4 py-2 bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 min-h-[36px] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Unduh PDF</span>
+            </button>
+            <button
+              type="button"
               onClick={handlePrint}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 min-h-[36px]"
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 min-h-[36px] cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Cetak / Unduh PDF</span>
+              <span>Cetak</span>
             </button>
           </div>
         </div>

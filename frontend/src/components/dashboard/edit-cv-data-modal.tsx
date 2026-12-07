@@ -10,7 +10,7 @@ import {
   GraduationCap,
   Plus,
   Trash2,
-  Check,
+  Download,
 } from "lucide-react";
 import { CVProfileData } from "@/types";
 import { ModalShell } from "@/components/ui/modal-shell";
@@ -164,8 +164,8 @@ export function EditCvDataModal({
             type="submit"
             className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors cursor-pointer"
           >
-            <Check className="w-3.5 h-3.5" />
-            <span>Simpan Perubahan</span>
+            <Download className="w-3.5 h-3.5" />
+            <span>Simpan &amp; Unduh PDF</span>
           </button>
         </div>
       }

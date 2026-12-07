@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Edit3,
   Printer,
+  Download,
   CheckCircle2,
   FileText,
   Ruler,
@@ -20,6 +21,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { downloadHarvardCvPdf } from "@/lib/cv-pdf-download";
 import { CVAnalysisResult, CVProfileData } from "@/types";
 import { AtsCvPreview } from "@/components/dashboard/ats-cv-preview";
 import { EditCvDataModal } from "@/components/dashboard/edit-cv-data-modal";
@@ -41,20 +43,46 @@ export default function DokumenCvAtsPage() {
     api.saveAnalysis(updatedAnalysis);
     setAnalysis(updatedAnalysis);
     setEditModalOpen(false);
-    api.updateProfile(updatedProfile).catch(() => {
+    // Langsung memicu auto-download PDF standar Harvard ATS
+    downloadHarvardCvPdf(updatedProfile);
+    Promise.allSettled([
+      api.updateCvProfile(analysis.cvId, updatedProfile),
+      api.updateProfile(updatedProfile),
+    ]).catch(() => {
       // tetap tersimpan lokal jika sesi belum login / offline
     });
   };
 
   useEffect(() => {
+    let active = true;
     const current = api.getCurrentAnalysis();
     if (current) {
       setAnalysis(current);
       if (typeof window !== "undefined" && window.location.search.includes("edit=true")) {
         setEditModalOpen(true);
       }
+      setLoading(false);
     }
-    setLoading(false);
+
+    api
+      .syncMyCVs()
+      .then((synced) => {
+        if (!active) return;
+        const latest = api.getCurrentAnalysis() || synced[0] || null;
+        if (latest) {
+          setAnalysis(latest);
+          if (typeof window !== "undefined" && window.location.search.includes("edit=true")) {
+            setEditModalOpen(true);
+          }
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleLoadSampleAnalysis = async () => {
@@ -148,11 +176,11 @@ export default function DokumenCvAtsPage() {
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => downloadHarvardCvPdf(analysis.profile)}
                 className="px-4 py-2.5 bg-[#0f2c56] hover:bg-[#ce2731] text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Cetak / Unduh PDF</span>
+                <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Unduh PDF</span>
               </button>
             </div>
           }
