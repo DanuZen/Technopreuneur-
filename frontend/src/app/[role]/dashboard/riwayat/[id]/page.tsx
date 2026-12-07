@@ -39,7 +39,7 @@ export default function RiwayatSesiDetailPage() {
 
   if (!analysis) {
     return (
-      <main className="min-h-full w-full px-3.5 sm:px-6 pt-1 sm:pt-1.5 pb-5 sm:pb-6 space-y-6">
+      <main className="min-h-full lg:h-full lg:min-h-0 lg:overflow-hidden w-full px-3.5 sm:px-6 pt-1 sm:pt-1.5 pb-5 sm:pb-6 space-y-6">
         <DashboardPageHeading
           badge="Hasil Evaluasi CV"
           titleLine1="Sesi evaluasi CV"

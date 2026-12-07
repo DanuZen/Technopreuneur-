@@ -28,18 +28,18 @@ export function DashboardPageHeading({
       }`}
     >
       <div
-        className={`space-y-2.5 sm:space-y-3.5 flex flex-col min-w-0 ${
+        className={`space-y-1.5 sm:space-y-2 flex flex-col min-w-0 ${
           isCentered ? "text-center items-center" : "text-left items-start"
         }`}
       >
-        <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#0f2c56] text-xs font-bold text-white">
+        <span className="inline-flex items-center px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#0f2c56] text-[11px] sm:text-xs font-bold text-white">
           {badge}
         </span>
-        <h1 className="text-xl sm:text-2xl lg:text-[32px] font-extrabold tracking-normal text-[#0f2c56] leading-[1.3] font-heading">
+        <h1 className="text-xl sm:text-2xl lg:text-[28px] xl:text-[30px] font-extrabold tracking-normal text-[#0f2c56] leading-[1.24] font-heading">
           {titleLine1}
           <br />
           {titleLine2Prefix}{" "}
-          <span className="inline-block bg-[#ce2731] text-white px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-xl mt-1.5 sm:mt-2">
+          <span className="inline-block bg-[#ce2731] text-white px-3 py-0.5 sm:px-3.5 rounded-xl mt-1 sm:mt-1.5">
             {titleHighlight}
           </span>
         </h1>

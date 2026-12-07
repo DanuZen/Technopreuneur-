@@ -318,9 +318,9 @@ export function AtsOnboardingWizard({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col justify-between h-full min-h-0 gap-3.5">
       {/* Header & ATS Standards Progress Bar */}
-      <div className="space-y-3 pb-4 border-b border-slate-200">
+      <div className="space-y-2.5 pb-3 border-b border-slate-200 shrink-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#ce2731]">
@@ -336,7 +336,7 @@ export function AtsOnboardingWizard({
         </div>
 
         {/* Step Progress Bar */}
-        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
           <div
             className="bg-[#ce2731] h-full transition-all duration-300 rounded-full"
             style={{ width: `${(step / 5) * 100}%` }}
@@ -344,17 +344,18 @@ export function AtsOnboardingWizard({
         </div>
       </div>
 
-      {/* Error Alert */}
-      {error && (
-        <div className="p-3.5 bg-[#ce2731] text-white text-xs font-semibold rounded-xl flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </div>
-      )}
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none pr-0.5 space-y-4">
+        {/* Error Alert */}
+        {error && (
+          <div className="p-3 bg-[#ce2731] text-white text-xs font-semibold rounded-xl flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      {/* STEP 1: IDENTITAS & KONTAK */}
-      {step === 1 && (
-        <div className="space-y-5">
+        {/* STEP 1: IDENTITAS & KONTAK */}
+        {step === 1 && (
+          <div className="space-y-3.5">
           <div className="flex items-center gap-2.5 text-[#0f2c56] font-extrabold text-base">
             <div className="w-8 h-8 rounded-lg bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
               <User className="w-4 h-4" aria-hidden="true" />
@@ -423,7 +424,7 @@ export function AtsOnboardingWizard({
 
       {/* STEP 2: PENDIDIKAN TERAKHIR */}
       {step === 2 && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           <div className="flex items-center gap-2.5 text-[#0f2c56] font-extrabold text-base">
             <div className="w-8 h-8 rounded-lg bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
@@ -504,7 +505,7 @@ export function AtsOnboardingWizard({
 
       {/* STEP 3: TARGET POSISI KERJA */}
       {step === 3 && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           <div className="flex items-center gap-2.5 text-[#0f2c56] font-extrabold text-base">
             <div className="w-8 h-8 rounded-lg bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
               <Briefcase className="w-4 h-4" aria-hidden="true" />
@@ -535,7 +536,7 @@ export function AtsOnboardingWizard({
 
       {/* STEP 4: KEAHLIAN TEKNIS & TOOLS */}
       {step === 4 && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           <div className="flex items-center gap-2.5 text-[#0f2c56] font-extrabold text-base">
             <div className="w-8 h-8 rounded-lg bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
               <Award className="w-4 h-4" aria-hidden="true" />
@@ -758,7 +759,7 @@ export function AtsOnboardingWizard({
 
       {/* STEP 5: PENGALAMAN & PROYEK */}
       {step === 5 && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           <div className="flex items-center gap-2.5 text-[#0f2c56] font-extrabold text-base">
             <div className="w-8 h-8 rounded-lg bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
@@ -774,7 +775,7 @@ export function AtsOnboardingWizard({
               Deskripsi Pengalaman / Proyek
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={formData.experienceSummary}
               onChange={(e) => updateField("experienceSummary", e.target.value)}
               placeholder="Contoh: Memimpin tim 4 orang dalam merancang aplikasi antrean web tugas akhir kampus dengan Next.js. Mengoptimasi query database sehingga respon halaman meningkat 40%."
@@ -782,7 +783,7 @@ export function AtsOnboardingWizard({
             />
           </div>
 
-          <div className="p-4 bg-[#0f2c56] rounded-2xl text-xs text-white space-y-1">
+          <div className="p-3.5 bg-[#0f2c56] rounded-2xl text-xs text-white space-y-1">
             <p className="font-extrabold text-white">Format Resume ATS Siap Dibuat:</p>
             <p className="text-white/85 leading-relaxed">
               Setelah tombol ditekan, profil Anda langsung dikonversi menjadi dokumen CV digital 1-kolom berstandar ATS dan dashboard karir Anda terbuka otomatis.
@@ -790,9 +791,10 @@ export function AtsOnboardingWizard({
           </div>
         </div>
       )}
+      </div>
 
       {/* Wizard Footer Controls */}
-      <div className="flex items-center justify-between pt-5 border-t border-slate-200">
+      <div className="flex items-center justify-between pt-3.5 border-t border-slate-200 shrink-0">
         {step > 1 ? (
           <button
             type="button"

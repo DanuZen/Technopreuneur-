@@ -57,7 +57,7 @@ function EvaluateContent() {
   };
 
   return (
-    <div className="relative min-h-full w-full px-3.5 sm:px-6 pt-1 sm:pt-1.5 pb-5 sm:pb-6 flex flex-col gap-6 overflow-hidden">
+    <div className="relative min-h-full lg:h-full lg:min-h-0 w-full px-3.5 sm:px-6 pt-1 sm:pt-1.5 pb-4 lg:pb-3 flex flex-col justify-between gap-4 overflow-hidden">
       {/* Ambient Morphing Background Shapes */}
       <div
         aria-hidden="true"
@@ -68,7 +68,7 @@ function EvaluateContent() {
         className="pointer-events-none absolute bottom-10 -left-20 h-60 w-60 bg-[#ce2731]/[0.04] blur-2xl animate-morph-blob-slow"
       />
 
-      <div className="relative z-10 flex-1 flex flex-col justify-center gap-6 py-4">
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col justify-center gap-4 lg:gap-5 py-1">
         <DashboardPageHeading
           badge="Evaluasi Berkas Digital"
           titleLine1="Uji kualitas dokumen CV"
@@ -84,7 +84,7 @@ function EvaluateContent() {
       </div>
 
       {/* Banner Pintasan Onboarding & Langkah Cepat di Bawah Dropzone */}
-      <div className="pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="shrink-0 pt-3.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-5 h-5" />
