@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type ModalSize = "sm" | "md" | "lg" | "xl";
@@ -52,7 +53,10 @@ export function ModalShell({
   bodyClassName = "px-5 sm:px-6 py-4 space-y-3.5",
   children,
 }: ModalShellProps) {
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
+    setMounted(true);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -60,7 +64,7 @@ export function ModalShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const containerClass = `w-full ${SIZE_CLASS[size]} max-h-[88dvh] sm:max-h-[86dvh] bg-white border border-slate-200/90 rounded-[24px] sm:rounded-[28px] shadow-[0_24px_64px_-12px_rgba(15,44,86,0.4)] overflow-hidden flex flex-col text-[#0f2c56] animate-page-enter`;
+  const containerClass = `w-full ${SIZE_CLASS[size]} max-h-[88dvh] sm:max-h-[86dvh] bg-white border border-slate-200/90 rounded-[24px] sm:rounded-[28px] shadow-[0_12px_48px_rgba(15,44,86,0.32)] overflow-hidden flex flex-col text-[#0f2c56] animate-page-enter`;
 
   const inner = (
     <>
@@ -123,7 +127,9 @@ export function ModalShell({
     </>
   );
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -144,6 +150,7 @@ export function ModalShell({
           {inner}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
