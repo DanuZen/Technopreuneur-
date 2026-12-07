@@ -10,6 +10,12 @@ import { ModalShell } from "@/components/ui/modal-shell";
 
 const UPLOAD_CONSENT_KEY = "pasbana_upload_consent_v1";
 
+const ACTIVE_STAGE_LABELS: Record<"uploading" | "extracting" | "scoring", string> = {
+  uploading: "Mengunggah Berkas...",
+  extracting: "Mengekstrak Teks...",
+  scoring: "Menilai Skor 5 Dimensi...",
+};
+
 interface CVDropzoneProps {
   onAnalysisComplete?: (result: CVAnalysisResult) => void;
   autoRedirect?: boolean;
@@ -121,9 +127,13 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
     setStatus("uploading");
     setErrorMessage(null);
 
+    const extractTimer = setTimeout(() => {
+      setStatus((prev) => (prev === "uploading" ? "extracting" : prev));
+    }, 700);
+
     try {
-      setStatus("extracting");
       const result = await api.uploadCV(selectedFile);
+      clearTimeout(extractTimer);
 
       setStatus("scoring");
       await new Promise((r) => setTimeout(r, 800));
@@ -138,6 +148,7 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
         router.push(`/user/dashboard/riwayat/${encodeURIComponent(result.cvId)}`);
       }
     } catch (err: unknown) {
+      clearTimeout(extractTimer);
       setStatus("error");
       if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -232,35 +243,15 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
               )}
             </div>
 
-            {status !== "error" && (
-              <div className="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                <div
-                  className={`p-2 rounded-lg text-center ${
-                    status === "uploading"
-                      ? "bg-[#0f2c56] text-white"
-                      : "bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  1. Unggah Berkas
-                </div>
-                <div
-                  className={`p-2 rounded-lg text-center ${
-                    status === "extracting"
-                      ? "bg-[#0f2c56] text-white"
-                      : "bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  2. Ekstraksi Teks
-                </div>
-                <div
-                  className={`p-2 rounded-lg text-center ${
-                    status === "scoring" || status === "completed"
-                      ? "bg-[#ce2731] text-white"
-                      : "bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  3. Skor 5 Dimensi
-                </div>
+            {(status === "uploading" || status === "extracting" || status === "scoring") && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`p-2.5 px-4 rounded-xl text-xs font-bold text-center text-white transition-colors ${
+                  status === "scoring" ? "bg-[#ce2731]" : "bg-[#0f2c56]"
+                }`}
+              >
+                {ACTIVE_STAGE_LABELS[status]}
               </div>
             )}
 
