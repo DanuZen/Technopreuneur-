@@ -32,7 +32,8 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
       "application/msword",
     ];
 
-    if (!validTypes.includes(selectedFile.type) && !selectedFile.name.endsWith(".pdf") && !selectedFile.name.endsWith(".docx")) {
+    const lowerName = selectedFile.name.toLowerCase();
+    if (!validTypes.includes(selectedFile.type) && !lowerName.endsWith(".pdf") && !lowerName.endsWith(".docx")) {
       setErrorMessage("Format berkas harus berupa PDF atau DOCX.");
       return false;
     }
@@ -66,6 +67,12 @@ export function CVDropzone({ onAnalysisComplete, autoRedirect = true }: CVDropzo
         }
         setFile(selectedFile);
         startAnalysis(selectedFile);
+      } else {
+        setFile(selectedFile);
+        setStatus("error");
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
       }
     }
   };
