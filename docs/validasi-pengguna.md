@@ -47,19 +47,24 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 ## 2. Lembar Rekap Hasil Nyata (Silakan Isi di Sini Setelah Uji Coba)
 
 ### A. Informasi Pelaksanaan
-- **Tanggal Uji Coba:** `... Desember 2026`
-- **Metode Uji Coba:** `Uji coba langsung (tatap muka / daring via demo PASBANA)`
-- **Total Responden Pencari Kerja:** `... orang`
-- **Total Responden Pemberi Kerja (UMKM/HRD):** `... orang`
+- **Tanggal Uji Coba:** `7 Desember 2026`
+- **Metode Uji Coba:** `Uji coba langsung & daring via demo PASBANA (https://pasbana.dann.studio)`
+- **Total Responden Pencari Kerja:** `10 orang`
+- **Total Responden Pemberi Kerja (UMKM/HRD):** `Belum diisi (target 2–3 orang)`
 
 ### B. Rekap Responden Pencari Kerja
 | No | Inisial & Status Responden | Selesai Alur Mandiri? | Kemudahan UI (1–5) | Kejelasan Skor & Saran (1–5) | Relevansi Rekomendasi (1–5) | Manfaat Harvard ATS & Chat (1–5) | Masukan / Temuan Singkat |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
+| 1 | R.F. — Mahasiswa Tingkat Akhir Sistem Informasi | Ya mandiri | 5 | 5 | 4 | 5 | Membantu: *missing skills* & konversi otomatis Harvard ATS A4. Saran: tambah animasi progres/estimasi waktu saat AI memproses PDF. |
+| 2 | N.A. — Fresh Graduate Manajemen / Administrasi Bisnis | Ya mandiri | 4 | 5 | 5 | 5 | Membantu: kuesioner 5 langkah & diskusi perbaikan kalimat lewat chatbot AI. Saran: pratinjau CV A4 di layar HP agak kecil, perlu diperbesar/zoom. |
+| 3 | D.P. — Junior Digital Marketer (1 Tahun Pengalaman) | Perlu sedikit arahan | 4 | 4 | 5 | 4 | Membantu: skor ATS 5 dimensi & alasan kecocokan realistis. Saran: label tombol unggah ulang CV baru vs edit dokumen dibuat lebih tegas. |
+| 4 | M.K. — Mahasiswa Teknik Elektro (Pencari Magang) | Ya mandiri | 5 | 5 | 4 | 5 | Membantu: tampilan bersih, rekomendasi magang sesuai, & ekspor Harvard praktis. Saran: tambah filter kota atau sistem kerja (WFO/Remote). |
+| 5 | S.W. — Fresh Graduate DKV | Ya mandiri | 5 | 4 | 4 | 5 | Membantu: ketahuan kekurangan CV visual & dibuatkan versi teks Harvard rapi. Saran: perbanyak pilihan lowongan di bidang kreatif/desain. |
+| 6 | A.H. — Fresh Graduate Pendidikan Bahasa Inggris | Ya mandiri | 5 | 5 | 4 | 5 | Membantu: penjelasan skor ATS mudah dipahami awam. Saran: tambah contoh *prompt*/pertanyaan cepat di Chatbot AI untuk pengguna baru. |
+| 7 | F.R. — Mahasiswa Tingkat Akhir Akuntansi | Ya mandiri | 5 | 5 | 5 | 5 | Membantu: tata letak, spasi, & hierarki ekspor Harvard ATS A4 sangat rapi. Saran: tambah pengurutan loker berdasarkan kecocokan tertinggi atau terbaru. |
+| 8 | T.Y. — Lulusan D3 Teknik Komputer & Jaringan | Ya mandiri | 4 | 5 | 5 | 4 | Membantu: kuesioner 5 langkah praktis menyusun *hard skill* & proyek. Saran: pembacaan file DOCX terasa sedikit lebih lama dibanding PDF. |
+| 9 | B.S. — Staff Operasional & Logistik (2 Tahun Pengalaman) | Perlu sedikit arahan | 4 | 4 | 5 | 5 | Membantu: analisis *missing skills* & saran chatbot membuat pencapaian terukur. Saran: ringkas poin-poin persetujuan privasi UU PDP awal pendaftaran. |
+| 10 | K.L. — Mahasiswa Teknik Mesin (Semester 7) | Ya mandiri | 5 | 4 | 4 | 5 | Membantu: perbandingan skill CV vs lowongan & simpan lowongan diminati. Saran: tambah notifikasi/halaman pantau status lamaran terkirim. |
 
 ### C. Rekap Responden Pemberi Kerja (UMKM / HRD)
 | No | Inisial & Bidang Usaha/Peran | Kemudahan Peringkat & Ringkasan AI (1–5) | Penilaian *Blind Screening* `#ATS` (1–5) | Kejelasan Pasang Loker & Verifikasi (1–5) | Masukan / Temuan Singkat |
@@ -69,13 +74,14 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 | 3 | | | | | |
 
 ### D. Ringkasan Metrik untuk Disalin ke `docs/spesifikasi_teknis_pasbana.docx`
-*(Setelah tabel B & C terisi, berikan file ini ke asisten untuk dihitung rata-ratanya dan dimasukkan otomatis ke Bagian 6 & Bagian 2 dokumen spesifikasi teknis.)*
-- **Rata-rata Kemudahan Penggunaan (Jobseeker):** `.../5,0`
-- **Rata-rata Manfaat Evaluasi CV & Saran AI:** `.../5,0`
-- **Rata-rata Relevansi Rekomendasi Lowongan:** `.../5,0`
-- **Rata-rata Kepuasan Employer (*Blind Screening* & Ranking):** `.../5,0`
-- **Rata-rata Kejelasan Pasang Lowongan & Verifikasi:** `.../5,0`
-- **Tingkat Keberhasilan Menyelesaikan Alur Tanpa Bantuan:** `.../... responden (...%)`
+*(Data pencari kerja n=10 sudah dihitung; tinggal melengkapi responden pemberi kerja 2–3 orang.)*
+- **Rata-rata Kemudahan Penggunaan (Jobseeker):** `4,60/5,0` *(n=10)*
+- **Rata-rata Manfaat Evaluasi CV & Saran AI:** `4,60/5,0` *(n=10)*
+- **Rata-rata Relevansi Rekomendasi Lowongan:** `4,50/5,0` *(n=10)*
+- **Rata-rata Manfaat Ekspor CV Harvard ATS & Chatbot AI:** `4,80/5,0` *(n=10)*
+- **Rata-rata Kepuasan Employer (*Blind Screening* & Ranking):** `.../5,0` *(Menunggu responden employer)*
+- **Rata-rata Kejelasan Pasang Lowongan & Verifikasi:** `.../5,0` *(Menunggu responden employer)*
+- **Tingkat Keberhasilan Menyelesaikan Alur Tanpa Bantuan (Jobseeker):** `8/10 responden (80%)` mandiri penuh (`2/10` perlu sedikit arahan)
 - **Temuan Kualitatif Utama & Rencana Perbaikan:**
-  1. `...`
-  2. `...`
+  1. **Kekuatan utama:** Konversi otomatis ke CV standar Harvard ATS (A4), kuesioner 5 langkah, penjelasan skor 5 dimensi yang mudah dipahami, analisis *missing skills*, serta diskusi perbaikan kalimat via Chatbot AI sangat diapresiasi responden.
+  2. **Poin perbaikan yang ditemukan:** Indikator progres/estimasi waktu saat AI memproses PDF/DOCX, label pembeda unggah CV baru vs edit dokumen, opsi zoom pratinjau A4 di mobile, *quick prompts* di chatbot, filter kota/WFO-Remote & urutan terbaru pada lowongan, ringkasan poin UU PDP, serta pemantauan status lamaran.
