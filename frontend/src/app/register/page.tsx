@@ -110,6 +110,16 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
 
+    if (!name.trim() || !email.trim()) {
+      setError("Nama lengkap/perusahaan dan email wajib diisi.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Kata sandi minimal 6 karakter.");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Konfirmasi kata sandi tidak cocok.");
       return;
@@ -124,8 +134,8 @@ export default function RegisterPage() {
 
     try {
       await api.register({
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
         role,
         pdpConsent,
@@ -142,32 +152,12 @@ export default function RegisterPage() {
       });
       setSplashActive(true);
     } catch (err) {
-      const status = (err as Error & { status?: number })?.status;
-      if (status && status >= 400 && status < 500) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Pendaftaran gagal. Periksa kembali data yang dimasukkan."
-        );
-        setLoading(false);
-        return;
-      }
-      // Fallback sesi lokal apabila layanan backend sedang tidak terjangkau
-      try {
-        localStorage.setItem(
-          "cm_user",
-          JSON.stringify({
-            id: `user-${Date.now()}`,
-            name: name.trim(),
-            email: email.trim(),
-            role,
-          })
-        );
-        localStorage.setItem("cm_token", "demo-session-token-pasbana");
-      } catch {
-        // ignore
-      }
-      setSplashActive(true);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Pendaftaran gagal disimpan ke server. Pastikan layanan backend aktif lalu coba kembali."
+      );
+      setLoading(false);
     }
   };
 

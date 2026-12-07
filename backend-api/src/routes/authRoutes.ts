@@ -1,15 +1,15 @@
 import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { getDb, saveDb, UserRole } from "../store/dataStore";
+import { getDb, saveDbAsync, UserRole } from "../store/dataStore";
 import { authenticateJWT, AuthenticatedRequest } from "../middlewares/auth";
 import { authLimiter } from "../middlewares/rateLimiter";
+import { getJwtSecret } from "../utils/jwt";
 
 const router = Router();
 
 function signToken(payload: { userId: string; email: string; role: UserRole }): string {
-  const secret = process.env.JWT_SECRET || "super_secret_jwt_key_careermatch_2026";
-  return jwt.sign(payload, secret, { expiresIn: "7d" });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: "7d" });
 }
 
 // POST /api/auth/register
@@ -20,6 +20,12 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
     if (!name || !email || !password) {
       return res.status(400).json({
         message: "Nama, email, dan kata sandi wajib diisi.",
+      });
+    }
+
+    if (String(password).length < 6) {
+      return res.status(400).json({
+        message: "Kata sandi minimal 6 karakter.",
       });
     }
 
@@ -55,6 +61,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
     };
 
     db.users.push(newUser);
+    let createdCompanyId: string | null = null;
 
     if (mappedRole === "jobseeker") {
       db.profiles.push({
@@ -70,8 +77,9 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
         education: [],
       });
     } else if (mappedRole === "employer") {
+      createdCompanyId = `comp-${Date.now()}`;
       db.companies.push({
-        id: `comp-${Date.now()}`,
+        id: createdCompanyId,
         ownerUserId: userId,
         companyName: newUser.name,
         industry: legality?.sector || "Teknologi & Industri",
@@ -92,7 +100,16 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    saveDb(db);
+    try {
+      await saveDbAsync(db);
+    } catch (syncErr) {
+      db.users = db.users.filter((u) => u.id !== userId);
+      db.profiles = db.profiles.filter((p) => p.userId !== userId);
+      if (createdCompanyId) {
+        db.companies = db.companies.filter((c) => c.id !== createdCompanyId);
+      }
+      throw syncErr;
+    }
 
     const token = signToken({
       userId: newUser.id,
@@ -107,6 +124,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
+        hasCompletedCvCheck: newUser.hasCompletedCvCheck,
         createdAt: newUser.createdAt,
       },
     });
@@ -159,6 +177,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        hasCompletedCvCheck: user.hasCompletedCvCheck,
         createdAt: user.createdAt,
       },
     });

@@ -7,6 +7,7 @@ import {
   isRoleDashboardPath,
   getDashboardAuthRedirect,
 } from "@/lib/routes";
+import { api } from "@/lib/api";
 
 /**
  * Menjaga seluruh halaman di bawah /[role]/dashboard agar tidak merender konten
@@ -33,6 +34,7 @@ export default function RoleDashboardLayout({
     }
 
     setAuthorizedPath(pathname);
+    api.getMe().catch(() => {});
   }, [pathname, requiresGuard, router]);
 
   if (requiresGuard && authorizedPath !== pathname) {

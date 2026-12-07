@@ -559,3 +559,20 @@ export function saveDb(state: DatabaseState): void {
       });
   }
 }
+
+/** Persists state locally and awaits Supabase sync when active so critical writes are durable. */
+export async function saveDbAsync(state: DatabaseState): Promise<void> {
+  ensureDirs();
+  cachedDb = state;
+  fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2), "utf8");
+
+  if (!supabaseActive) return;
+
+  const snapshot = JSON.parse(JSON.stringify(state)) as DatabaseState;
+  const run = syncQueue.then(() => syncStateToSupabase(snapshot));
+  // Keep queue alive for later writes even if this write fails
+  syncQueue = run.catch((err) => {
+    console.error("[DataStore] Gagal sinkronisasi perubahan ke Supabase:", err);
+  });
+  await run;
+}

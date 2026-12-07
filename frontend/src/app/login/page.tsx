@@ -156,12 +156,26 @@ export default function LoginPage() {
   const triggerPortalTransition = (
     targetPath: string,
     roleLabel: string,
-    userObj?: { id: string; name: string; email: string; role: string },
+    userObj?: {
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      hasCompletedCvCheck?: boolean;
+    },
     isDemoFallback = false
   ) => {
     if (exitDirection) return;
     if (userObj) {
       try {
+        const prevRaw = localStorage.getItem("cm_user");
+        const prevUser = prevRaw ? (JSON.parse(prevRaw) as { id?: string }) : null;
+        if (prevUser?.id && prevUser.id !== userObj.id) {
+          localStorage.removeItem("cm_analysis");
+          localStorage.removeItem("cm_history");
+          localStorage.removeItem("pasbana_user_profile_detail");
+          localStorage.removeItem("pasbana_saved_jobs");
+        }
         localStorage.setItem("cm_user", JSON.stringify(userObj));
         if (isDemoFallback) {
           localStorage.setItem("cm_token", "demo-session-token-pasbana");
@@ -193,8 +207,14 @@ export default function LoginPage() {
         name: res.user.name,
         email: res.user.email,
         role: res.user.role,
+        hasCompletedCvCheck: res.user.hasCompletedCvCheck,
       });
-    } catch {
+    } catch (err) {
+      const status = (err as Error & { status?: number })?.status;
+      if (status && status >= 400 && status < 500) {
+        setError(err instanceof Error ? err.message : "Gagal masuk menggunakan akun cepat.");
+        return;
+      }
       const dest = getPostLoginTarget(role.path, role.role);
       triggerPortalTransition(
         dest,
@@ -204,6 +224,7 @@ export default function LoginPage() {
           name: role.name,
           email: role.email,
           role: role.role,
+          hasCompletedCvCheck: true,
         },
         true
       );
@@ -214,11 +235,16 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (exitDirection) return;
+    if (exitDirection || loading) return;
     setError(null);
-    setLoading(true);
 
     const val = identifier.trim().toLowerCase();
+    if (!val || !password) {
+      setError("Email dan kata sandi wajib diisi.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const res = await api.login({ email: identifier.trim(), password });
@@ -231,33 +257,43 @@ export default function LoginPage() {
         name: res.user.name,
         email: res.user.email,
         role: res.user.role,
+        hasCompletedCvCheck: res.user.hasCompletedCvCheck,
       });
-    } catch {
-      // Fallback ke akun demo cepat apabila memakai kredensial pratinjau
-      const matchedQuick = QUICK_ROLES.find(
-        (r) =>
-          val === r.email.toLowerCase() ||
-          val.includes(r.id) ||
-          (r.id === "user" && (val.includes("wira") || val.includes("kandidat"))) ||
-          (r.id === "company" && val.includes("hr"))
+    } catch (err) {
+      const status = (err as Error & { status?: number })?.status;
+      if (status && status >= 400) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Email atau kata sandi tidak sesuai."
+        );
+        setLoading(false);
+        return;
+      }
+
+      // Hanya izinkan fallback offline jika persis kredensial akun demo yang valid
+      const exactDemoMatch = QUICK_ROLES.find(
+        (r) => val === r.email.toLowerCase() && password === "pasbana2026"
       );
 
-      if (matchedQuick || password.length >= 4) {
-        const chosen = matchedQuick || QUICK_ROLES[0];
-        const dest = getPostLoginTarget(chosen.path, chosen.role);
+      if (exactDemoMatch) {
+        const dest = getPostLoginTarget(exactDemoMatch.path, exactDemoMatch.role);
         triggerPortalTransition(
           dest,
-          chosen.label,
+          exactDemoMatch.label,
           {
-          id: `demo-${chosen.id}`,
-          name: chosen.name,
-          email: identifier.trim() || chosen.email,
-          role: chosen.role,
-        },
-        true
+            id: `demo-${exactDemoMatch.id}`,
+            name: exactDemoMatch.name,
+            email: exactDemoMatch.email,
+            role: exactDemoMatch.role,
+            hasCompletedCvCheck: true,
+          },
+          true
         );
       } else {
-        setError("Gagal masuk. Periksa kembali alamat email dan kata sandi Anda.");
+        setError(
+          "Layanan autentikasi tidak terjangkau atau kredensial salah. Pastikan server aktif dan periksa email/kata sandi Anda."
+        );
         setLoading(false);
       }
     }
