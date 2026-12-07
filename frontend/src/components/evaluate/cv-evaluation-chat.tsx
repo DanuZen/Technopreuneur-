@@ -11,9 +11,11 @@ import {
   FileText,
   Edit3,
   ShieldCheck,
+  Download,
 } from "lucide-react";
 import { CVAnalysisResult } from "@/types";
 import { api } from "@/lib/api";
+import { downloadHarvardCvPdf } from "@/lib/cv-pdf-download";
 
 interface ChatMessage {
   id: string;
@@ -573,6 +575,21 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
                           <AlertTriangle className="w-4 h-4 text-white" />
                           <span>Rekomendasi Perbaikan</span>
                         </div>
+                        {analysis.weaknesses && analysis.weaknesses.length > 0 && (
+                          <div className="p-2.5 rounded-xl bg-black/15 space-y-1">
+                            <p className="text-[10px] font-mono uppercase tracking-wider text-white/85 font-bold">
+                              Temuan Spesifik ({analysis.weaknesses.length})
+                            </p>
+                            <ul className="space-y-1 text-[11px] text-white/95 leading-snug">
+                              {analysis.weaknesses.slice(0, 4).map((w, idx) => (
+                                <li key={idx} className="flex items-start gap-1.5">
+                                  <span className="font-bold">•</span>
+                                  <span>{w}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                         <ul className="space-y-2">
                           {analysis.recommendations.map((r, i) => (
                             <li key={i} className="text-xs text-white/95 leading-relaxed flex gap-2.5">
@@ -592,19 +609,27 @@ export function CvEvaluationChat({ analysis }: CvEvaluationChatProps) {
                           Draf dokumen CV ATS 1-kolom Anda sudah tersimpan dan siap dilengkapi atau diunduh:
                         </p>
                         <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+                          <button
+                            type="button"
+                            onClick={() => downloadHarvardCvPdf(analysis.profile)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#0f2c56] hover:bg-[#163861] text-white text-xs font-bold transition-colors text-center cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">Unduh PDF</span>
+                          </button>
                           <Link
                             href="/user/dashboard/dokumen"
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#0f2c56] hover:bg-[#163861] text-white text-xs font-bold transition-colors text-center"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0f2c56] text-[#0f2c56] text-xs font-bold transition-colors text-center"
                           >
                             <FileText className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">Unduh Draf CV</span>
+                            <span className="truncate">Pratinjau CV</span>
                           </Link>
                           <Link
                             href="/user/dashboard/dokumen?edit=true"
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#ce2731] hover:bg-[#b01e27] text-white text-xs font-bold transition-colors text-center"
+                            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#ce2731] hover:bg-[#b01e27] text-white text-xs font-bold transition-colors text-center"
                           >
                             <Edit3 className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">Edit Isi CV</span>
+                            <span className="truncate">Edit &amp; Unduh CV</span>
                           </Link>
                         </div>
                       </div>

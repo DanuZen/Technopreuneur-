@@ -122,14 +122,14 @@ def check_length(doc: ExtractedDocument) -> list[ATSIssue]:
             code="TOO_SHORT",
             severity=Severity.WARNING,
             dimension=DimensionName.CONTACT_LENGTH,
-            message="Isi CV terlalu sedikit. Tambahkan detail pengalaman dan keterampilan.",
+            message=f"Isi CV terlalu singkat ({words} kata dari saran minimal {MIN_WORDS_ACCEPTABLE} kata). Tambahkan detail pengalaman dan keterampilan.",
         ))
     if words > MAX_WORDS_ACCEPTABLE:
         issues.append(ATSIssue(
             code="TOO_LONG",
             severity=Severity.INFO,
             dimension=DimensionName.CONTACT_LENGTH,
-            message="Isi CV terlalu panjang. Ringkas agar poin utama mudah ditemukan.",
+            message=f"Isi CV terlalu panjang ({words} kata, di atas batas ideal {MAX_WORDS_ACCEPTABLE} kata). Ringkas agar poin utama mudah ditemukan.",
         ))
     return issues
 

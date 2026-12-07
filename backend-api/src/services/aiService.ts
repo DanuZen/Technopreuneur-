@@ -38,6 +38,14 @@ interface BackendAiAts {
   detected_sections: string[];
 }
 
+interface BackendAiPublicDimension {
+  key: string;
+  label: string;
+  score: number | null;
+  available: boolean;
+  reason?: string | null;
+}
+
 interface BackendAiAnalyzeResponse {
   ats: BackendAiAts;
   advice?: {
@@ -54,6 +62,7 @@ interface BackendAiAnalyzeResponse {
   cv_embedding?: number[];
   sanitized_text?: string;
   profile?: Partial<Omit<StoredProfile, "userId">> | null;
+  public_dimensions?: BackendAiPublicDimension[];
   strengths?: string[];
 }
 
@@ -285,15 +294,31 @@ function mapAnalyzeResponseToResult(
       }
     : fallbackProfile;
 
+  const publicDimMap = new Map<string, number>();
+  for (const pd of aiData.public_dimensions || []) {
+    if (pd.available && typeof pd.score === "number") {
+      publicDimMap.set(pd.key, pd.score);
+    }
+  }
+
   const estimatedSkillScore =
     ats.general_skill_score ??
     Math.min(96, 65 + profile.skills.technical.length * 6);
 
-  const structure = dimMap.get("readability") ?? 85;
-  const completeness = dimMap.get("sections") ?? 85;
-  const clarity = dimMap.get("contact_length") ?? 85;
-  const measurableImpact = dimMap.get("content") ?? 75;
-  const skillRelevance = dimMap.get("keywords") ?? estimatedSkillScore;
+  const structure =
+    publicDimMap.get("structure") ?? dimMap.get("readability") ?? 85;
+  const completeness =
+    publicDimMap.get("profile_completeness") ??
+    dimMap.get("sections") ??
+    85;
+  const clarity =
+    publicDimMap.get("language") ?? dimMap.get("contact_length") ?? 85;
+  const measurableImpact =
+    publicDimMap.get("impact") ?? dimMap.get("content") ?? 75;
+  const skillRelevance =
+    publicDimMap.get("skill_relevance") ??
+    dimMap.get("keywords") ??
+    estimatedSkillScore;
 
   const overallScore =
     ats.overall_score ??
@@ -328,14 +353,74 @@ function mapAnalyzeResponseToResult(
   }
 
   const weaknesses = (ats.issues || []).map((iss) => iss.message);
-  const recommendations =
+
+  const issueActionByCode: Record<string, string> = {
+    MULTI_COLUMN_LAYOUT:
+      "Ubah tata letak dari multi-kolom menjadi format 1-kolom lurus (atau gunakan ekspor Harvard ATS di menu Dokumen CV ATS) agar urutan teks tidak terbaca teracak.",
+    TABLE_DETECTED:
+      "Hilangkan bingkai tabel/kolom tersembunyi untuk menyusun keahlian atau pengalaman; ganti dengan teks biasa dan bullet standar (•).",
+    IMAGE_DETECTED:
+      "Hapus elemen gambar/grafik atau ikon visual skill bar karena mesin ATS tidak dapat mengekstrak teks di dalam gambar.",
+    DECORATIVE_SYMBOLS:
+      "Ganti simbol dekoratif (★, ●, ▪, ✓) dengan bullet teks standar (- atau •) agar karakter terbaca bersih oleh parser ATS.",
+    EMAIL_MISSING:
+      "Cantumkan alamat email aktif di bagian paling atas badan dokumen (bukan hanya di Header/Footer Word).",
+    CONTACT_IN_HEADER_FOOTER:
+      "Pindahkan email dan nomor kontak keluar dari Header/Footer dokumen ke dalam area teks utama.",
+    PHONE_MISSING:
+      "Tambahkan nomor WhatsApp/telepon aktif di baris kontak agar perekrut dapat menghubungi Anda langsung.",
+    NO_BULLET_POINTS:
+      "Pecah paragraf pengalaman kerja menjadi 3–5 poin bullet singkat berpola Kata Kerja Aksi + Tugas/Teknologi + Hasil Angka.",
+    LOW_METRIC_USAGE: `Tambahkan metrik angka terukur (persentase, jumlah pengguna, atau efisiensi waktu) pada poin pengalaman Anda${
+      profile.skills.technical.length > 0
+        ? `, misalnya saat menggunakan ${profile.skills.technical.slice(0, 2).join(" / ")}`
+        : ""
+    }.`,
+    WEAK_ACTION_VERBS:
+      "Awali setiap poin pengalaman dengan kata kerja aktif yang kuat (seperti Mengembangkan, Merancang, Mengoptimalkan, Meningkatkan) daripada kata pasif.",
+    TOO_SHORT:
+      "Perkaya deskripsi proyek kuliah, magang, atau organisasi hingga minimal 180–350 kata agar profil Anda dinilai lengkap oleh sistem.",
+    TOO_LONG:
+      "Ringkas poin lama yang kurang relevan agar CV tetap padat dalam 1–2 halaman A4.",
+    MISSING_SECTION_EXPERIENCE:
+      "Tambahkan heading standar 'Pengalaman Kerja' atau 'Pengalaman Proyek' berisi aktivitas magang, tugas akhir, atau organisasi.",
+    MISSING_SECTION_EDUCATION:
+      "Tambahkan heading standar 'Pendidikan' beserta jenjang, jurusan, nama kampus, dan tahun lulus.",
+    MISSING_SECTION_SKILLS:
+      "Tambahkan heading standar 'Keahlian' (Skills) yang mengelompokkan kompetensi teknis dan alat kerja yang Anda kuasai.",
+  };
+
+  const deterministicRecs = (ats.issues || []).map(
+    (iss) => issueActionByCode[iss.code] || iss.message
+  );
+
+  const aiSuggestions =
     aiData.advice?.suggestions && aiData.advice.suggestions.length > 0
-      ? aiData.advice.suggestions.map((s) => s.text)
-      : weaknesses.length > 0
-      ? weaknesses.map((w) => `Perbaiki: ${w}`)
+      ? aiData.advice.suggestions.map((s) =>
+          s.evidence ? `${s.text} (Bagian terkait: "${s.evidence}")` : s.text
+        )
+      : [];
+
+  const mergedRecs: string[] = [];
+  const seenRec = new Set<string>();
+  for (const item of [...aiSuggestions, ...deterministicRecs]) {
+    const clean = item.trim();
+    if (!clean) continue;
+    const normKey = clean.toLowerCase().slice(0, 48);
+    if (!seenRec.has(normKey)) {
+      seenRec.add(normKey);
+      mergedRecs.push(clean);
+    }
+  }
+
+  const recommendations =
+    mergedRecs.length > 0
+      ? mergedRecs.slice(0, 6)
       : [
-          "Tambahkan metrik angka kuantitatif pada setiap pencapaian pengalaman atau proyek.",
-          "Sesuaikan kata kunci keahlian teknis dengan kualifikasi lowongan yang dituju.",
+          `Pertajam deskripsi pengalaman pada keahlian utama (${profile.skills.technical
+            .slice(0, 3)
+            .join(", ") || "teknis & alat"}) dengan metrik pencapaian kuantitatif.`,
+          "Tambahkan tautan GitHub, LinkedIn, atau portofolio proyek aktif di baris header CV Anda.",
         ];
 
   return {
