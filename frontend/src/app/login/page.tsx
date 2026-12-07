@@ -17,6 +17,8 @@ import {
   HelpCircle,
   X,
   AlertCircle,
+  Mail,
+  ExternalLink,
 } from "lucide-react";
 import { SplashScreen } from "@/components/ui/splash-screen";
 import { api } from "@/lib/api";
@@ -73,6 +75,28 @@ const FAQ_ITEMS = [
 
 const PORTAL_PREFIXES = ["/evaluate", "/dashboard", "/user", "/company", "/admin", "/jobs", "/apply"];
 
+function getWebmailTarget(email: string): { label: string; url: string } {
+  const domain = (email.split("@")[1] || "").toLowerCase();
+  if (
+    domain.includes("gmail") ||
+    domain.includes("googlemail") ||
+    domain.endsWith(".ac.id")
+  ) {
+    return { label: "Buka Gmail", url: "https://mail.google.com" };
+  }
+  if (
+    domain.includes("outlook") ||
+    domain.includes("hotmail") ||
+    domain.includes("live.")
+  ) {
+    return { label: "Buka Outlook", url: "https://outlook.live.com" };
+  }
+  if (domain.includes("yahoo")) {
+    return { label: "Buka Yahoo Mail", url: "https://mail.yahoo.com" };
+  }
+  return { label: "Buka Email Anda", url: "https://mail.google.com" };
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("wira@student.unp.ac.id");
@@ -80,6 +104,14 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verifyBanner, setVerifyBanner] = useState<string | null>(null);
+  const [verifyEmailModal, setVerifyEmailModal] = useState<{
+    open: boolean;
+    email: string;
+    emailSent?: boolean;
+    resendMsg?: string | null;
+    resending?: boolean;
+  }>({ open: false, email: "", emailSent: false, resendMsg: null, resending: false });
   const [showFaqModal, setShowFaqModal] = useState(false);
 
   const [isEntered, setIsEntered] = useState(false);
@@ -105,6 +137,46 @@ export default function LoginPage() {
       // ignore
     }
 
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const registered = params.get("registered");
+      const registeredEmail = params.get("email") || "";
+      const verifyFlag = params.get("verify");
+      const verifyToken = params.get("token");
+
+      if (registered === "1") {
+        if (registeredEmail) {
+          setIdentifier(registeredEmail);
+        }
+        setPassword("");
+        setVerifyEmailModal({
+          open: true,
+          email: registeredEmail,
+          emailSent: params.get("sent") === "1",
+          resendMsg: null,
+          resending: false,
+        });
+      } else if (verifyFlag === "1" && verifyToken) {
+        api
+          .verifyEmailToken(verifyToken)
+          .then((res) => {
+            if (res.email) setIdentifier(res.email);
+            setPassword("");
+            setVerifyBanner(
+              res.message ||
+                "Email Anda berhasil diverifikasi. Silakan masuk menggunakan akun Anda."
+            );
+          })
+          .catch((err) => {
+            setError(
+              err instanceof Error
+                ? err.message
+                : "Tautan verifikasi email tidak valid atau sudah kedaluwarsa."
+            );
+          });
+      }
+    }
+
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
@@ -127,6 +199,33 @@ export default function LoginPage() {
     msg: "Memuat Pasbana...",
     sub: "Platform Evaluasi CV Objektif & Pencocokan Karir",
   });
+
+  const handleResendVerification = async () => {
+    const targetEmail = (verifyEmailModal.email || identifier).trim();
+    if (!targetEmail || verifyEmailModal.resending) return;
+    setVerifyEmailModal((prev) => ({
+      ...prev,
+      resending: true,
+      resendMsg: null,
+    }));
+    try {
+      const res = await api.resendVerification(targetEmail);
+      setVerifyEmailModal((prev) => ({
+        ...prev,
+        resending: false,
+        resendMsg: res.message,
+      }));
+    } catch (err) {
+      setVerifyEmailModal((prev) => ({
+        ...prev,
+        resending: false,
+        resendMsg:
+          err instanceof Error
+            ? err.message
+            : "Gagal mengirim ulang email verifikasi.",
+      }));
+    }
+  };
 
   const handleBackToHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -260,7 +359,25 @@ export default function LoginPage() {
         hasCompletedCvCheck: res.user.hasCompletedCvCheck,
       });
     } catch (err) {
-      const status = (err as Error & { status?: number })?.status;
+      const typedErr = err as Error & {
+        status?: number;
+        requiresEmailVerification?: boolean;
+        email?: string;
+      };
+      if (typedErr.requiresEmailVerification) {
+        const targetEmail = typedErr.email || identifier.trim();
+        setVerifyEmailModal({
+          open: true,
+          email: targetEmail,
+          emailSent: true,
+          resendMsg: null,
+          resending: false,
+        });
+        setError(typedErr.message);
+        setLoading(false);
+        return;
+      }
+      const status = typedErr.status;
       if (status && status >= 400) {
         setError(
           err instanceof Error
@@ -396,6 +513,13 @@ export default function LoginPage() {
                 Masukkan email akun dan kata sandi Anda untuk melanjutkan
               </p>
             </div>
+
+            {verifyBanner && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span className="font-semibold">{verifyBanner}</span>
+              </div>
+            )}
 
             {error && (
               <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs flex items-center gap-2 shadow-2xs">
@@ -584,6 +708,89 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Email Verification Reminder Popup After Registration */}
+      {verifyEmailModal.open && (() => {
+        const webmail = getWebmailTarget(verifyEmailModal.email);
+        return (
+          <ModalShell
+            onClose={() =>
+              setVerifyEmailModal((prev) => ({ ...prev, open: false }))
+            }
+            ariaLabel="Cek Email untuk Verifikasi Akun"
+            badge="Pendaftaran Berhasil"
+            headerPills={
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                Verifikasi Email
+              </span>
+            }
+            title="Cek Kotak Masuk Email Anda"
+            subtitle="Akun Anda berhasil didaftarkan ke database. Verifikasi email terlebih dahulu sebelum masuk ke portal Pasbana."
+            size="md"
+            footer={
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  disabled={verifyEmailModal.resending}
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] text-xs font-bold cursor-pointer transition-colors disabled:opacity-60"
+                >
+                  {verifyEmailModal.resending
+                    ? "Mengirim..."
+                    : "Kirim Ulang Email"}
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVerifyEmailModal((prev) => ({ ...prev, open: false }))
+                    }
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#edf2f9] hover:bg-slate-200 text-[#0f2c56] text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    Lanjut Masuk
+                  </button>
+                  <a
+                    href={webmail.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-extrabold transition-colors"
+                  >
+                    <span>{webmail.label}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            }
+          >
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-[#f4f7fb] border border-slate-200 flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Email Terdaftar
+                  </p>
+                  <p className="text-sm font-extrabold text-[#0f2c56] truncate">
+                    {verifyEmailModal.email || identifier}
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {verifyEmailModal.emailSent
+                      ? "Tautan verifikasi email resmi telah dikirimkan. Buka kotak masuk (atau folder Spam / Promosi) pada email di atas, klik Verifikasi Email Sekarang, lalu masuk kembali di halaman ini."
+                      : "Akun Anda telah tersimpan permanen di database. Buka kotak masuk email Anda untuk konfirmasi atau langsung klik Lanjut Masuk menggunakan email dan kata sandi yang baru didaftarkan."}
+                  </p>
+                </div>
+              </div>
+
+              {verifyEmailModal.resendMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+                  {verifyEmailModal.resendMsg}
+                </div>
+              )}
+            </div>
+          </ModalShell>
+        );
+      })()}
 
       {/* FAQ Modal (Pusat Bantuan) */}
       {showFaqModal && (

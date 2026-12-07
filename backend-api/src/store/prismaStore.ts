@@ -39,7 +39,7 @@ function toVectorLiteral(vec?: number[]): string | null {
 export async function loadStateFromSupabase(
   fallbackWeeklyPipeline: DatabaseState["weeklyPipeline"]
 ): Promise<DatabaseState> {
-  const [users, profiles, companies, jobs, cvs, applications, savedJobs, std] =
+  const [users, profiles, companies, jobs, cvs, applications, savedJobs, std, verificationConsents] =
     await Promise.all([
       prisma.user.findMany({ orderBy: { createdAt: "asc" } }),
       prisma.profile.findMany(),
@@ -52,7 +52,13 @@ export async function loadStateFromSupabase(
       prisma.application.findMany({ orderBy: { createdAt: "desc" } }),
       prisma.savedJob.findMany({ orderBy: { createdAt: "desc" } }),
       prisma.adminStandard.findUnique({ where: { id: 1 } }),
+      prisma.consent.findMany({
+        where: { consentType: "email_verification_pending" },
+        select: { userId: true },
+      }),
     ]);
+
+  const unverifiedUserIds = new Set(verificationConsents.map((c) => c.userId));
 
   // Load 1536-dim vectors via raw SQL since Prisma marks vector as Unsupported
   const [cvVecRows, jobVecRows] = await Promise.all([
@@ -86,6 +92,7 @@ export async function loadStateFromSupabase(
       role: u.role as UserRole,
       pdpConsent: u.pdpConsent,
       hasCompletedCvCheck: u.hasCompletedCvCheck,
+      emailVerified: !unverifiedUserIds.has(u.id),
       createdAt: u.createdAt.toISOString(),
     }));
 
@@ -323,6 +330,23 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             },
           });
         }
+      }
+
+      // 2b. Sync pending email verification flags in existing consents table (no schema migration required)
+      await tx.consent.deleteMany({
+        where: { consentType: "email_verification_pending" },
+      });
+      const pendingVerifyUsers = state.users.filter(
+        (u) => u.emailVerified === false
+      );
+      if (pendingVerifyUsers.length > 0) {
+        await tx.consent.createMany({
+          data: pendingVerifyUsers.map((u) => ({
+            userId: u.id,
+            consentType: "email_verification_pending",
+            policyVersion: "v1",
+          })),
+        });
       }
 
       // 3. Upsert profiles

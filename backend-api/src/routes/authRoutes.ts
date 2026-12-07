@@ -5,11 +5,46 @@ import { getDb, saveDbAsync, UserRole } from "../store/dataStore";
 import { authenticateJWT, AuthenticatedRequest } from "../middlewares/auth";
 import { authLimiter } from "../middlewares/rateLimiter";
 import { getJwtSecret } from "../utils/jwt";
+import { sendVerificationEmail } from "../services/emailService";
 
 const router = Router();
 
 function signToken(payload: { userId: string; email: string; role: UserRole }): string {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: "7d" });
+}
+
+function signEmailVerificationToken(userId: string, email: string): string {
+  return jwt.sign({ userId, email, purpose: "verify_email" }, getJwtSecret(), {
+    expiresIn: "24h",
+  });
+}
+
+function resolveFrontendBaseUrl(req: Request): string {
+  const configured = (process.env.FRONTEND_URL || "").trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  const origin = String(req.headers.origin || "").trim();
+  if (origin.startsWith("http://") || origin.startsWith("https://")) {
+    return origin.replace(/\/+$/, "");
+  }
+  return "https://pasbana.dann.studio";
+}
+
+async function dispatchVerificationEmail(params: {
+  req: Request;
+  userId: string;
+  email: string;
+  name: string;
+  role: string;
+}) {
+  const baseUrl = resolveFrontendBaseUrl(params.req);
+  const verifyToken = signEmailVerificationToken(params.userId, params.email);
+  const verifyLink = `${baseUrl}/login?verify=1&token=${encodeURIComponent(verifyToken)}`;
+  return sendVerificationEmail({
+    email: params.email,
+    name: params.name,
+    role: params.role,
+    verifyLink,
+  });
 }
 
 // POST /api/auth/register
@@ -57,6 +92,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
       role: mappedRole,
       pdpConsent: Boolean(pdpConsent ?? true),
       hasCompletedCvCheck: mappedRole !== "jobseeker",
+      emailVerified: true,
       createdAt: now,
     };
 
@@ -111,6 +147,19 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
       throw syncErr;
     }
 
+    const emailResult = await dispatchVerificationEmail({
+      req,
+      userId: newUser.id,
+      email: newUser.email,
+      name: newUser.name,
+      role: newUser.role,
+    });
+
+    if (emailResult.sent) {
+      newUser.emailVerified = false;
+      await saveDbAsync(db);
+    }
+
     const token = signToken({
       userId: newUser.id,
       email: newUser.email,
@@ -119,12 +168,16 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
 
     return res.status(201).json({
       token,
+      requiresEmailVerification: true,
+      verificationEmailSent: emailResult.sent,
+      emailProvider: emailResult.provider,
       user: {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
         hasCompletedCvCheck: newUser.hasCompletedCvCheck,
+        emailVerified: newUser.emailVerified,
         createdAt: newUser.createdAt,
       },
     });
@@ -164,6 +217,15 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
+    if (user.emailVerified === false) {
+      return res.status(403).json({
+        message:
+          "Email Anda belum diverifikasi. Silakan buka kotak masuk email Anda dan klik tautan verifikasi terlebih dahulu.",
+        requiresEmailVerification: true,
+        email: user.email,
+      });
+    }
+
     const token = signToken({
       userId: user.id,
       email: user.email,
@@ -186,6 +248,70 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       message: err instanceof Error ? err.message : "Gagal memproses login.",
     });
   }
+});
+
+// GET /api/auth/verify-email
+router.get("/verify-email", async (req: Request, res: Response) => {
+  const token = String(req.query.token || "").trim();
+  if (!token) {
+    return res.status(400).json({ message: "Token verifikasi tidak ditemukan." });
+  }
+  try {
+    const decoded = jwt.verify(token, getJwtSecret()) as {
+      userId?: string;
+      email?: string;
+      purpose?: string;
+    };
+    if (decoded.purpose !== "verify_email" || !decoded.userId) {
+      return res.status(400).json({ message: "Token verifikasi tidak valid." });
+    }
+    const db = getDb();
+    const user = db.users.find((u) => u.id === decoded.userId);
+    if (!user) {
+      return res.status(404).json({ message: "Akun pengguna tidak ditemukan." });
+    }
+    if (user.emailVerified === false) {
+      user.emailVerified = true;
+      await saveDbAsync(db);
+    }
+    return res.json({
+      verified: true,
+      email: user.email,
+      message: "Email Anda berhasil diverifikasi. Silakan masuk menggunakan akun Anda.",
+    });
+  } catch {
+    return res.status(400).json({
+      message: "Tautan verifikasi tidak valid atau sudah kedaluwarsa.",
+    });
+  }
+});
+
+// POST /api/auth/resend-verification
+router.post("/resend-verification", authLimiter, async (req: Request, res: Response) => {
+  const normalizedEmail = String(req.body?.email || "").trim().toLowerCase();
+  if (!normalizedEmail) {
+    return res.status(400).json({ message: "Alamat email wajib diisi." });
+  }
+  const db = getDb();
+  const user = db.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+  if (!user) {
+    return res.status(404).json({ message: "Akun dengan email tersebut belum terdaftar." });
+  }
+  const emailResult = await dispatchVerificationEmail({
+    req,
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  });
+  return res.json({
+    sent: emailResult.sent,
+    provider: emailResult.provider,
+    email: user.email,
+    message: emailResult.sent
+      ? `Email verifikasi telah dikirim ulang ke ${user.email}.`
+      : `Konfigurasi pengirim email server (SMTP/Resend) belum aktif; silakan cek folder Spam atau langsung lanjut masuk dengan akun ${user.email}.`,
+  });
 });
 
 // GET /api/auth/me

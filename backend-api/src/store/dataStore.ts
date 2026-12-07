@@ -17,6 +17,7 @@ export interface StoredUser {
   role: UserRole;
   pdpConsent: boolean;
   hasCompletedCvCheck: boolean;
+  emailVerified?: boolean;
   createdAt: string;
 }
 

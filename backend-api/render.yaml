@@ -34,3 +34,19 @@ services:
         sync: false
       - key: AI_INTERNAL_TOKEN
         sync: false
+      - key: FRONTEND_URL
+        value: https://pasbana.dann.studio
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

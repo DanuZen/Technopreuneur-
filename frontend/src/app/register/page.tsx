@@ -54,6 +54,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [splashActive, setSplashActive] = useState(false);
+  const [verificationEmailSent, setVerificationEmailSent] = useState(false);
   const [showFaqModal, setShowFaqModal] = useState(false);
   const [isEntered, setIsEntered] = useState(false);
   const [cameFromLogin] = useState<boolean>(() => {
@@ -133,7 +134,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await api.register({
+      const regRes = await api.register({
         name: name.trim(),
         email: email.trim(),
         password,
@@ -150,6 +151,7 @@ export default function RegisterPage() {
             }
           : {}),
       });
+      setVerificationEmailSent(Boolean(regRes.verificationEmailSent));
       setSplashActive(true);
     } catch (err) {
       setError(
@@ -167,12 +169,12 @@ export default function RegisterPage() {
         <SplashScreen
           isVisible={splashActive}
           variant="fade"
-          message="Menyiapkan Akun Pasbana Anda..."
-          subMessage="Mengarahkan ke ruang evaluasi CV & pencocokan karir"
+          message="Pendaftaran Akun Berhasil!"
+          subMessage="Mengarahkan ke halaman login untuk pengecekan & verifikasi email"
           duration={1000}
           onFinish={() => {
             router.push(
-              role === "employer" ? "/company/dashboard" : "/user/dashboard/evaluasi"
+              `/login?registered=1&email=${encodeURIComponent(email.trim())}&sent=${verificationEmailSent ? "1" : "0"}`
             );
           }}
         />

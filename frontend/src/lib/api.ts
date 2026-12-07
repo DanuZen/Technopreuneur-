@@ -98,8 +98,18 @@ class ApiClient {
         data.message ||
         data.error ||
         `Request gagal dengan status ${response.status}`;
-      const err = new Error(errorMessage) as Error & { status?: number };
+      const err = new Error(errorMessage) as Error & {
+        status?: number;
+        requiresEmailVerification?: boolean;
+        email?: string;
+      };
       err.status = response.status;
+      if (data.requiresEmailVerification) {
+        err.requiresEmailVerification = true;
+      }
+      if (typeof data.email === "string") {
+        err.email = data.email;
+      }
       throw err;
     }
 
@@ -125,12 +135,29 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    this.clearAccountCachesIfSwitched(res.user.id);
-    this.setToken(res.token);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("cm_user", JSON.stringify(res.user));
-    }
+    // Pastikan pengguna baru diarahkan ke halaman Login untuk cek/verifikasi email terlebih dahulu
+    this.removeToken();
     return res;
+  }
+
+  async verifyEmailToken(
+    token: string
+  ): Promise<{ verified: boolean; email?: string; message?: string }> {
+    return this.request<{ verified: boolean; email?: string; message?: string }>(
+      `/auth/verify-email?token=${encodeURIComponent(token)}`
+    );
+  }
+
+  async resendVerification(
+    email: string
+  ): Promise<{ sent: boolean; email: string; message: string }> {
+    return this.request<{ sent: boolean; email: string; message: string }>(
+      "/auth/resend-verification",
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }
+    );
   }
 
   async getMe(): Promise<User | null> {

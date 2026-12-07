@@ -1,0 +1,86 @@
+# Panduan Praktis Update & Deploy Fly.io (Untuk Gilang)
+
+Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pembaruan kode terbaru (perbaikan auth, penyimpanan CV, ATS `backend-ai`, CRUD lowongan, dan **verifikasi email kustom pasca-registrasi**).
+
+---
+
+## 1. Mana yang Perlu Deploy Ulang?
+
+| Layanan / Bagian | Perlu Deploy Ulang? | Catatan Penting |
+| :--- | :--- | :--- |
+| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi CV permanen, dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) otomatis menjalankan `npm ci` → `npm run build` → `npm start`. |
+| **`backend-ai/` (Fly.io)** | **Ya** *(jika belum versi commit `de81de1`)* | Ada pembaruan presisi metrik evaluasi ATS (`backend-ai`). Tidak ada penambahan environment variable baru. |
+| **Database Supabase** | **Tidak perlu migrasi baru** | Tidak ada perubahan skema Prisma. Status pending verifikasi email disimpan menggunakan tabel `consents` yang sudah ada. |
+| **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + pintas Gmail/Outlook/Yahoo, dan auto-download PDF Harvard). |
+
+---
+
+## 2. Langkah Deploy `backend-api` di Fly.io
+
+### Langkah 1 — Ambil Kode Terbaru
+Pastikan repo lokal sudah berada di commit terbaru `main`:
+
+```bash
+git pull origin main
+```
+
+### Langkah 2 — Set Secrets Email Verifikasi di Fly.io
+Agar email verifikasi HTML kustom Pasbana benar-benar terkirim ke inbox pendaftar baru, tambahkan secrets di **Fly.io Dashboard → App Backend → Secrets** atau jalankan salah satu opsi CLI di bawah (ganti `<nama-app-backend-api>` sesuai nama app di Fly.io).
+
+#### Opsi A (Paling Praktis): Gmail SMTP via App Password
+Cocok jika belum memakai domain email khusus (`noreply@domain.com`):
+
+1. Buka akun Google pengirim → **Keamanan (Security)** → pastikan **Verifikasi 2 Langkah (2-Step Verification)** aktif.
+2. Buka menu **Sandi Aplikasi (App Passwords)** → buat sandi baru (mis. nama `Pasbana Fly`), salin **16 digit** kode tanpa spasi.
+3. Jalankan:
+
+```bash
+fly secrets set -a <nama-app-backend-api> \
+  FRONTEND_URL="https://pasbana.dann.studio" \
+  SMTP_HOST="smtp.gmail.com" \
+  SMTP_PORT="465" \
+  SMTP_USER="alamat.pengirim@gmail.com" \
+  SMTP_PASS="16digitapppassword" \
+  SMTP_FROM="Pasbana <alamat.pengirim@gmail.com>"
+```
+
+#### Opsi B (Alternatif Domain Sendiri): Resend API
+Jika sudah memverifikasi domain di Resend:
+
+```bash
+fly secrets set -a <nama-app-backend-api> \
+  FRONTEND_URL="https://pasbana.dann.studio" \
+  RESEND_API_KEY="re_xxxxxxxxxxxxxxxxx" \
+  RESEND_FROM_EMAIL="Pasbana <noreply@pasbana.dann.studio>"
+```
+
+> **Catatan Fail-Safe:** Selama `SMTP_USER`/`SMTP_PASS` maupun `RESEND_API_KEY` belum diisi di Fly.io, pendaftar baru **tidak akan terkunci** di halaman login. Begitu salah satu opsi di atas aktif, sistem otomatis mengirim email verifikasi dan mewajibkan klik tautan verifikasi sebelum login.
+
+### Langkah 3 — Deploy Ulang ke Fly.io
+Jalankan dari folder `backend-api/`:
+
+```bash
+cd backend-api
+fly deploy
+```
+
+Jika `backend-ai/` juga belum di-deploy sejak commit `de81de1`, jalankan juga dari folder `backend-ai/`:
+
+```bash
+cd ../backend-ai
+fly deploy
+```
+
+---
+
+## 3. Checklist Pengecekan Setelah Deploy (1 Menit)
+
+1. **Cek Health Backend API:**
+   Buka `https://<domain-backend-api-fly>/health` → pastikan respons menunjukkan:
+   - `"status": "healthy"`
+   - `"storageMode": "supabase-postgresql-prisma"`
+2. **Cek Alur Registrasi & Verifikasi Email:**
+   - Daftar akun baru di `/register` menggunakan email aktif (mis. Gmail).
+   - Pastikan setelah klik daftar langsung pindah ke `/login` dan muncul popup **Cek Email Verifikasi**.
+   - Buka inbox (atau folder Spam jika percobaan awal Gmail SMTP), klik tombol **Verifikasi Email Sekarang** di email Pasbana.
+   - Pastikan halaman login menampilkan status verifikasi berhasil dan akun langsung bisa login normal.
