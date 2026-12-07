@@ -8,10 +8,10 @@ Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pe
 
 | Layanan / Bagian | Perlu Deploy Ulang? | Catatan Penting |
 | :--- | :--- | :--- |
-| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi CV permanen, dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) otomatis menjalankan `npm ci` → `npm run build` → `npm start`. |
+| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), layanan email HTML kustom bermerek Pasbana (`src/services/emailService.ts` dengan logo `icon.png` + tipografi Poppins/Plus Jakarta Sans), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi CV permanen, dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) otomatis menjalankan `npm ci` → `npm run build` → `npm start`. |
 | **`backend-ai/` (Fly.io)** | **Ya** *(jika belum versi commit `de81de1`)* | Ada pembaruan presisi metrik evaluasi ATS (`backend-ai`). Tidak ada penambahan environment variable baru. |
-| **Database Supabase** | **Tidak perlu migrasi baru** | Tidak ada perubahan skema Prisma. Status pending verifikasi email disimpan menggunakan tabel `consents` yang sudah ada. |
-| **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + pintas Gmail/Outlook/Yahoo, dan auto-download PDF Harvard). |
+| **Database & Auth Supabase** | **Tidak perlu setup/migrasi baru** | Tidak ada perubahan skema Prisma dan tidak memakai SMTP/Email Templates bawaan Supabase Auth. Status pending verifikasi disimpan di tabel `consents` yang sudah ada. *(Opsional: cukup pastikan bucket privat Storage `careermatch-cv-vault` sudah ada jika ingin file PDF/DOCX CV masuk ke Supabase Storage.)* |
+| **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + pintas Buka Gmail/Outlook/Yahoo, dan auto-download PDF Harvard). |
 
 ---
 
@@ -25,7 +25,7 @@ git pull origin main
 ```
 
 ### Langkah 2 — Set Secrets Email Verifikasi di Fly.io
-Agar email verifikasi HTML kustom Pasbana benar-benar terkirim ke inbox pendaftar baru, tambahkan secrets di **Fly.io Dashboard → App Backend → Secrets** atau jalankan salah satu opsi CLI di bawah (ganti `<nama-app-backend-api>` sesuai nama app di Fly.io).
+Agar email verifikasi HTML kustom Pasbana benar-benar terkirim ke inbox pendaftar baru, tambahkan secrets di **Fly.io Dashboard → App Backend → Secrets** atau jalankan salah satu opsi CLI di bawah (ganti `<nama-app-backend-api>` sesuai nama app di Fly.io). Pastikan `FRONTEND_URL` mengarah ke domain frontend produksi (`https://pasbana.dann.studio`) karena dipakai untuk tautan tombol verifikasi sekaligus URL logo `icon.png` di header email.
 
 #### Opsi A (Paling Praktis): Gmail SMTP via App Password
 Cocok jika belum memakai domain email khusus (`noreply@domain.com`):
@@ -82,5 +82,5 @@ fly deploy
 2. **Cek Alur Registrasi & Verifikasi Email:**
    - Daftar akun baru di `/register` menggunakan email aktif (mis. Gmail).
    - Pastikan setelah klik daftar langsung pindah ke `/login` dan muncul popup **Cek Email Verifikasi**.
-   - Buka inbox (atau folder Spam jika percobaan awal Gmail SMTP), klik tombol **Verifikasi Email Sekarang** di email Pasbana.
-   - Pastikan halaman login menampilkan status verifikasi berhasil dan akun langsung bisa login normal.
+   - Buka inbox (atau folder Spam jika percobaan awal Gmail SMTP), pastikan header email tampil rapi bersama logo Pasbana dan detail akun, lalu klik tombol **Verifikasi Email Sekarang**.
+   - Pastikan halaman login menampilkan banner verifikasi berhasil dan akun langsung bisa login normal.
