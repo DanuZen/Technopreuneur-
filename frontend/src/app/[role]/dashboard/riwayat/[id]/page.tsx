@@ -25,12 +25,32 @@ export default function RiwayatSesiDetailPage() {
   }
 
   useEffect(() => {
+    let active = true;
     const stored = api.getAnalysisById(sessionId);
     if (stored) {
       api.saveAnalysis(stored);
       setAnalysis(stored);
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+
+    api
+      .syncMyCVs()
+      .then((list) => {
+        if (!active) return;
+        const found = list.find((item) => item.cvId === sessionId);
+        if (found) {
+          api.saveAnalysis(found);
+          setAnalysis(found);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [sessionId]);
 
   if (loading) {

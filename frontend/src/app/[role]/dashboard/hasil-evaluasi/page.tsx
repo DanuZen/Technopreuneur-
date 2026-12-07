@@ -43,6 +43,7 @@ export default function HasilEvaluasiPage() {
   }
 
   useEffect(() => {
+    let active = true;
     const history = api.getHistory();
     const current = api.getCurrentAnalysis();
     const combined = [...history];
@@ -51,7 +52,25 @@ export default function HasilEvaluasiPage() {
     }
     setHistoryList(combined);
     setAnalysis(current || combined[0] || null);
-    setLoading(false);
+    if (combined.length > 0) {
+      setLoading(false);
+    }
+
+    api
+      .syncMyCVs()
+      .then((synced) => {
+        if (!active) return;
+        const freshCurrent = api.getCurrentAnalysis();
+        setHistoryList(synced);
+        setAnalysis(freshCurrent || synced[0] || null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {

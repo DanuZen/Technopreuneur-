@@ -1,12 +1,12 @@
 import { Router, Response } from "express";
 import { authenticateJWT, AuthenticatedRequest } from "../middlewares/auth";
-import { getDb, saveDb } from "../store/dataStore";
+import { getDb, saveDbAsync } from "../store/dataStore";
 import { deleteStoredCvObject } from "../services/storageService";
 
 const router = Router();
 
 // GET /api/profile
-router.get("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
+router.get("/", authenticateJWT, async (req: AuthenticatedRequest, res: Response) => {
   const db = getDb();
   const userId = req.user?.userId || "";
   let profile = db.profiles.find((p) => p.userId === userId);
@@ -26,14 +26,14 @@ router.get("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
       education: [],
     };
     db.profiles.push(profile);
-    saveDb(db);
+    await saveDbAsync(db);
   }
 
   return res.json(profile);
 });
 
 // PUT /api/profile
-router.put("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
+router.put("/", authenticateJWT, async (req: AuthenticatedRequest, res: Response) => {
   const db = getDb();
   const userId = req.user?.userId || "";
   const body = req.body || {};
@@ -66,6 +66,10 @@ router.put("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
     skills: body.skills ?? current.skills,
     experiences: body.experiences ?? current.experiences,
     education: body.education ?? current.education,
+    portfolioProjects:
+      body.portfolioProjects !== undefined
+        ? body.portfolioProjects
+        : current.portfolioProjects,
   };
 
   if (idx >= 0) {
@@ -74,12 +78,17 @@ router.put("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
     db.profiles.push(updated);
   }
 
+  const latestCv = db.cvs.find((c) => c.userId === userId);
+  if (latestCv) {
+    latestCv.profile = { ...updated };
+  }
+
   const user = db.users.find((u) => u.id === userId);
   if (user && updated.fullName) {
     user.name = updated.fullName;
   }
 
-  saveDb(db);
+  await saveDbAsync(db);
   return res.json(updated);
 });
 
@@ -101,7 +110,7 @@ router.delete("/me", authenticateJWT, async (req: AuthenticatedRequest, res: Res
   db.applications = db.applications.filter((a) => a.userId !== userId);
   db.savedJobs = (db.savedJobs || []).filter((s) => s.userId !== userId);
   db.users = db.users.filter((u) => u.id !== userId);
-  saveDb(db);
+  await saveDbAsync(db);
 
   return res.json({
     success: true,

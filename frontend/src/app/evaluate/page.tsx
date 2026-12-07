@@ -28,15 +28,24 @@ function EvaluateContent() {
       return;
     }
 
+    let active = true;
     try {
       const prompted = sessionStorage.getItem("pasbana_cv_check_prompted");
       const history = api.getHistory();
       if (!prompted && history.length === 0) {
-        setShowCvOwnershipPrompt(true);
+        api.syncMyCVs().then((synced) => {
+          if (!active) return;
+          if (synced.length === 0) {
+            setShowCvOwnershipPrompt(true);
+          }
+        });
       }
     } catch {
       // ignore
     }
+    return () => {
+      active = false;
+    };
   }, [searchParams, router]);
 
   const dismissPrompt = (goOnboarding = false) => {

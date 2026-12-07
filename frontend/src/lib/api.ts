@@ -3,9 +3,11 @@ import {
   LoginPayload,
   RegisterPayload,
   CVAnalysisResult,
+  CVProfileData,
   QuestionnaireData,
   JobItem,
   MyApplicationItem,
+  User,
 } from "@/types";
 
 const API_BASE_URL =
@@ -29,6 +31,40 @@ class ApiClient {
     if (typeof window !== "undefined") {
       localStorage.removeItem("cm_token");
       localStorage.removeItem("cm_user");
+      localStorage.removeItem("cm_analysis");
+      localStorage.removeItem("cm_history");
+      localStorage.removeItem("pasbana_user_profile_detail");
+      localStorage.removeItem("pasbana_saved_jobs");
+    }
+  }
+
+  private clearAccountCachesIfSwitched(nextUserId: string): void {
+    if (typeof window === "undefined") return;
+    try {
+      const prevRaw = localStorage.getItem("cm_user");
+      const prev = prevRaw ? (JSON.parse(prevRaw) as { id?: string }) : null;
+      if (!prev?.id || prev.id !== nextUserId) {
+        localStorage.removeItem("cm_analysis");
+        localStorage.removeItem("cm_history");
+        localStorage.removeItem("pasbana_user_profile_detail");
+        localStorage.removeItem("pasbana_saved_jobs");
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  private markUserCvCompletedLocally(): void {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem("cm_user");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as User;
+      parsed.hasCompletedCvCheck = true;
+      localStorage.setItem("cm_user", JSON.stringify(parsed));
+      window.dispatchEvent(new Event("pasbana:user-updated"));
+    } catch {
+      // ignore
     }
   }
 
@@ -50,6 +86,7 @@ class ApiClient {
     }
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      cache: "no-store",
       ...options,
       headers,
     });
@@ -75,6 +112,7 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    this.clearAccountCachesIfSwitched(res.user.id);
     this.setToken(res.token);
     if (typeof window !== "undefined") {
       localStorage.setItem("cm_user", JSON.stringify(res.user));
@@ -87,11 +125,71 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    this.clearAccountCachesIfSwitched(res.user.id);
     this.setToken(res.token);
     if (typeof window !== "undefined") {
       localStorage.setItem("cm_user", JSON.stringify(res.user));
     }
     return res;
+  }
+
+  async getMe(): Promise<User | null> {
+    const token = this.getToken();
+    if (!token || token.startsWith("demo-session-token")) return null;
+    try {
+      const me = await this.request<User>("/auth/me");
+      if (typeof window !== "undefined") {
+        localStorage.setItem("cm_user", JSON.stringify(me));
+        window.dispatchEvent(new Event("pasbana:user-updated"));
+      }
+      return me;
+    } catch {
+      return null;
+    }
+  }
+
+  async syncMyCVs(): Promise<CVAnalysisResult[]> {
+    const token = this.getToken();
+    if (!token || token.startsWith("demo-session-token")) {
+      return this.getHistory();
+    }
+
+    try {
+      const remoteList = await this.request<CVAnalysisResult[]>("/cvs");
+      if (Array.isArray(remoteList) && typeof window !== "undefined") {
+        localStorage.setItem("cm_history", JSON.stringify(remoteList));
+        if (remoteList.length > 0) {
+          const current = this.getCurrentAnalysis();
+          const matchingCurrent = current
+            ? remoteList.find((item) => item.cvId === current.cvId)
+            : null;
+          localStorage.setItem(
+            "cm_analysis",
+            JSON.stringify(matchingCurrent || remoteList[0])
+          );
+          this.markUserCvCompletedLocally();
+        } else {
+          localStorage.removeItem("cm_analysis");
+        }
+        window.dispatchEvent(new Event("pasbana:history-updated"));
+        return remoteList;
+      }
+    } catch {
+      // Tetap kembalikan cache lokal jika backend sedang offline
+    }
+    return this.getHistory();
+  }
+
+  async updateCvProfile(
+    cvId: string,
+    profile: CVProfileData
+  ): Promise<CVAnalysisResult | null> {
+    const token = this.getToken();
+    if (!token || token.startsWith("demo-session-token")) return null;
+    return this.request<CVAnalysisResult>(`/cvs/${encodeURIComponent(cvId)}/profile`, {
+      method: "PUT",
+      body: JSON.stringify(profile),
+    });
   }
 
   // CV Endpoints (Option A: Upload CV File)
@@ -110,10 +208,12 @@ class ApiClient {
         fileName: res.fileName || file.name,
       };
       this.saveAnalysis(resultWithFileName);
+      this.markUserCvCompletedLocally();
       return resultWithFileName;
     } catch (err) {
       const status = (err as Error & { status?: number })?.status;
-      if (status && status >= 400 && status < 500) {
+      const token = this.getToken();
+      if ((status && status >= 400) || (token && !token.startsWith("demo-session-token"))) {
         throw err;
       }
       // Fallback local mock simulation only when backend API is unreachable
@@ -188,10 +288,12 @@ class ApiClient {
         source: res.source || "onboarding",
       };
       this.saveAnalysis(resultWithSource);
+      this.markUserCvCompletedLocally();
       return resultWithSource;
     } catch (err) {
       const status = (err as Error & { status?: number })?.status;
-      if (status && status >= 400 && status < 500) {
+      const token = this.getToken();
+      if ((status && status >= 400) || (token && !token.startsWith("demo-session-token"))) {
         throw err;
       }
       // Fallback local ATS generator simulation only when backend is unreachable
@@ -519,6 +621,9 @@ class ApiClient {
     title: string;
     location: string;
     type: string;
+    salaryRange?: string;
+    description?: string;
+    requiredSkills?: string[] | string;
   }): Promise<T> {
     return this.request<T>("/company/jobs", {
       method: "POST",
@@ -526,8 +631,32 @@ class ApiClient {
     });
   }
 
+  async updateCompanyJob<T = unknown>(
+    jobId: string,
+    payload: {
+      title?: string;
+      location?: string;
+      type?: string;
+      salaryRange?: string;
+      description?: string;
+      requiredSkills?: string[] | string;
+      active?: boolean;
+    }
+  ): Promise<T> {
+    return this.request<T>(`/company/jobs/${encodeURIComponent(jobId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteCompanyJob<T = unknown>(jobId: string): Promise<T> {
+    return this.request<T>(`/company/jobs/${encodeURIComponent(jobId)}`, {
+      method: "DELETE",
+    });
+  }
+
   async toggleCompanyJob<T = unknown>(jobId: string, active: boolean): Promise<T> {
-    return this.request<T>(`/company/jobs/${jobId}`, {
+    return this.request<T>(`/company/jobs/${encodeURIComponent(jobId)}`, {
       method: "PATCH",
       body: JSON.stringify({ active }),
     });

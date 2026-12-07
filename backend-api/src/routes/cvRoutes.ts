@@ -5,7 +5,7 @@ import multer from "multer";
 import jwt from "jsonwebtoken";
 import {
   getDb,
-  saveDb,
+  saveDbAsync,
   StoredCV,
   UPLOADS_DIR,
 } from "../store/dataStore";
@@ -22,6 +22,7 @@ import {
 } from "../services/storageService";
 import { cvChatLimiter, cvUploadLimiter } from "../middlewares/rateLimiter";
 import { buildDocxFromLines } from "../utils/docxBuilder";
+import { getJwtSecret } from "../utils/jwt";
 
 const router = Router();
 
@@ -30,15 +31,17 @@ const upload = multer({
   limits: { fileSize: 15 * 1024 * 1024 },
 });
 
+function hasBearerHeader(req: AuthenticatedRequest): boolean {
+  const authHeader = req.headers.authorization;
+  return Boolean(authHeader && authHeader.startsWith("Bearer "));
+}
+
 function resolveOptionalUser(req: AuthenticatedRequest): AuthUserPayload | null {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
   try {
     const token = authHeader.split(" ")[1];
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET || "super_secret_jwt_key_careermatch_2026"
-    ) as AuthUserPayload;
+    return jwt.verify(token, getJwtSecret()) as AuthUserPayload;
   } catch {
     return null;
   }
@@ -79,10 +82,23 @@ router.post(
         });
       }
 
+      const tokenProvided = hasBearerHeader(req);
       const optUser = resolveOptionalUser(req);
+      if (tokenProvided && !optUser) {
+        return res.status(401).json({
+          message: "Sesi login tidak valid atau kedaluwarsa. Silakan masuk ulang.",
+        });
+      }
+
       const dbUser = optUser
         ? db.users.find((u) => u.id === optUser.userId)
         : db.users[0];
+
+      if (optUser && !dbUser) {
+        return res.status(401).json({
+          message: "Akun pengguna tidak ditemukan di database. Silakan masuk ulang.",
+        });
+      }
 
       // Simpan salinan berkas ke Supabase Storage privat (fallback ke vault lokal)
       const cvId = `cv-${Date.now()}`;
@@ -149,7 +165,7 @@ router.post(
         }
       }
 
-      saveDb(db);
+      await saveDbAsync(db);
 
       return res.json({
         cvId: storedCv.cvId,
@@ -162,6 +178,8 @@ router.post(
         recommendations: storedCv.recommendations,
         profile: storedCv.profile,
         isScannedImageWarning: storedCv.isScannedImageWarning,
+        hasCompletedCvCheck: true,
+        createdAt: storedCv.createdAt,
       });
     } catch (err) {
       const status =
@@ -279,10 +297,21 @@ router.post(
     try {
       const data = req.body || {};
       const db = getDb();
+      const tokenProvided = hasBearerHeader(req);
       const optUser = resolveOptionalUser(req);
+      if (tokenProvided && !optUser) {
+        return res.status(401).json({
+          message: "Sesi login tidak valid atau kedaluwarsa. Silakan masuk ulang.",
+        });
+      }
       const dbUser = optUser
         ? db.users.find((u) => u.id === optUser.userId)
         : db.users[0];
+      if (optUser && !dbUser) {
+        return res.status(401).json({
+          message: "Akun pengguna tidak ditemukan di database. Silakan masuk ulang.",
+        });
+      }
       const userId = dbUser?.id || "usr-1";
 
       const rawExperience = String(data.experienceSummary || "").trim();
@@ -573,7 +602,7 @@ router.post(
         dbUser.hasCompletedCvCheck = true;
       }
 
-      saveDb(db);
+      await saveDbAsync(db);
 
       return res.json({
         cvId: storedCv.cvId,
@@ -584,6 +613,8 @@ router.post(
         weaknesses: storedCv.weaknesses,
         recommendations: storedCv.recommendations,
         profile: storedCv.profile,
+        hasCompletedCvCheck: true,
+        createdAt: storedCv.createdAt,
       });
     } catch (err) {
       return res.status(422).json({
@@ -658,9 +689,66 @@ router.get("/", authenticateJWT, (req: AuthenticatedRequest, res: Response) => {
   const db = getDb();
   const list = db.cvs
     .filter((c) => c.userId === req.user?.userId)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .map(({ cvTextExcerpt: _t, cvEmbedding: _e, storedFilePath: _p, ...rest }) => rest);
   return res.json(list);
 });
+
+// PUT /api/cvs/:id/profile (Simpan perubahan data CV secara permanen ke database)
+router.put(
+  "/:id/profile",
+  authenticateJWT,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const db = getDb();
+    const userId = req.user?.userId || "";
+    const target = db.cvs.find(
+      (c) => c.cvId === req.params.id && c.userId === userId
+    );
+    if (!target) {
+      return res.status(404).json({ message: "Dokumen CV tidak ditemukan." });
+    }
+
+    const body = req.body || {};
+    const updatedProfile = {
+      ...target.profile,
+      userId,
+      fullName: body.fullName ?? target.profile.fullName,
+      headline: body.headline ?? target.profile.headline,
+      contactEmail: body.contactEmail ?? target.profile.contactEmail,
+      city: body.city ?? target.profile.city,
+      seniorityLevel: body.seniorityLevel ?? target.profile.seniorityLevel,
+      summary: body.summary ?? target.profile.summary,
+      skills: body.skills ?? target.profile.skills,
+      experiences: body.experiences ?? target.profile.experiences,
+      education: body.education ?? target.profile.education,
+      portfolioProjects:
+        body.portfolioProjects !== undefined
+          ? body.portfolioProjects
+          : target.profile.portfolioProjects,
+    };
+
+    target.profile = updatedProfile;
+
+    const pIdx = db.profiles.findIndex((p) => p.userId === userId);
+    if (pIdx >= 0) {
+      db.profiles[pIdx] = updatedProfile;
+    } else {
+      db.profiles.push(updatedProfile);
+    }
+
+    const user = db.users.find((u) => u.id === userId);
+    if (user) {
+      user.hasCompletedCvCheck = true;
+      if (updatedProfile.fullName) {
+        user.name = updatedProfile.fullName;
+      }
+    }
+
+    await saveDbAsync(db);
+    const { cvTextExcerpt: _t, cvEmbedding: _e, storedFilePath: _p, ...rest } = target;
+    return res.json(rest);
+  }
+);
 
 // GET /api/cvs/:id/download-url (Pre-signed URL 15 menit untuk berkas CV privat)
 router.get(
@@ -703,7 +791,11 @@ router.delete(
     }
     await deleteStoredCvObject(target.storedFilePath);
     db.cvs = db.cvs.filter((c) => c.cvId !== target.cvId);
-    saveDb(db);
+    const user = db.users.find((u) => u.id === target.userId);
+    if (user && user.role === "jobseeker") {
+      user.hasCompletedCvCheck = db.cvs.some((c) => c.userId === target.userId);
+    }
+    await saveDbAsync(db);
     return res.json({ success: true, message: "Dokumen CV dan embedding berhasil dihapus permanen." });
   }
 );
