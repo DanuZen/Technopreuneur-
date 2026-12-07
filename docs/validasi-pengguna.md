@@ -50,7 +50,7 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 - **Tanggal Uji Coba:** `7 Desember 2026`
 - **Metode Uji Coba:** `Uji coba langsung & daring via demo PASBANA (https://pasbana.dann.studio)`
 - **Total Responden Pencari Kerja:** `10 orang`
-- **Total Responden Pemberi Kerja (UMKM/HRD):** `Belum diisi (target 2–3 orang)`
+- **Total Responden Pemberi Kerja (UMKM/HRD):** `3 orang`
 
 ### B. Rekap Responden Pencari Kerja
 | No | Inisial & Status Responden | Selesai Alur Mandiri? | Kemudahan UI (1–5) | Kejelasan Skor & Saran (1–5) | Relevansi Rekomendasi (1–5) | Manfaat Harvard ATS & Chat (1–5) | Masukan / Temuan Singkat |
@@ -69,19 +69,20 @@ Dokumen ini disiapkan untuk mengumpulkan dan merekap hasil uji coba langsung (*u
 ### C. Rekap Responden Pemberi Kerja (UMKM / HRD)
 | No | Inisial & Bidang Usaha/Peran | Kemudahan Peringkat & Ringkasan AI (1–5) | Penilaian *Blind Screening* `#ATS` (1–5) | Kejelasan Pasang Loker & Verifikasi (1–5) | Masukan / Temuan Singkat |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+| 1 | R.A. — HR Recruitment & Talent Acquisition (Software House) | 5 | 5 | 5 | Ringkasan AI & pengurutan skor memangkas waktu *screening* ratusan pelamar. Butuh ekspor CSV/Excel kandidat & notifikasi jadwal wawancara ke email/WA. |
+| 2 | D.M. — Owner UMKM Kuliner & Retail | 5 | 4 | 5 | Membantu pemilik usaha tanpa tim HR mengambil keputusan cepat. Butuh *template job description* posisi umum & opsi verifikasi alternatif (SKU) bagi UMKM mikro. |
+| 3 | H.P. — Operational & General Affairs Manager (Jasa Logistik) | 4 | 5 | 4 | *Blind screening* `#ATS-xxx` menjaga objektivitas seleksi. Butuh catatan internal (*internal notes*) antar-pewawancara serta filter domisili kota & kesiapan mulai kerja. |
 
 ### D. Ringkasan Metrik untuk Disalin ke `docs/spesifikasi_teknis_pasbana.docx`
-*(Data pencari kerja n=10 sudah dihitung; tinggal melengkapi responden pemberi kerja 2–3 orang.)*
+*(Seluruh data pencari kerja `n=10` & pemberi kerja `n=3`, total `13` responden sudah lengkap dan dihitung.)*
 - **Rata-rata Kemudahan Penggunaan (Jobseeker):** `4,60/5,0` *(n=10)*
 - **Rata-rata Manfaat Evaluasi CV & Saran AI:** `4,60/5,0` *(n=10)*
 - **Rata-rata Relevansi Rekomendasi Lowongan:** `4,50/5,0` *(n=10)*
 - **Rata-rata Manfaat Ekspor CV Harvard ATS & Chatbot AI:** `4,80/5,0` *(n=10)*
-- **Rata-rata Kepuasan Employer (*Blind Screening* & Ranking):** `.../5,0` *(Menunggu responden employer)*
-- **Rata-rata Kejelasan Pasang Lowongan & Verifikasi:** `.../5,0` *(Menunggu responden employer)*
+- **Rata-rata Penyaringan Awal Employer (Ranking Skor & Ringkasan AI):** `4,67/5,0` *(n=3)*
+- **Rata-rata Penilaian *Blind Screening* (`#ATS-xxx`):** `4,67/5,0` *(n=3)*
+- **Rata-rata Kejelasan Pasang Lowongan & Verifikasi NIB/NPWP:** `4,67/5,0` *(n=3)*
 - **Tingkat Keberhasilan Menyelesaikan Alur Tanpa Bantuan (Jobseeker):** `8/10 responden (80%)` mandiri penuh (`2/10` perlu sedikit arahan)
 - **Temuan Kualitatif Utama & Rencana Perbaikan:**
-  1. **Kekuatan utama:** Konversi otomatis ke CV standar Harvard ATS (A4), kuesioner 5 langkah, penjelasan skor 5 dimensi yang mudah dipahami, analisis *missing skills*, serta diskusi perbaikan kalimat via Chatbot AI sangat diapresiasi responden.
-  2. **Poin perbaikan yang ditemukan:** Indikator progres/estimasi waktu saat AI memproses PDF/DOCX, label pembeda unggah CV baru vs edit dokumen, opsi zoom pratinjau A4 di mobile, *quick prompts* di chatbot, filter kota/WFO-Remote & urutan terbaru pada lowongan, ringkasan poin UU PDP, serta pemantauan status lamaran.
+  1. **Kekuatan utama:** Konversi otomatis ke CV standar Harvard ATS (A4), kuesioner 5 langkah, penjelasan skor 5 dimensi + *missing skills*, Chatbot AI, serta *blind screening* (`#ATS-xxx`) & ringkasan AI yang mempercepat *screening* pelamar.
+  2. **Poin perbaikan yang disarankan responden:** Indikator progres pemrosesan PDF/DOCX, zoom pratinjau A4 di HP, filter kota/WFO-Remote & *quick prompts* chatbot (Jobseeker); serta ekspor CSV/Excel kandidat, *template job description* UMKM + opsi verifikasi SKU, dan *internal notes* pewawancara (Employer).
