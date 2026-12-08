@@ -8,7 +8,7 @@ Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pe
 
 | Layanan / Bagian | Perlu Deploy Ulang? | Catatan Penting |
 | :--- | :--- | :--- |
-| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), layanan email HTML kustom bermerek Pasbana (`src/services/emailService.ts`), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi field lengkap Harvard (`contactPhone`, `city`, `gpa`, `coursework`, `languages`, `interests`, `leadership`), dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) sudah memuat build-time `ARG DATABASE_URL` untuk `prisma generate`. |
+| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), layanan email HTML kustom bermerek Pasbana (`src/services/emailService.ts`), endpoint verifikasi email (`/verify-email`, `/resend-verification`), **reset kata sandi (`/forgot-password`, `/reset-password`)**, login email *strict* (*case-sensitive*), sinkronisasi field lengkap Harvard (`contactPhone`, `city`, `gpa`, `coursework`, `languages`, `interests`, `leadership`), dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) sudah memuat build-time `ARG DATABASE_URL` untuk `prisma generate`. |
 | **`backend-ai/` (Fly.io)** | **Ya (Wajib)** | Ada pengecekan baru **Struktur & Format Harvard ATS** (`UNSTRUCTURED_NO_BULLETS`, `NO_SECTION_HEADINGS`, `FIRST_PERSON_PRONOUNS`, `MISSING_GRADUATION_YEAR`, `MISSING_LEADERSHIP_SECTION`) dan ekstraksi `contactPhone`, `gpa`, `languages`, serta link portofolio di `profile/extractor.py`. Tidak ada penambahan environment variable baru. |
 | **Database & Auth Supabase** | **Tidak perlu setup/migrasi baru** | Tidak ada perubahan skema Prisma dan tidak memakai SMTP/Email Templates bawaan Supabase Auth. Status pending verifikasi disimpan di tabel `consents`, dan field tambahan Harvard tersimpan rapi di kolom JSONB (`skills`, `education`, `portfolioProjects`) serta kolom `languages` yang sudah ada. |
 | **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + Buka Gmail, penghapusan tombol Login Cepat, form kuesioner & Edit Data Harvard lengkap, serta ekspor PDF Harvard A4 yang identik dengan pratinjau). |
@@ -84,3 +84,6 @@ fly deploy
    - Pastikan setelah klik daftar langsung pindah ke `/login` dan muncul popup **Cek Email Verifikasi**.
    - Buka inbox (atau folder Spam jika percobaan awal Gmail SMTP), pastikan header email tampil rapi bersama logo Pasbana dan detail akun, lalu klik tombol **Verifikasi Email Sekarang**.
    - Pastikan halaman login menampilkan banner verifikasi berhasil dan akun langsung bisa login normal.
+3. **Cek Strict Email & Reset Kata Sandi:**
+   - Pastikan login menolak penulisan email dengan huruf besar/kecil berbeda (*case-sensitive*) dan mengembalikan status `401`.
+   - Klik **Lupa kata sandi?** di `/login`, kirim tautan reset, lalu pastikan email reset masuk dan kata sandi baru berhasil disimpan.

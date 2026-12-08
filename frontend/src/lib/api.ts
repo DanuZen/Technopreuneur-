@@ -160,6 +160,31 @@ class ApiClient {
     );
   }
 
+  async forgotPassword(
+    email: string
+  ): Promise<{ sent: boolean; email: string; message: string }> {
+    return this.request<{ sent: boolean; email: string; message: string }>(
+      "/auth/forgot-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }
+    );
+  }
+
+  async resetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<{ reset: boolean; email?: string; message: string }> {
+    return this.request<{ reset: boolean; email?: string; message: string }>(
+      "/auth/reset-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ token, newPassword }),
+      }
+    );
+  }
+
   async getMe(): Promise<User | null> {
     const token = this.getToken();
     if (!token || token.startsWith("demo-session-token")) return null;

@@ -5,7 +5,10 @@ import { getDb, saveDbAsync, UserRole } from "../store/dataStore";
 import { authenticateJWT, AuthenticatedRequest } from "../middlewares/auth";
 import { authLimiter } from "../middlewares/rateLimiter";
 import { getJwtSecret } from "../utils/jwt";
-import { sendVerificationEmail } from "../services/emailService";
+import {
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from "../services/emailService";
 
 const router = Router();
 
@@ -17,6 +20,18 @@ function signEmailVerificationToken(userId: string, email: string): string {
   return jwt.sign({ userId, email, purpose: "verify_email" }, getJwtSecret(), {
     expiresIn: "24h",
   });
+}
+
+function signPasswordResetToken(
+  userId: string,
+  email: string,
+  pwdFp: string
+): string {
+  return jwt.sign(
+    { userId, email, pwdFp, purpose: "reset_password" },
+    getJwtSecret(),
+    { expiresIn: "1h" }
+  );
 }
 
 function resolveFrontendBaseUrl(req: Request): string {
@@ -64,10 +79,14 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedEmail = String(email).trim();
     const db = getDb();
 
-    if (db.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+    if (
+      db.users.some(
+        (u) => u.email.toLowerCase() === trimmedEmail.toLowerCase()
+      )
+    ) {
       return res.status(409).json({
         message: "Email sudah terdaftar. Silakan masuk menggunakan akun Anda.",
       });
@@ -87,7 +106,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
     const newUser = {
       id: userId,
       name: String(name).trim(),
-      email: normalizedEmail,
+      email: trimmedEmail,
       passwordHash,
       role: mappedRole,
       pdpConsent: Boolean(pdpConsent ?? true),
@@ -104,7 +123,7 @@ router.post("/register", authLimiter, async (req: Request, res: Response) => {
         userId,
         fullName: newUser.name,
         headline: "Pencari Kerja Baru",
-        contactEmail: normalizedEmail,
+        contactEmail: trimmedEmail,
         city: "Indonesia",
         seniorityLevel: "Junior / Fresh Graduate",
         summary: "",
@@ -198,11 +217,10 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedEmail = String(email).trim();
     const db = getDb();
-    const user = db.users.find(
-      (u) => u.email.toLowerCase() === normalizedEmail
-    );
+    // Pencocokan email bersifat strict (case-sensitive sesuai penulisan saat daftar)
+    const user = db.users.find((u) => u.email === trimmedEmail);
 
     if (!user) {
       return res.status(401).json({
@@ -288,14 +306,16 @@ router.get("/verify-email", async (req: Request, res: Response) => {
 
 // POST /api/auth/resend-verification
 router.post("/resend-verification", authLimiter, async (req: Request, res: Response) => {
-  const normalizedEmail = String(req.body?.email || "").trim().toLowerCase();
-  if (!normalizedEmail) {
+  const trimmedEmail = String(req.body?.email || "").trim();
+  if (!trimmedEmail) {
     return res.status(400).json({ message: "Alamat email wajib diisi." });
   }
   const db = getDb();
-  const user = db.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+  const user = db.users.find((u) => u.email === trimmedEmail);
   if (!user) {
-    return res.status(404).json({ message: "Akun dengan email tersebut belum terdaftar." });
+    return res.status(404).json({
+      message: "Akun dengan email tersebut belum terdaftar (periksa juga huruf besar/kecil).",
+    });
   }
   const emailResult = await dispatchVerificationEmail({
     req,
@@ -312,6 +332,99 @@ router.post("/resend-verification", authLimiter, async (req: Request, res: Respo
       ? `Email verifikasi telah dikirim ulang ke ${user.email}.`
       : `Konfigurasi pengirim email server (SMTP/Resend) belum aktif; silakan cek folder Spam atau langsung lanjut masuk dengan akun ${user.email}.`,
   });
+});
+
+// POST /api/auth/forgot-password
+router.post("/forgot-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const trimmedEmail = String(req.body?.email || "").trim();
+    if (!trimmedEmail) {
+      return res.status(400).json({ message: "Alamat email wajib diisi." });
+    }
+    const db = getDb();
+    const user = db.users.find((u) => u.email === trimmedEmail);
+    if (!user) {
+      return res.status(404).json({
+        message: "Akun dengan email tersebut belum terdaftar (periksa kembali penulisan huruf besar/kecil).",
+      });
+    }
+
+    const baseUrl = resolveFrontendBaseUrl(req);
+    const pwdFp = user.passwordHash.slice(0, 12);
+    const resetToken = signPasswordResetToken(user.id, user.email, pwdFp);
+    const resetLink = `${baseUrl}/login?reset=1&token=${encodeURIComponent(resetToken)}`;
+
+    const emailResult = await sendPasswordResetEmail({
+      email: user.email,
+      name: user.name,
+      resetLink,
+    });
+
+    return res.json({
+      sent: emailResult.sent,
+      provider: emailResult.provider,
+      email: user.email,
+      message: emailResult.sent
+        ? `Tautan atur ulang kata sandi telah dikirim ke ${user.email}. Periksa kotak masuk atau folder Spam.`
+        : "Konfigurasi pengirim email server (SMTP/Resend) belum aktif di server sehingga tautan reset belum dapat dikirim ke email.",
+    });
+  } catch (err) {
+    return res.status(500).json({
+      message: err instanceof Error ? err.message : "Gagal memproses permintaan reset kata sandi.",
+    });
+  }
+});
+
+// POST /api/auth/reset-password
+router.post("/reset-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const newPassword = String(req.body?.newPassword || "");
+
+    if (!token) {
+      return res.status(400).json({ message: "Token reset kata sandi tidak ditemukan." });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: "Kata sandi baru minimal 6 karakter." });
+    }
+
+    const decoded = jwt.verify(token, getJwtSecret()) as {
+      userId?: string;
+      email?: string;
+      pwdFp?: string;
+      purpose?: string;
+    };
+
+    if (decoded.purpose !== "reset_password" || !decoded.userId || !decoded.pwdFp) {
+      return res.status(400).json({ message: "Token reset kata sandi tidak valid." });
+    }
+
+    const db = getDb();
+    const user = db.users.find((u) => u.id === decoded.userId);
+    if (!user) {
+      return res.status(404).json({ message: "Akun pengguna tidak ditemukan." });
+    }
+
+    if (decoded.pwdFp !== user.passwordHash.slice(0, 12)) {
+      return res.status(400).json({
+        message: "Tautan reset kata sandi sudah pernah digunakan atau tidak lagi berlaku.",
+      });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.emailVerified = true;
+    await saveDbAsync(db);
+
+    return res.json({
+      reset: true,
+      email: user.email,
+      message: "Kata sandi Anda berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.",
+    });
+  } catch {
+    return res.status(400).json({
+      message: "Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.",
+    });
+  }
 });
 
 // GET /api/auth/me

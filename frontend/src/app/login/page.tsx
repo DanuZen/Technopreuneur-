@@ -103,6 +103,38 @@ export default function LoginPage() {
     resendMsg?: string | null;
     resending?: boolean;
   }>({ open: false, email: "", emailSent: false, resendMsg: null, resending: false });
+  const [forgotModal, setForgotModal] = useState<{
+    open: boolean;
+    email: string;
+    loading: boolean;
+    sent: boolean;
+    msg: string | null;
+    error: string | null;
+  }>({
+    open: false,
+    email: "",
+    loading: false,
+    sent: false,
+    msg: null,
+    error: null,
+  });
+  const [resetModal, setResetModal] = useState<{
+    open: boolean;
+    token: string;
+    newPassword: string;
+    confirmPassword: string;
+    showPassword: boolean;
+    loading: boolean;
+    error: string | null;
+  }>({
+    open: false,
+    token: "",
+    newPassword: "",
+    confirmPassword: "",
+    showPassword: false,
+    loading: false,
+    error: null,
+  });
   const [showFaqModal, setShowFaqModal] = useState(false);
 
   const [isEntered, setIsEntered] = useState(false);
@@ -134,6 +166,7 @@ export default function LoginPage() {
       const registeredEmail = params.get("email") || "";
       const verifyFlag = params.get("verify");
       const verifyToken = params.get("token");
+      const resetFlag = params.get("reset");
 
       if (registered === "1") {
         if (registeredEmail) {
@@ -165,6 +198,16 @@ export default function LoginPage() {
                 : "Tautan verifikasi email tidak valid atau sudah kedaluwarsa."
             );
           });
+      } else if (resetFlag === "1" && verifyToken) {
+        setResetModal({
+          open: true,
+          token: verifyToken,
+          newPassword: "",
+          confirmPassword: "",
+          showPassword: false,
+          loading: false,
+          error: null,
+        });
       }
     }
 
@@ -282,13 +325,86 @@ export default function LoginPage() {
     });
   };
 
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetEmail = forgotModal.email.trim();
+    if (!targetEmail || forgotModal.loading) return;
+    setForgotModal((prev) => ({
+      ...prev,
+      loading: true,
+      error: null,
+      msg: null,
+    }));
+    try {
+      const res = await api.forgotPassword(targetEmail);
+      setForgotModal((prev) => ({
+        ...prev,
+        loading: false,
+        sent: res.sent,
+        msg: res.message,
+      }));
+    } catch (err) {
+      setForgotModal((prev) => ({
+        ...prev,
+        loading: false,
+        sent: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Gagal memproses permintaan reset kata sandi.",
+      }));
+    }
+  };
+
+  const handleResetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetModal.loading) return;
+    if (resetModal.newPassword.length < 6) {
+      setResetModal((prev) => ({
+        ...prev,
+        error: "Kata sandi baru minimal 6 karakter.",
+      }));
+      return;
+    }
+    if (resetModal.newPassword !== resetModal.confirmPassword) {
+      setResetModal((prev) => ({
+        ...prev,
+        error: "Konfirmasi kata sandi baru tidak cocok.",
+      }));
+      return;
+    }
+    setResetModal((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const res = await api.resetPassword(resetModal.token, resetModal.newPassword);
+      if (res.email) setIdentifier(res.email);
+      setPassword("");
+      setResetModal((prev) => ({ ...prev, open: false, loading: false }));
+      setVerifyBanner(
+        res.message ||
+          "Kata sandi Anda berhasil diperbarui. Silakan masuk menggunakan kata sandi baru."
+      );
+      if (typeof window !== "undefined") {
+        router.replace("/login");
+      }
+    } catch (err) {
+      setResetModal((prev) => ({
+        ...prev,
+        loading: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.",
+      }));
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (exitDirection || loading) return;
     setError(null);
 
-    const val = identifier.trim().toLowerCase();
-    if (!val || !password) {
+    const exactIdentifier = identifier.trim();
+    if (!exactIdentifier || !password) {
       setError("Email dan kata sandi wajib diisi.");
       return;
     }
@@ -296,7 +412,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await api.login({ email: identifier.trim(), password });
+      const res = await api.login({ email: exactIdentifier, password });
       const dest = getPostLoginTarget(
         getDashboardBasePath(res.user.role),
         res.user.role
@@ -338,9 +454,9 @@ export default function LoginPage() {
         return;
       }
 
-      // Hanya izinkan fallback offline jika persis kredensial akun demo yang valid
+      // Hanya izinkan fallback offline jika persis kredensial akun demo yang valid (case-sensitive)
       const exactDemoMatch = DEMO_ACCOUNTS.find(
-        (r) => val === r.email.toLowerCase() && password === "pasbana2026"
+        (r) => exactIdentifier === r.email && password === "pasbana2026"
       );
 
       if (exactDemoMatch) {
@@ -549,6 +665,25 @@ export default function LoginPage() {
                 <div className="absolute -bottom-[1px] left-2 right-2 h-[2px] rounded-full bg-gradient-to-r from-[#0f2c56] via-[#ce2731] to-[#0f2c56] scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 ease-out origin-center pointer-events-none" />
               </div>
 
+              <div className="flex items-center justify-end -mt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForgotModal({
+                      open: true,
+                      email: identifier.trim(),
+                      loading: false,
+                      sent: false,
+                      msg: null,
+                      error: null,
+                    })
+                  }
+                  className="text-xs font-bold text-[#0f2c56] hover:text-[#ce2731] transition-colors cursor-pointer"
+                >
+                  Lupa kata sandi?
+                </button>
+              </div>
+
               {/* Submit Button */}
               <button
                 type="submit"
@@ -708,6 +843,207 @@ export default function LoginPage() {
           </ModalShell>
         );
       })()}
+
+      {/* Forgot Password Modal */}
+      {forgotModal.open && (() => {
+        const webmail = getWebmailTarget(forgotModal.email);
+        return (
+          <ModalShell
+            onClose={() =>
+              setForgotModal((prev) => ({ ...prev, open: false }))
+            }
+            ariaLabel="Atur Ulang Kata Sandi"
+            badge="Keamanan Akun"
+            headerPills={
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+                Reset Kata Sandi
+              </span>
+            }
+            title="Lupa Kata Sandi Anda?"
+            subtitle="Masukkan alamat email akun terdaftar (perhatikan huruf besar/kecil). Kami akan mengirimkan tautan untuk mengatur ulang kata sandi."
+            size="md"
+            onSubmit={handleForgotSubmit}
+            footer={
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForgotModal((prev) => ({ ...prev, open: false }))
+                  }
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] hover:border-[#0f2c56] text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Tutup
+                </button>
+                <div className="flex items-center gap-2">
+                  {forgotModal.sent && (
+                    <a
+                      href={webmail.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#edf2f9] hover:bg-slate-200 text-[#0f2c56] text-xs font-bold transition-colors"
+                    >
+                      <span>{webmail.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={forgotModal.loading}
+                    className="min-h-[42px] px-5 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60"
+                  >
+                    {forgotModal.loading
+                      ? "Mengirim..."
+                      : forgotModal.sent
+                      ? "Kirim Ulang Tautan"
+                      : "Kirim Tautan Reset"}
+                  </button>
+                </div>
+              </div>
+            }
+          >
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1.5">
+                  Email Akun Terdaftar
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={forgotModal.email}
+                  onChange={(e) =>
+                    setForgotModal((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                  placeholder="nama@email.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                />
+              </div>
+
+              {forgotModal.error && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                  {forgotModal.error}
+                </div>
+              )}
+
+              {forgotModal.msg && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-semibold ${
+                    forgotModal.sent
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
+                  }`}
+                >
+                  {forgotModal.msg}
+                </div>
+              )}
+            </div>
+          </ModalShell>
+        );
+      })()}
+
+      {/* Reset Password Modal (Opened from ?reset=1&token=...) */}
+      {resetModal.open && (
+        <ModalShell
+          onClose={() => setResetModal((prev) => ({ ...prev, open: false }))}
+          ariaLabel="Buat Kata Sandi Baru"
+          badge="Reset Kata Sandi"
+          headerPills={
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 text-[10px] font-bold uppercase tracking-wider">
+              Tautan Terverifikasi
+            </span>
+          }
+          title="Buat Kata Sandi Baru"
+          subtitle="Masukkan kata sandi baru minimal 6 karakter untuk mengamankan akun Pasbana Anda."
+          size="sm"
+          onSubmit={handleResetSubmit}
+          footer={
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setResetModal((prev) => ({ ...prev, open: false }))
+                }
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#0f2c56] text-xs font-bold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={resetModal.loading}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60"
+              >
+                {resetModal.loading ? "Menyimpan..." : "Simpan Kata Sandi"}
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                Kata Sandi Baru
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  type={resetModal.showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={resetModal.newPassword}
+                  onChange={(e) =>
+                    setResetModal((prev) => ({
+                      ...prev,
+                      newPassword: e.target.value,
+                    }))
+                  }
+                  placeholder="Minimal 6 karakter"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setResetModal((prev) => ({
+                      ...prev,
+                      showPassword: !prev.showPassword,
+                    }))
+                  }
+                  className="absolute right-2.5 text-slate-400 hover:text-[#0f2c56] cursor-pointer"
+                  aria-label="Tampilkan atau sembunyikan kata sandi baru"
+                >
+                  {resetModal.showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                Konfirmasi Kata Sandi Baru
+              </label>
+              <input
+                type={resetModal.showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={resetModal.confirmPassword}
+                onChange={(e) =>
+                  setResetModal((prev) => ({
+                    ...prev,
+                    confirmPassword: e.target.value,
+                  }))
+                }
+                placeholder="Ulangi kata sandi baru"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+
+            {resetModal.error && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                {resetModal.error}
+              </div>
+            )}
+          </div>
+        </ModalShell>
+      )}
 
       {/* FAQ Modal (Pusat Bantuan) */}
       {showFaqModal && (

@@ -5,6 +5,14 @@ export interface SendVerificationEmailParams {
   name: string;
   role: string;
   verifyLink: string;
+  logoUrl?: string;
+}
+
+export interface SendPasswordResetEmailParams {
+  email: string;
+  name: string;
+  resetLink: string;
+  logoUrl?: string;
 }
 
 export interface SendEmailResult {
@@ -41,37 +49,48 @@ export function isEmailMailerConfigured(): boolean {
   return hasResend || hasSmtp;
 }
 
-export function buildVerificationEmailHtml(params: {
-  name: string;
-  role: string;
-  verifyLink: string;
-  email?: string;
+function buildBrandedEmailHtml(opts: {
+  docTitle: string;
+  primaryBadge: string;
+  secondaryBadge: string;
+  greetingName: string;
+  introHtml: string;
+  detailRows: Array<{ label: string; value: string }>;
+  ctaLabel: string;
+  actionLink: string;
+  safetyNote: string;
   logoUrl?: string;
 }): string {
-  const safeName = escapeHtml(params.name || "Pengguna Pasbana");
-  const safeRole = escapeHtml(formatRoleLabel(params.role));
-  const safeLink = escapeHtml(params.verifyLink);
-  const safeEmail = params.email ? escapeHtml(params.email) : "";
+  const safeName = escapeHtml(opts.greetingName || "Pengguna Pasbana");
+  const safeLink = escapeHtml(opts.actionLink);
   const publicOrigin = (
     process.env.FRONTEND_URL || "https://pasbana.dann.studio"
   )
     .trim()
     .replace(/\/+$/, "");
-  const safeLogoUrl = escapeHtml(
-    params.logoUrl || `${publicOrigin}/icon.png`
-  );
+  const safeLogoUrl = escapeHtml(opts.logoUrl || `${publicOrigin}/icon.png`);
 
   const headingFont =
     "'Poppins','Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   const bodyFont =
     "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
 
+  const detailRowsHtml = opts.detailRows
+    .filter((r) => r.value)
+    .map(
+      (r) => `<tr>
+        <td style="padding:4px 0;font-family:${bodyFont};font-size:12px;color:#64748b;font-weight:600;width:128px;">${escapeHtml(r.label)}</td>
+        <td style="padding:4px 0;font-family:${bodyFont};font-size:12.5px;color:#0f2c56;font-weight:700;word-break:break-all;">${escapeHtml(r.value)}</td>
+      </tr>`
+    )
+    .join("");
+
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verifikasi Email Akun Pasbana</title>
+  <title>${escapeHtml(opts.docTitle)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -88,10 +107,10 @@ export function buildVerificationEmailHtml(params: {
                 <tr>
                   <td style="padding-bottom:16px;">
                     <span style="display:inline-block;background-color:#ce2731;color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;padding:5px 12px;border-radius:999px;">
-                      Verifikasi Email
+                      ${escapeHtml(opts.primaryBadge)}
                     </span>
                     <span style="display:inline-block;margin-left:6px;background-color:rgba(255,255,255,0.14);color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:700;letter-spacing:0.9px;text-transform:uppercase;padding:5px 11px;border-radius:999px;">
-                      Akun Baru
+                      ${escapeHtml(opts.secondaryBadge)}
                     </span>
                   </td>
                 </tr>
@@ -128,30 +147,15 @@ export function buildVerificationEmailHtml(params: {
                 Halo, ${safeName}!
               </h2>
               <p style="margin:0 0 20px 0;font-family:${bodyFont};font-size:14px;line-height:1.65;color:#334155;">
-                Terima kasih telah mendaftarkan akun di <strong style="color:#0f2c56;">Pasbana</strong>. Sebelum masuk ke portal karir Anda, silakan konfirmasi kepemilikan email melalui tombol di bawah ini.
+                ${opts.introHtml}
               </p>
 
-              <!-- Detail Ringkas Akun -->
+              <!-- Detail Ringkas -->
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f7fb;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:24px;">
                 <tr>
                   <td style="padding:14px 18px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                      ${
-                        safeEmail
-                          ? `<tr>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12px;color:#64748b;font-weight:600;width:128px;">Email Terdaftar</td>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12.5px;color:#0f2c56;font-weight:700;word-break:break-all;">${safeEmail}</td>
-                      </tr>`
-                          : ""
-                      }
-                      <tr>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12px;color:#64748b;font-weight:600;width:128px;">Jenis Akun</td>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12.5px;color:#0f2c56;font-weight:700;">${safeRole}</td>
-                      </tr>
-                      <tr>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12px;color:#64748b;font-weight:600;width:128px;">Masa Berlaku</td>
-                        <td style="padding:4px 0;font-family:${bodyFont};font-size:12.5px;color:#0f2c56;font-weight:700;">24 jam sejak email dikirim</td>
-                      </tr>
+                      ${detailRowsHtml}
                     </table>
                   </td>
                 </tr>
@@ -165,7 +169,7 @@ export function buildVerificationEmailHtml(params: {
                       <tr>
                         <td align="center" style="border-radius:12px;background-color:#ce2731;">
                           <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:14px 32px;font-family:${headingFont};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;letter-spacing:-0.01em;">
-                            Verifikasi Email Sekarang
+                            ${escapeHtml(opts.ctaLabel)}
                           </a>
                         </td>
                       </tr>
@@ -190,7 +194,7 @@ export function buildVerificationEmailHtml(params: {
               </table>
 
               <p style="margin:0;font-family:${bodyFont};font-size:12px;line-height:1.6;color:#64748b;">
-                Jika Anda tidak merasa melakukan pendaftaran di Pasbana, Anda dapat mengabaikan email ini dengan aman.
+                ${escapeHtml(opts.safetyNote)}
               </p>
             </td>
           </tr>
@@ -215,6 +219,35 @@ export function buildVerificationEmailHtml(params: {
 </html>`;
 }
 
+export function buildVerificationEmailHtml(params: {
+  name: string;
+  role: string;
+  verifyLink: string;
+  email?: string;
+  logoUrl?: string;
+}): string {
+  return buildBrandedEmailHtml({
+    docTitle: "Verifikasi Email Akun Pasbana",
+    primaryBadge: "Verifikasi Email",
+    secondaryBadge: "Akun Baru",
+    greetingName: params.name,
+    introHtml:
+      'Terima kasih telah mendaftarkan akun di <strong style="color:#0f2c56;">Pasbana</strong>. Sebelum masuk ke portal karir Anda, silakan konfirmasi kepemilikan email melalui tombol di bawah ini.',
+    detailRows: [
+      ...(params.email
+        ? [{ label: "Email Terdaftar", value: params.email }]
+        : []),
+      { label: "Jenis Akun", value: formatRoleLabel(params.role) },
+      { label: "Masa Berlaku", value: "24 jam sejak email dikirim" },
+    ],
+    ctaLabel: "Verifikasi Email Sekarang",
+    actionLink: params.verifyLink,
+    safetyNote:
+      "Jika Anda tidak merasa melakukan pendaftaran di Pasbana, Anda dapat mengabaikan email ini dengan aman.",
+    logoUrl: params.logoUrl,
+  });
+}
+
 export function buildVerificationEmailText(params: {
   name: string;
   role: string;
@@ -235,11 +268,54 @@ export function buildVerificationEmailText(params: {
   ].join("\n");
 }
 
-async function sendViaResend(
-  params: SendVerificationEmailParams,
-  html: string,
-  text: string
-): Promise<SendEmailResult> {
+export function buildPasswordResetEmailHtml(params: {
+  name: string;
+  email: string;
+  resetLink: string;
+  logoUrl?: string;
+}): string {
+  return buildBrandedEmailHtml({
+    docTitle: "Atur Ulang Kata Sandi Akun Pasbana",
+    primaryBadge: "Reset Kata Sandi",
+    secondaryBadge: "Keamanan Akun",
+    greetingName: params.name,
+    introHtml:
+      'Kami menerima permintaan untuk mengatur ulang kata sandi akun <strong style="color:#0f2c56;">Pasbana</strong> Anda. Tekan tombol di bawah ini untuk membuat kata sandi baru.',
+    detailRows: [
+      { label: "Email Akun", value: params.email },
+      { label: "Masa Berlaku", value: "1 jam (sekali pakai)" },
+    ],
+    ctaLabel: "Atur Ulang Kata Sandi",
+    actionLink: params.resetLink,
+    safetyNote:
+      "Jika Anda tidak pernah meminta reset kata sandi, abaikan email ini. Kata sandi akun Anda tetap aman dan tidak berubah.",
+    logoUrl: params.logoUrl,
+  });
+}
+
+export function buildPasswordResetEmailText(params: {
+  name: string;
+  resetLink: string;
+}): string {
+  return [
+    `Halo ${params.name || "Pengguna Pasbana"},`,
+    "",
+    "Kami menerima permintaan reset kata sandi untuk akun Pasbana Anda.",
+    "Buka tautan berikut untuk mengatur kata sandi baru (berlaku 1 jam, sekali pakai):",
+    params.resetLink,
+    "",
+    "Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
+    "",
+    "Pasbana - Kerja Pas, Karir Naik Class",
+  ].join("\n");
+}
+
+async function sendViaResend(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<SendEmailResult> {
   const apiKey = (process.env.RESEND_API_KEY || "").trim();
   if (!apiKey) return { sent: false };
 
@@ -256,10 +332,10 @@ async function sendViaResend(
       },
       body: JSON.stringify({
         from: fromEmail,
-        to: [params.email],
-        subject: "Verifikasi Alamat Email Akun Pasbana Anda",
-        html,
-        text,
+        to: [params.to],
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
       }),
     });
     if (res.ok) {
@@ -280,16 +356,20 @@ async function sendViaResend(
   }
 }
 
-async function sendViaSmtp(
-  params: SendVerificationEmailParams,
-  html: string,
-  text: string
-): Promise<SendEmailResult> {
+async function sendViaSmtp(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<SendEmailResult> {
   const user = (process.env.SMTP_USER || "").trim();
-  const pass = (process.env.SMTP_PASS || "").trim();
-  if (!user || !pass) return { sent: false };
+  const rawPass = (process.env.SMTP_PASS || "").trim();
+  if (!user || !rawPass) return { sent: false };
 
   const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const pass = host.toLowerCase().includes("gmail")
+    ? rawPass.replace(/\s+/g, "")
+    : rawPass;
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE !== "false" && port === 465;
   const from = (process.env.SMTP_FROM || "").trim() || `Pasbana <${user}>`;
@@ -300,14 +380,17 @@ async function sendViaSmtp(
       port,
       secure,
       auth: { user, pass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
 
     await transporter.sendMail({
       from,
-      to: params.email,
-      subject: "Verifikasi Alamat Email Akun Pasbana Anda",
-      html,
-      text,
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
     });
     return { sent: true, provider: "smtp" };
   } catch (err) {
@@ -319,21 +402,44 @@ async function sendViaSmtp(
   }
 }
 
-/** Sends a custom-branded Pasbana verification email via Resend or SMTP (Gmail App Password). */
-export async function sendVerificationEmail(
-  params: SendVerificationEmailParams
-): Promise<SendEmailResult> {
-  const html = buildVerificationEmailHtml(params);
-  const text = buildVerificationEmailText(params);
-
-  const resendResult = await sendViaResend(params, html, text);
+async function dispatchConfiguredEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<SendEmailResult> {
+  const resendResult = await sendViaResend(params);
   if (resendResult.sent) return resendResult;
 
-  const smtpResult = await sendViaSmtp(params, html, text);
+  const smtpResult = await sendViaSmtp(params);
   if (smtpResult.sent) return smtpResult;
 
   return {
     sent: false,
     error: smtpResult.error || resendResult.error,
   };
+}
+
+/** Sends a custom-branded Pasbana verification email via Resend or SMTP (Gmail App Password). */
+export async function sendVerificationEmail(
+  params: SendVerificationEmailParams
+): Promise<SendEmailResult> {
+  return dispatchConfiguredEmail({
+    to: params.email,
+    subject: "Verifikasi Alamat Email Akun Pasbana Anda",
+    html: buildVerificationEmailHtml(params),
+    text: buildVerificationEmailText(params),
+  });
+}
+
+/** Sends a custom-branded Pasbana password reset email via Resend or SMTP. */
+export async function sendPasswordResetEmail(
+  params: SendPasswordResetEmailParams
+): Promise<SendEmailResult> {
+  return dispatchConfiguredEmail({
+    to: params.email,
+    subject: "Atur Ulang Kata Sandi Akun Pasbana Anda",
+    html: buildPasswordResetEmailHtml(params),
+    text: buildPasswordResetEmailText(params),
+  });
 }
