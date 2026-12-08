@@ -6,6 +6,7 @@ import {
   cleanInstitutionName,
   formatDegreeAndField,
   buildHarvardExperiences,
+  buildHarvardLeadership,
   downloadHarvardCvPdf,
 } from "@/lib/cv-pdf-download";
 
@@ -31,14 +32,16 @@ export function AtsCvPreview({
   };
 
   const harvardExperiences = buildHarvardExperiences(profile);
+  const harvardLeadership = buildHarvardLeadership(profile);
+  const defaultLocation = profile.city?.trim() || "Indonesia";
   const educationList =
     profile.education && profile.education.length > 0
       ? profile.education
       : [
           {
-            institution: "Universitas Negeri Padang",
+            institution: "Perguruan Tinggi / Institusi Pendidikan",
             degree: "Sarjana (S1)",
-            field: "Teknik Informatika",
+            field: "Teknologi Informasi",
             graduationYear: "2026",
           },
         ];
@@ -119,11 +122,17 @@ export function AtsCvPreview({
             {profile.fullName}
           </h1>
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] text-slate-700">
-            <span>Indonesia</span>
+            <span>{defaultLocation}</span>
             {profile.contactEmail && (
               <>
                 <span>•</span>
                 <span>{profile.contactEmail}</span>
+              </>
+            )}
+            {profile.contactPhone && (
+              <>
+                <span>•</span>
+                <span>{profile.contactPhone}</span>
               </>
             )}
             {profile.headline && (
@@ -162,15 +171,26 @@ export function AtsCvPreview({
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-bold text-slate-950">{instName}</span>
                     <span className="text-[11px] text-slate-700 shrink-0">
-                      Indonesia
+                      {defaultLocation}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="italic text-slate-800">{degreeLine}</span>
+                    <span className="italic text-slate-800">
+                      {degreeLine}
+                      {edu.gpa?.trim() ? `. IPK ${edu.gpa.trim()}` : ""}
+                    </span>
                     <span className="text-[11px] text-slate-700 shrink-0">
                       Lulus {gradYear}
                     </span>
                   </div>
+                  {edu.coursework?.trim() && (
+                    <p className="text-[11px] text-slate-700 pt-0.5 leading-normal">
+                      <span className="font-semibold text-slate-900">
+                        Relevant Coursework / Honors:{" "}
+                      </span>
+                      {edu.coursework}
+                    </p>
+                  )}
                   {idx === 0 && profile.summary && (
                     <p className="text-[11px] text-slate-700 pt-0.5 leading-normal">
                       <span className="font-semibold text-slate-900">
@@ -231,32 +251,26 @@ export function AtsCvPreview({
           <div className="text-[11.5px] leading-snug space-y-1">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-bold text-slate-950">
-                {profile.portfolioProjects?.[0]?.name ||
-                  "Pengembangan Portofolio & Komunitas Teknologi"}
+                {harvardLeadership.organization}
               </span>
               <span className="text-[11px] text-slate-700 shrink-0">
-                {portfolioLink || "Indonesia"}
+                {harvardLeadership.location}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
               <span className="italic font-medium text-slate-800">
-                {profile.headline || "Kontributor Teknis & Pengembang Mandiri"}
+                {harvardLeadership.roleTitle}
               </span>
               <span className="text-[11px] text-slate-700 shrink-0">
-                Aktif
+                {harvardLeadership.period}
               </span>
             </div>
             <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-800 leading-normal">
-              <li>
-                Membangun dan mendokumentasikan proyek perangkat lunak dengan
-                standar kode bersih (clean architecture) serta kesiapan produksi.
-              </li>
-              {profile.skills?.soft && profile.skills.soft.length > 0 && (
-                <li>
-                  Aktif menerapkan kompetensi {profile.skills.soft.join(", ")}{" "}
-                  dalam penyelesaian proyek tim maupun kolaborasi lintas fungsi.
+              {harvardLeadership.bullets.map((b, bIdx) => (
+                <li key={bIdx} className="break-words">
+                  {b}
                 </li>
-              )}
+              ))}
             </ul>
           </div>
         </section>
@@ -282,16 +296,25 @@ export function AtsCvPreview({
               )}
               <p>
                 <span className="font-bold text-slate-950">Language:</span>{" "}
-                Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)
+                {profile.languages && profile.languages.length > 0
+                  ? profile.languages.join(", ")
+                  : "Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)"}
               </p>
-              {profile.skills.soft && profile.skills.soft.length > 0 && (
-                <p>
-                  <span className="font-bold text-slate-950">
-                    Competencies &amp; Interests:
-                  </span>{" "}
-                  {profile.skills.soft.join(", ")}
-                </p>
-              )}
+              {(() => {
+                const combinedInterests = [
+                  ...(profile.interests || []),
+                  ...(profile.skills.soft || []),
+                ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+                if (combinedInterests.length === 0) return null;
+                return (
+                  <p>
+                    <span className="font-bold text-slate-950">
+                      Interests &amp; Competencies:
+                    </span>{" "}
+                    {combinedInterests.join(", ")}
+                  </p>
+                );
+              })()}
             </div>
           </section>
         )}

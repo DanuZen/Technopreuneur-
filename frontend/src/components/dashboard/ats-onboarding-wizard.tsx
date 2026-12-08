@@ -196,14 +196,22 @@ export function AtsOnboardingWizard({
     fullName: "",
     email: "",
     phone: "",
+    city: "",
     educationLevel: "S1",
     institution: "",
     major: "",
     graduationYear: new Date().getFullYear().toString(),
+    gpa: "",
+    coursework: "",
     targetRole: "",
     technicalSkills: "",
     softSkills: "",
+    languages: "",
+    interests: "",
     experienceSummary: "",
+    leadershipOrg: "",
+    leadershipRole: "",
+    leadershipDesc: "",
     portfolioLink: "",
   });
 
@@ -408,6 +416,19 @@ export function AtsOnboardingWizard({
 
             <div>
               <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
+                Domisili / Kota
+              </label>
+              <input
+                type="text"
+                value={formData.city || ""}
+                onChange={(e) => updateField("city", e.target.value)}
+                placeholder="Contoh: Padang, Indonesia"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
                 Tautan LinkedIn atau Portofolio (Opsional)
               </label>
               <input
@@ -496,6 +517,34 @@ export function AtsOnboardingWizard({
                 value={formData.graduationYear}
                 onChange={(e) => updateField("graduationYear", e.target.value)}
                 placeholder="2026"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
+                IPK / GPA (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.gpa || ""}
+                onChange={(e) => updateField("gpa", e.target.value)}
+                placeholder="Contoh: 3.75 / 4.00"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
+                Mata Kuliah Relevan / Penghargaan (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.coursework || ""}
+                onChange={(e) => updateField("coursework", e.target.value)}
+                placeholder="Contoh: Pemrograman Web, Struktur Data, Juara 2 Hackathon"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
               />
             </div>
@@ -754,6 +803,34 @@ export function AtsOnboardingWizard({
               );
             })()}
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
+                Bahasa &amp; Tingkat Kefasihan (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.languages || ""}
+                onChange={(e) => updateField("languages", e.target.value)}
+                placeholder="Contoh: Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#0f2c56] uppercase tracking-wider mb-1.5">
+                Minat / Fokus Kegiatan (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.interests || ""}
+                onChange={(e) => updateField("interests", e.target.value)}
+                placeholder="Contoh: Open Source, UI/UX Research, Riset AI"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+          </div>
         </div>
       )}
 
@@ -780,6 +857,35 @@ export function AtsOnboardingWizard({
               onChange={(e) => updateField("experienceSummary", e.target.value)}
               placeholder="Contoh: Memimpin tim 4 orang dalam merancang aplikasi antrean web tugas akhir kampus dengan Next.js. Mengoptimasi query database sehingga respon halaman meningkat 40%."
               className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+            />
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-[#f4f7fb] border border-slate-200 space-y-2.5">
+            <p className="text-xs font-extrabold text-[#0f2c56] uppercase tracking-wider">
+              Kepemimpinan &amp; Aktivitas Organisasi — Opsional (Harvard Section)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={formData.leadershipOrg || ""}
+                onChange={(e) => updateField("leadershipOrg", e.target.value)}
+                placeholder="Nama Organisasi / Komunitas (mis. Himpunan Mahasiswa)"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+              <input
+                type="text"
+                value={formData.leadershipRole || ""}
+                onChange={(e) => updateField("leadershipRole", e.target.value)}
+                placeholder="Jabatan / Peran (mis. Ketua Divisi Teknologi)"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
+              />
+            </div>
+            <input
+              type="text"
+              value={formData.leadershipDesc || ""}
+              onChange={(e) => updateField("leadershipDesc", e.target.value)}
+              placeholder="Kontribusi singkat (mis. Mengoordinasikan workshop coding untuk 80+ peserta)"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
             />
           </div>
 

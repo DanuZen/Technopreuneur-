@@ -31,6 +31,10 @@ TOOL_SKILL_CANONS = {
 }
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?|0)\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,5}")
+URL_RE = re.compile(r"(?:https?://|github\.com/|linkedin\.com/)[^\s,;)]+", re.IGNORECASE)
+GPA_RE = re.compile(r"(?:IPK|GPA)\s*[:\-]?\s*([0-4][.,]\d{1,2}(?:\s*/\s*4(?:[.,]0{1,2})?)?)", re.IGNORECASE)
+LANGUAGE_RE = re.compile(r"\b(Bahasa\s+Indonesia|Bahasa\s+Inggris|English|Indonesian|Mandarin|Japanese|Arabic)\b", re.IGNORECASE)
 YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
 DEGREE_RE = re.compile(
     r"\b(S1|S2|D3|D4|SMK|SMA|Sarjana|Magister|Diploma|Bachelor|Master)\b",
@@ -57,6 +61,8 @@ class ProfileEducationItem(BaseModel):
     degree: str
     field: str
     graduationYear: str
+    gpa: Optional[str] = None
+    coursework: Optional[str] = None
 
 
 class ProfileExperienceItem(BaseModel):
@@ -66,14 +72,24 @@ class ProfileExperienceItem(BaseModel):
     description: str
 
 
+class ProfilePortfolioItem(BaseModel):
+    name: str
+    description: str
+    link: Optional[str] = None
+
+
 class ExtractedProfile(BaseModel):
     fullName: str
     headline: str = "Kandidat Profesional Muda"
     contactEmail: Optional[str] = None
+    contactPhone: Optional[str] = None
+    city: Optional[str] = None
     summary: str = ""
     skills: ProfileSkillsOut = Field(default_factory=ProfileSkillsOut)
+    languages: list[str] = Field(default_factory=list)
     experiences: list[ProfileExperienceItem] = Field(default_factory=list)
     education: list[ProfileEducationItem] = Field(default_factory=list)
+    portfolioProjects: Optional[list[ProfilePortfolioItem]] = None
 
 
 def extract_structured_profile(sanitized_text: str) -> ExtractedProfile:
@@ -81,6 +97,20 @@ def extract_structured_profile(sanitized_text: str) -> ExtractedProfile:
 
     email_match = EMAIL_RE.search(sanitized_text)
     contact_email = email_match.group(0) if email_match else None
+    phone_match = PHONE_RE.search(sanitized_text)
+    contact_phone = phone_match.group(0).strip() if phone_match else None
+    url_match = URL_RE.search(sanitized_text)
+    raw_url = url_match.group(0).rstrip(".") if url_match else None
+    if raw_url and not raw_url.lower().startswith("http"):
+        raw_url = f"https://{raw_url}"
+    gpa_match = GPA_RE.search(sanitized_text)
+    detected_gpa = gpa_match.group(1).strip() if gpa_match else None
+
+    seen_langs: list[str] = []
+    for lm in LANGUAGE_RE.finditer(sanitized_text):
+        lang_val = lm.group(1).strip()
+        if not any(existing.lower() == lang_val.lower() for existing in seen_langs):
+            seen_langs.append(lang_val)
 
     heading_stop = {
         "pendidikan",
@@ -162,6 +192,7 @@ def extract_structured_profile(sanitized_text: str) -> ExtractedProfile:
                     degree="Sarjana (S1)" if not deg_m else deg_m.group(0).upper(),
                     field=detected_major,
                     graduationYear=year_m.group(0) if year_m else "2026",
+                    gpa=detected_gpa,
                 )
             )
             break
@@ -173,6 +204,7 @@ def extract_structured_profile(sanitized_text: str) -> ExtractedProfile:
                 degree="Sarjana (S1)",
                 field=detected_major,
                 graduationYear="2026",
+                gpa=detected_gpa,
             )
         )
 
@@ -210,16 +242,31 @@ def extract_structured_profile(sanitized_text: str) -> ExtractedProfile:
             )
         )
 
+    portfolio_projects = (
+        [
+            ProfilePortfolioItem(
+                name="Portofolio Utama",
+                description="Tautan portofolio yang tercantum di CV",
+                link=raw_url,
+            )
+        ]
+        if raw_url
+        else None
+    )
+
     return ExtractedProfile(
         fullName=full_name,
         headline=headline,
         contactEmail=contact_email,
+        contactPhone=contact_phone,
         summary=summary,
         skills=ProfileSkillsOut(
             technical=technical,
             soft=soft,
             tools=tools,
         ),
+        languages=seen_langs,
         experiences=experiences,
         education=education,
+        portfolioProjects=portfolio_projects,
     )

@@ -26,6 +26,7 @@ export interface StoredProfile {
   fullName: string;
   headline: string;
   contactEmail: string;
+  contactPhone?: string;
   city: string;
   seniorityLevel: string;
   summary: string;
@@ -34,6 +35,8 @@ export interface StoredProfile {
     soft: string[];
     tools: string[];
   };
+  languages?: string[];
+  interests?: string[];
   experiences: Array<{
     title: string;
     organization: string;
@@ -45,11 +48,15 @@ export interface StoredProfile {
     degree: string;
     field: string;
     graduationYear: string;
+    gpa?: string;
+    coursework?: string;
   }>;
   portfolioProjects?: Array<{
     name: string;
     description: string;
     link?: string;
+    role?: string;
+    period?: string;
   }>;
 }
 

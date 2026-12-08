@@ -36,6 +36,59 @@ function toVectorLiteral(vec?: number[]): string | null {
   return `[${clean.join(",")}]`;
 }
 
+type RawSkillsJson = {
+  technical?: string[];
+  soft?: string[];
+  tools?: string[];
+  contactPhone?: string;
+  languages?: string[];
+  interests?: string[];
+};
+
+function hydrateSkillsExtras(
+  rawSkills: unknown,
+  rawLangs?: unknown
+): {
+  skills: StoredProfile["skills"];
+  contactPhone?: string;
+  languages?: string[];
+  interests?: string[];
+} {
+  const s = (rawSkills as RawSkillsJson) || {};
+  const langCol = Array.isArray(rawLangs)
+    ? rawLangs.map(String).filter(Boolean)
+    : undefined;
+  const languages =
+    langCol && langCol.length > 0
+      ? langCol
+      : Array.isArray(s.languages) && s.languages.length > 0
+      ? s.languages
+      : undefined;
+  return {
+    skills: {
+      technical: Array.isArray(s.technical) ? s.technical : [],
+      soft: Array.isArray(s.soft) ? s.soft : [],
+      tools: Array.isArray(s.tools) ? s.tools : [],
+    },
+    ...(s.contactPhone ? { contactPhone: String(s.contactPhone) } : {}),
+    ...(languages ? { languages } : {}),
+    ...(Array.isArray(s.interests) && s.interests.length > 0
+      ? { interests: s.interests }
+      : {}),
+  };
+}
+
+function serializeSkillsWithExtras(p: StoredProfile): object {
+  return toJsonValue({
+    technical: p.skills?.technical || [],
+    soft: p.skills?.soft || [],
+    tools: p.skills?.tools || [],
+    ...(p.contactPhone ? { contactPhone: p.contactPhone } : {}),
+    ...(p.languages && p.languages.length > 0 ? { languages: p.languages } : {}),
+    ...(p.interests && p.interests.length > 0 ? { interests: p.interests } : {}),
+  });
+}
+
 export async function loadStateFromSupabase(
   fallbackWeeklyPipeline: DatabaseState["weeklyPipeline"]
 ): Promise<DatabaseState> {
@@ -96,22 +149,24 @@ export async function loadStateFromSupabase(
       createdAt: u.createdAt.toISOString(),
     }));
 
-  const mappedProfiles: StoredProfile[] = profiles.map((p) => ({
-    userId: p.userId,
-    fullName: p.fullName,
-    headline: p.headline || "",
-    contactEmail: p.contactEmail || "",
-    city: p.city || "Indonesia",
-    seniorityLevel: p.seniorityLevel || "Junior / Fresh Graduate",
-    summary: p.summary || "",
-    skills: (p.skills as StoredProfile["skills"]) || {
-      technical: [],
-      soft: [],
-      tools: [],
-    },
-    experiences: (p.experiences as StoredProfile["experiences"]) || [],
-    education: (p.education as StoredProfile["education"]) || [],
-  }));
+  const mappedProfiles: StoredProfile[] = profiles.map((p) => {
+    const extra = hydrateSkillsExtras(p.skills);
+    return {
+      userId: p.userId,
+      fullName: p.fullName,
+      headline: p.headline || "",
+      contactEmail: p.contactEmail || "",
+      ...(extra.contactPhone ? { contactPhone: extra.contactPhone } : {}),
+      city: p.city || "Indonesia",
+      seniorityLevel: p.seniorityLevel || "Junior / Fresh Graduate",
+      summary: p.summary || "",
+      skills: extra.skills,
+      ...(extra.languages ? { languages: extra.languages } : {}),
+      ...(extra.interests ? { interests: extra.interests } : {}),
+      experiences: (p.experiences as StoredProfile["experiences"]) || [],
+      education: (p.education as StoredProfile["education"]) || [],
+    };
+  });
 
   const mappedCompanies: StoredCompany[] = companies.map((c) => ({
     id: c.id,
@@ -168,25 +223,27 @@ export async function loadStateFromSupabase(
       strengths: (prof?.strengths as string[]) || [],
       weaknesses: (prof?.weaknesses as string[]) || [],
       recommendations: (prof?.recommendations as string[]) || [],
-      profile: {
-        userId: c.userId,
-        fullName: prof?.fullName || "",
-        headline: prof?.headline || "",
-        contactEmail: prof?.contactEmail || "",
-        city: prof?.city || "Indonesia",
-        seniorityLevel: prof?.seniorityLevel || "Junior / Fresh Graduate",
-        summary: prof?.summary || "",
-        skills: (prof?.skills as StoredProfile["skills"]) || {
-          technical: [],
-          soft: [],
-          tools: [],
-        },
-        experiences: (prof?.experiences as StoredProfile["experiences"]) || [],
-        education: (prof?.education as StoredProfile["education"]) || [],
-        portfolioProjects:
-          (prof?.portfolioProjects as StoredProfile["portfolioProjects"]) ||
-          undefined,
-      },
+      profile: (() => {
+        const extra = hydrateSkillsExtras(prof?.skills, prof?.languages);
+        return {
+          userId: c.userId,
+          fullName: prof?.fullName || "",
+          headline: prof?.headline || "",
+          contactEmail: prof?.contactEmail || "",
+          ...(extra.contactPhone ? { contactPhone: extra.contactPhone } : {}),
+          city: prof?.city || "Indonesia",
+          seniorityLevel: prof?.seniorityLevel || "Junior / Fresh Graduate",
+          summary: prof?.summary || "",
+          skills: extra.skills,
+          ...(extra.languages ? { languages: extra.languages } : {}),
+          ...(extra.interests ? { interests: extra.interests } : {}),
+          experiences: (prof?.experiences as StoredProfile["experiences"]) || [],
+          education: (prof?.education as StoredProfile["education"]) || [],
+          portfolioProjects:
+            (prof?.portfolioProjects as StoredProfile["portfolioProjects"]) ||
+            undefined,
+        };
+      })(),
       cvTextExcerpt: c.cvTextExcerpt || "",
       cvEmbedding: cvVecMap.get(c.id),
       createdAt: c.createdAt.toISOString(),
@@ -361,7 +418,7 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             city: p.city || null,
             seniorityLevel: p.seniorityLevel || null,
             summary: p.summary || null,
-            skills: toJsonValue(p.skills),
+            skills: serializeSkillsWithExtras(p),
             experiences: toJsonValue(p.experiences),
             education: toJsonValue(p.education),
           },
@@ -373,7 +430,7 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             city: p.city || null,
             seniorityLevel: p.seniorityLevel || null,
             summary: p.summary || null,
-            skills: toJsonValue(p.skills),
+            skills: serializeSkillsWithExtras(p),
             experiences: toJsonValue(p.experiences),
             education: toJsonValue(p.education),
           },
@@ -501,9 +558,10 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             contactEmail: c.profile.contactEmail || null,
             city: c.profile.city || null,
             summary: c.profile.summary || null,
-            skills: toJsonValue(c.profile.skills),
+            skills: serializeSkillsWithExtras(c.profile),
             experiences: toJsonValue(c.profile.experiences),
             education: toJsonValue(c.profile.education),
+            languages: toJsonValue(c.profile.languages || []),
             portfolioProjects: c.profile.portfolioProjects
               ? toJsonValue(c.profile.portfolioProjects)
               : undefined,
@@ -521,9 +579,10 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             contactEmail: c.profile.contactEmail || null,
             city: c.profile.city || null,
             summary: c.profile.summary || null,
-            skills: toJsonValue(c.profile.skills),
+            skills: serializeSkillsWithExtras(c.profile),
             experiences: toJsonValue(c.profile.experiences),
             education: toJsonValue(c.profile.education),
+            languages: toJsonValue(c.profile.languages || []),
             portfolioProjects: c.profile.portfolioProjects
               ? toJsonValue(c.profile.portfolioProjects)
               : undefined,

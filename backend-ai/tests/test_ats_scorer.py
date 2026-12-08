@@ -79,4 +79,27 @@ def test_heading_variants_detected():
     assert "skills" in _detect_sections(["Keahlian (SKILLS)"])
     assert "education" in _detect_sections(["Pendidikan"])
     # Bullet yang diawali kata kunci tidak boleh dianggap heading
-    assert "experience" not in _detect_sections(["• Pengalaman 2 tahun dengan Python"])   
+    assert "experience" not in _detect_sections(["• Pengalaman 2 tahun dengan Python"])
+
+
+def test_harvard_structure_flags_unbulleted_and_first_person():
+    text = (
+        "Ani Wijaya\nani@example.com | 0812-3456-7890\n"
+        "Saya adalah lulusan baru yang sangat bersemangat bekerja di bidang pengembangan web. "
+        "Saya pernah membuat aplikasi web menggunakan React dan TypeScript untuk proyek tugas akhir di kampus "
+        "serta aku juga membantu teman merapikan database PostgreSQL agar performa halaman tetap cepat dan stabil "
+        "ketika diakses pengguna setiap harinya tanpa kendala."
+    )
+    doc = ExtractedDocument(
+        blocks=[TextBlock(text=text, page=1, region="body")],
+        page_count=1,
+    )
+    result = evaluate_cv(doc)
+    readability = next(d for d in result.dimensions if d.name == DimensionName.READABILITY)
+    codes = {i.code for i in result.issues}
+    assert "UNSTRUCTURED_NO_BULLETS" in codes
+    assert "NO_SECTION_HEADINGS" in codes
+    assert "FIRST_PERSON_PRONOUNS" in codes
+    assert "MISSING_GRADUATION_YEAR" in codes
+    assert "MISSING_LEADERSHIP_SECTION" in codes
+    assert readability.score <= 65

@@ -48,18 +48,25 @@ export interface CVProfileData {
   fullName: string;
   headline?: string;
   contactEmail?: string;
+  contactPhone?: string;
+  city?: string;
+  seniorityLevel?: string;
   summary: string;
   education: Array<{
     institution: string;
     degree: string;
     field: string;
     graduationYear: string;
+    gpa?: string;
+    coursework?: string;
   }>;
   skills: {
     technical: string[];
     soft: string[];
     tools: string[];
   };
+  languages?: string[];
+  interests?: string[];
   experiences: Array<{
     title: string;
     organization: string;
@@ -70,6 +77,8 @@ export interface CVProfileData {
     name: string;
     description: string;
     link?: string;
+    role?: string;
+    period?: string;
   }>;
 }
 
@@ -91,14 +100,23 @@ export interface QuestionnaireData {
   fullName: string;
   email: string;
   phone?: string;
+  city?: string;
   educationLevel: "SMK" | "D3" | "S1" | "S2" | "Lainnya";
   institution: string;
   major: string;
   graduationYear: string;
+  gpa?: string;
+  coursework?: string;
   targetRole: string; // misal: "Frontend Developer", "Digital Marketer"
   technicalSkills: string; // comma separated or text
+  toolsSkills?: string;
   softSkills: string;
+  languages?: string;
+  interests?: string;
   experienceSummary: string; // deskripsi pengalaman magang / organisasi / proyek kuliah
+  leadershipOrg?: string;
+  leadershipRole?: string;
+  leadershipDesc?: string;
   portfolioLink?: string;
 }
 

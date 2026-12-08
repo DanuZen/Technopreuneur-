@@ -52,7 +52,14 @@ def _load_required_sections() -> dict[str, list[str]]:
 
 BULLET_RE = re.compile(r"^\s*(?:[•\-\*▪◦‣–—]|\d+[.)])\s+")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-PHONE_RE = re.compile(r"(\+62|62|0)[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}")
+PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?|0)\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,5}")
+YEAR_RE = re.compile(r"\b(?:19\d{2}|20\d{2})\b")
+PORTFOLIO_URL_RE = re.compile(r"(?:https?://|github\.com/|linkedin\.com/)[^\s]+", re.IGNORECASE)
+FIRST_PERSON_RE = re.compile(r"(?:\b(?i:saya|aku|gue|beta|my|myself)\b|\bI\b)")
+LEADERSHIP_HEADING_RE = re.compile(
+    r"^\s*(?:leadership(?:\s*&\s*activities)?|aktivitas|organisasi|kepemimpinan|pengalaman\s+organisasi|proyek|projects?)\b",
+    re.IGNORECASE,
+)
 METRIC_UNIT_RE = re.compile(
     r"(?:\d+(?:[.,]\d+)?\s*(?:%|persen|x|\+|k\b|rb\b|jt\b|ribu|juta|miliar|orang|pengguna|user|users|klien|client|pelanggan|proyek|project|fitur|modul|layanan|service|tim|team|peserta|jam|menit|detik|ms|hari|minggu|bulan|tahun|ipk|gpa|poin|skor|dokumen|perusahaan)|\bRp\s*\d+|\$\s*\d+)",
     re.IGNORECASE,
@@ -235,23 +242,87 @@ def _build_strengths(
     return strengths
 
 
+def _harvard_structure_and_format_checks(
+    doc: ExtractedDocument,
+    text: str,
+    lines: list[str],
+    detected_sections: list[str],
+    bullet_count: int,
+    word_count: int,
+) -> list[ATSIssue]:
+    """Validate uploaded CV text against Harvard 1-column ATS structural & formatting criteria."""
+    if doc.is_scanned or doc.is_empty or not text.strip():
+        return []
+
+    extra_issues: list[ATSIssue] = []
+
+    if word_count >= 50 and bullet_count == 0:
+        extra_issues.append(ATSIssue(
+            code="UNSTRUCTURED_NO_BULLETS",
+            severity=Severity.WARNING,
+            dimension=DimensionName.READABILITY,
+            message="Pengalaman/aktivitas masih berbentuk paragraf tanpa poin bullet (- atau •) standar Harvard ATS.",
+        ))
+
+    if word_count >= 40 and len(detected_sections) < 2:
+        extra_issues.append(ATSIssue(
+            code="NO_SECTION_HEADINGS",
+            severity=Severity.WARNING,
+            dimension=DimensionName.READABILITY,
+            message="Judul seksi standar ATS (Pendidikan, Pengalaman Kerja, Keahlian) belum terdeteksi lengkap.",
+        ))
+
+    text_no_links = PORTFOLIO_URL_RE.sub(" ", EMAIL_RE.sub(" ", text))
+    pronoun_hits = len(FIRST_PERSON_RE.findall(text_no_links))
+    if pronoun_hits >= 2:
+        extra_issues.append(ATSIssue(
+            code="FIRST_PERSON_PRONOUNS",
+            severity=Severity.INFO,
+            dimension=DimensionName.READABILITY,
+            message="Ditemukan kata ganti orang pertama ('saya'/'I'). Standar Harvard menyarankan frasa poin diawali kata kerja aksi.",
+        ))
+
+    if word_count >= 40 and not YEAR_RE.search(text):
+        extra_issues.append(ATSIssue(
+            code="MISSING_GRADUATION_YEAR",
+            severity=Severity.INFO,
+            dimension=DimensionName.CONTACT_LENGTH,
+            message="Tahun kelulusan atau rentang tahun pengalaman belum tercantum di CV.",
+        ))
+
+    has_leadership = any(LEADERSHIP_HEADING_RE.match(ln.strip()) for ln in lines) or bool(
+        PORTFOLIO_URL_RE.search(text)
+    )
+    if word_count >= 40 and not has_leadership:
+        extra_issues.append(ATSIssue(
+            code="MISSING_LEADERSHIP_SECTION",
+            severity=Severity.INFO,
+            dimension=DimensionName.CONTACT_LENGTH,
+            message="Bagian Kepemimpinan/Aktivitas/Proyek (Leadership & Activities) atau tautan portofolio belum tercantum.",
+        ))
+
+    return extra_issues
+
+
 def evaluate_cv(doc: ExtractedDocument, jd_keywords: Optional[list[str]] = None) -> ATSCheckResult:
     text = doc.plain_text
     lines = text.splitlines()
     word_count = len(text.split())
 
-    issues = run_document_checks(doc)
-
-    readability = _penalty_score(issues, DimensionName.READABILITY)
+    doc_issues = run_document_checks(doc)
     sections_score, detected, section_issues = _sections_dimension(lines)
     content_score, bullet_count, metric_bullets, action_bullets, content_issues = _content_dimension(lines)
     keyword_score, keyword_issues = _keyword_dimension(text, jd_keywords or [])
+    harvard_issues = _harvard_structure_and_format_checks(
+        doc, text, lines, detected, bullet_count, word_count
+    )
+
+    issues = doc_issues + harvard_issues + section_issues + content_issues + keyword_issues
+    readability = _penalty_score(issues, DimensionName.READABILITY)
     contact_score = _penalty_score(issues, DimensionName.CONTACT_LENGTH)
 
     detected_skills = extract_skills(text)
     general_skill_score = min(98, 60 + len(detected_skills) * 7) if detected_skills else 55
-
-    issues = issues + section_issues + content_issues + keyword_issues
 
     scores: dict[DimensionName, Optional[int]] = {
         DimensionName.READABILITY: readability,

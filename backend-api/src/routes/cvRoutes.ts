@@ -324,10 +324,30 @@ router.post(
         .filter(Boolean)
         .map((l) => (/^[•\-\*]/.test(l) ? l : `- ${l}`));
 
+      const cityVal = String(data.city || "").trim() || "Indonesia";
+      const phoneVal = String(data.phone || "").trim();
+      const gpaVal = String(data.gpa || "").trim();
+      const courseworkVal = String(data.coursework || "").trim();
+      const leadershipOrg = String(data.leadershipOrg || "").trim();
+      const leadershipRole = String(data.leadershipRole || "").trim();
+      const leadershipDesc = String(data.leadershipDesc || "").trim();
+      const languagesList = String(data.languages || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const interestsList = String(data.interests || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const toolsInputList = String(data.toolsSkills || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
       const lines = [
         data.fullName || dbUser?.name || "Kandidat Pasbana",
-        `${data.email || dbUser?.email || "kandidat@pasbana.ai"}${
-          data.phone ? ` | ${data.phone}` : ""
+        `${cityVal} | ${data.email || dbUser?.email || "kandidat@pasbana.ai"}${
+          phoneVal ? ` | ${phoneVal}` : ""
         }${data.portfolioLink ? ` | ${data.portfolioLink}` : ""}`,
         "Ringkasan Profil",
         `Lulusan ${data.educationLevel || "S1"} ${data.major || ""} dari ${
@@ -336,12 +356,27 @@ router.post(
         "Pendidikan",
         `${data.educationLevel || "S1"} ${data.major || "Teknologi"} - ${
           data.institution || "Perguruan Tinggi"
-        } (${data.graduationYear || "2026"})`,
+        }${gpaVal ? ` (IPK ${gpaVal})` : ""} (${data.graduationYear || "2026"})`,
+        ...(courseworkVal ? [`Mata Kuliah / Prestasi: ${courseworkVal}`] : []),
         "Pengalaman Kerja",
         ...experienceLines,
+        ...(leadershipOrg || leadershipDesc || data.portfolioLink
+          ? [
+              "Leadership & Activities",
+              `${leadershipOrg || "Pengembangan Portofolio & Organisasi"} - ${
+                leadershipRole || data.targetRole || "Kontributor Aktif"
+              }`,
+              leadershipDesc || "Aktif membangun portofolio proyek dan kolaborasi tim.",
+            ]
+          : []),
         "Keahlian",
         `Keahlian Teknis: ${data.technicalSkills || "-"}`,
+        ...(toolsInputList.length > 0
+          ? [`Tools & Software: ${toolsInputList.join(", ")}`]
+          : []),
         `Soft Skills: ${data.softSkills || "-"}`,
+        ...(languagesList.length > 0 ? [`Bahasa: ${languagesList.join(", ")}`] : []),
+        ...(interestsList.length > 0 ? [`Minat: ${interestsList.join(", ")}`] : []),
       ];
 
       const docxBuffer = buildDocxFromLines(lines);
@@ -536,15 +571,20 @@ router.post(
         fullName: data.fullName || mapped.profile.fullName,
         headline: targetRole || mapped.profile.headline,
         contactEmail: data.email || mapped.profile.contactEmail,
-        city: "Indonesia",
+        contactPhone: phoneVal || mapped.profile.contactPhone,
+        city: cityVal,
         seniorityLevel: "Junior / Fresh Graduate",
         summary: lines[3],
         skills: {
           technical:
             techSkills.length > 0 ? techSkills : mapped.profile.skills.technical,
           soft: softSkills.length > 0 ? softSkills : mapped.profile.skills.soft,
-          tools: mapped.profile.skills.tools,
+          tools:
+            toolsInputList.length > 0 ? toolsInputList : mapped.profile.skills.tools,
         },
+        languages:
+          languagesList.length > 0 ? languagesList : mapped.profile.languages,
+        interests: interestsList.length > 0 ? interestsList : undefined,
         experiences: [
           {
             title: `Proyek & Pengalaman: ${targetRole || "Kandidat"}`,
@@ -561,17 +601,22 @@ router.post(
             degree: data.educationLevel || "S1",
             field: data.major || "Bidang Terkait",
             graduationYear: data.graduationYear || "2026",
+            ...(gpaVal ? { gpa: gpaVal } : {}),
+            ...(courseworkVal ? { coursework: courseworkVal } : {}),
           },
         ],
-        portfolioProjects: data.portfolioLink
-          ? [
-              {
-                name: "Portofolio Utama",
-                description: "Tautan portofolio kandidat",
-                link: data.portfolioLink,
-              },
-            ]
-          : undefined,
+        portfolioProjects:
+          data.portfolioLink || leadershipOrg || leadershipDesc
+            ? [
+                {
+                  name: leadershipOrg || "Portofolio & Aktivitas Utama",
+                  description: leadershipDesc || "Tautan portofolio kandidat",
+                  ...(data.portfolioLink ? { link: String(data.portfolioLink).trim() } : {}),
+                  ...(leadershipRole ? { role: leadershipRole } : {}),
+                  period: "Aktif",
+                },
+              ]
+            : undefined,
       };
 
       const storedCv: StoredCV = {
@@ -715,10 +760,18 @@ router.put(
       fullName: body.fullName ?? target.profile.fullName,
       headline: body.headline ?? target.profile.headline,
       contactEmail: body.contactEmail ?? target.profile.contactEmail,
+      contactPhone:
+        body.contactPhone !== undefined
+          ? body.contactPhone
+          : target.profile.contactPhone,
       city: body.city ?? target.profile.city,
       seniorityLevel: body.seniorityLevel ?? target.profile.seniorityLevel,
       summary: body.summary ?? target.profile.summary,
       skills: body.skills ?? target.profile.skills,
+      languages:
+        body.languages !== undefined ? body.languages : target.profile.languages,
+      interests:
+        body.interests !== undefined ? body.interests : target.profile.interests,
       experiences: body.experiences ?? target.profile.experiences,
       education: body.education ?? target.profile.education,
       portfolioProjects:

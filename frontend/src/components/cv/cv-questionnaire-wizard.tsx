@@ -18,14 +18,23 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
     fullName: "",
     email: "",
     phone: "",
+    city: "",
     educationLevel: "S1",
     institution: "",
     major: "",
     graduationYear: new Date().getFullYear().toString(),
+    gpa: "",
+    coursework: "",
     targetRole: "",
     technicalSkills: "",
+    toolsSkills: "",
     softSkills: "",
+    languages: "",
+    interests: "",
     experienceSummary: "",
+    leadershipOrg: "",
+    leadershipRole: "",
+    leadershipDesc: "",
     portfolioLink: "",
   });
 
@@ -144,6 +153,32 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Nomor Telepon / WhatsApp
+              </label>
+              <input
+                type="tel"
+                value={formData.phone || ""}
+                onChange={(e) => updateField("phone", e.target.value)}
+                placeholder="+62 812-3456-7890"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Kota / Domisili
+              </label>
+              <input
+                type="text"
+                value={formData.city || ""}
+                onChange={(e) => updateField("city", e.target.value)}
+                placeholder="Contoh: Padang, Indonesia"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -201,6 +236,33 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
                 value={formData.graduationYear}
                 onChange={(e) => updateField("graduationYear", e.target.value)}
                 placeholder="2026"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                IPK / GPA (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.gpa || ""}
+                onChange={(e) => updateField("gpa", e.target.value)}
+                placeholder="Contoh: 3.75 / 4.00"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Mata Kuliah / Prestasi (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.coursework || ""}
+                onChange={(e) => updateField("coursework", e.target.value)}
+                placeholder="Contoh: Pemrograman Web, Cum Laude"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -283,6 +345,33 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Bahasa &amp; Kefasihan (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.languages || ""}
+                onChange={(e) => updateField("languages", e.target.value)}
+                placeholder="Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Minat &amp; Aktivitas (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.interests || ""}
+                onChange={(e) => updateField("interests", e.target.value)}
+                placeholder="Contoh: Open Source, UI/UX Research"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
         </div>
       )}
 
@@ -308,6 +397,23 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
             <p className="text-[11px] text-slate-500 mt-1">
               Tulis secara bebas. AI kami akan memformatnya menjadi narasi profesional dengan pencapaian terukur.
             </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={formData.leadershipOrg || ""}
+              onChange={(e) => updateField("leadershipOrg", e.target.value)}
+              placeholder="Nama Organisasi / Kepemimpinan (Opsional)"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <input
+              type="text"
+              value={formData.leadershipRole || ""}
+              onChange={(e) => updateField("leadershipRole", e.target.value)}
+              placeholder="Peran di Organisasi (Opsional)"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
 
           {/* Review Box */}

@@ -1,6 +1,6 @@
 # Panduan Praktis Update & Deploy Fly.io (Untuk Gilang)
 
-Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pembaruan kode terbaru (perbaikan auth, penyimpanan CV, ATS `backend-ai`, CRUD lowongan, dan **verifikasi email kustom pasca-registrasi**).
+Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pembaruan kode terbaru (perbaikan auth, penyimpanan CV, pembaruan **Struktur & Format Harvard ATS** di `backend-ai`, perluasan field Harvard CV + penghapusan Login Cepat, CRUD lowongan, dan **verifikasi email kustom pasca-registrasi**).
 
 ---
 
@@ -8,10 +8,10 @@ Dokumen ini berisi daftar ringkas hal yang perlu dicek dan dijalankan setelah pe
 
 | Layanan / Bagian | Perlu Deploy Ulang? | Catatan Penting |
 | :--- | :--- | :--- |
-| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), layanan email HTML kustom bermerek Pasbana (`src/services/emailService.ts` dengan logo `icon.png` + tipografi Poppins/Plus Jakarta Sans), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi CV permanen, dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) otomatis menjalankan `npm ci` → `npm run build` → `npm start`. |
-| **`backend-ai/` (Fly.io)** | **Ya** *(jika belum versi commit `de81de1`)* | Ada pembaruan presisi metrik evaluasi ATS (`backend-ai`). Tidak ada penambahan environment variable baru. |
-| **Database & Auth Supabase** | **Tidak perlu setup/migrasi baru** | Tidak ada perubahan skema Prisma dan tidak memakai SMTP/Email Templates bawaan Supabase Auth. Status pending verifikasi disimpan di tabel `consents` yang sudah ada. *(Opsional: cukup pastikan bucket privat Storage `careermatch-cv-vault` sudah ada jika ingin file PDF/DOCX CV masuk ke Supabase Storage.)* |
-| **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + pintas Buka Gmail/Outlook/Yahoo, dan auto-download PDF Harvard). |
+| **`backend-api/` (Fly.io)** | **Ya (Wajib)** | Ada dependensi baru (`nodemailer`), layanan email HTML kustom bermerek Pasbana (`src/services/emailService.ts`), endpoint `GET /api/auth/verify-email` & `POST /api/auth/resend-verification`, sinkronisasi field lengkap Harvard (`contactPhone`, `city`, `gpa`, `coursework`, `languages`, `interests`, `leadership`), dan CRUD lowongan employer. [`Dockerfile`](../backend-api/Dockerfile) sudah memuat build-time `ARG DATABASE_URL` untuk `prisma generate`. |
+| **`backend-ai/` (Fly.io)** | **Ya (Wajib)** | Ada pengecekan baru **Struktur & Format Harvard ATS** (`UNSTRUCTURED_NO_BULLETS`, `NO_SECTION_HEADINGS`, `FIRST_PERSON_PRONOUNS`, `MISSING_GRADUATION_YEAR`, `MISSING_LEADERSHIP_SECTION`) dan ekstraksi `contactPhone`, `gpa`, `languages`, serta link portofolio di `profile/extractor.py`. Tidak ada penambahan environment variable baru. |
+| **Database & Auth Supabase** | **Tidak perlu setup/migrasi baru** | Tidak ada perubahan skema Prisma dan tidak memakai SMTP/Email Templates bawaan Supabase Auth. Status pending verifikasi disimpan di tabel `consents`, dan field tambahan Harvard tersimpan rapi di kolom JSONB (`skills`, `education`, `portfolioProjects`) serta kolom `languages` yang sudah ada. |
+| **Frontend (`frontend/`)** | **Otomatis lewat Git** | Mengikuti build Vercel dari branch `main` (redirect `/register` → `/login`, popup cek email + Buka Gmail, penghapusan tombol Login Cepat, form kuesioner & Edit Data Harvard lengkap, serta ekspor PDF Harvard A4 yang identik dengan pratinjau). |
 
 ---
 
@@ -64,7 +64,7 @@ cd backend-api
 fly deploy
 ```
 
-Jika `backend-ai/` juga belum di-deploy sejak commit `de81de1`, jalankan juga dari folder `backend-ai/`:
+Lanjutkan juga deploy ulang `backend-ai/` agar pengecekan Struktur & Format Harvard ATS terbaru aktif:
 
 ```bash
 cd ../backend-ai

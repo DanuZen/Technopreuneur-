@@ -60,10 +60,14 @@ router.put("/", authenticateJWT, async (req: AuthenticatedRequest, res: Response
     fullName: body.fullName ?? current.fullName,
     headline: body.headline ?? current.headline,
     contactEmail: body.contactEmail ?? current.contactEmail,
+    contactPhone:
+      body.contactPhone !== undefined ? body.contactPhone : current.contactPhone,
     city: body.city ?? current.city,
     seniorityLevel: body.seniorityLevel ?? current.seniorityLevel,
     summary: body.summary ?? current.summary,
     skills: body.skills ?? current.skills,
+    languages: body.languages !== undefined ? body.languages : current.languages,
+    interests: body.interests !== undefined ? body.interests : current.interests,
     experiences: body.experiences ?? current.experiences,
     education: body.education ?? current.education,
     portfolioProjects:

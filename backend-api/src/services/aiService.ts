@@ -162,6 +162,8 @@ function extractProfileFromText(
 
   const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const detectedEmail = emailMatch ? emailMatch[0] : fallbackEmail;
+  const phoneMatch = text.match(/(?:\+\d{1,3}[\s.-]?|0)\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,5}/);
+  const detectedPhone = phoneMatch ? phoneMatch[0].trim() : undefined;
 
   const firstHeadingCandidate =
     lines.find(
@@ -202,6 +204,7 @@ function extractProfileFromText(
         ? `Kandidat ${technical.slice(0, 2).join(" & ")}`
         : "Kandidat Profesional Muda",
     contactEmail: detectedEmail,
+    ...(detectedPhone ? { contactPhone: detectedPhone } : {}),
     city: "Indonesia",
     seniorityLevel: "Junior / Fresh Graduate",
     summary:
@@ -265,6 +268,7 @@ function mapAnalyzeResponseToResult(
         fullName: aiProfile.fullName || fallbackProfile.fullName,
         headline: aiProfile.headline || fallbackProfile.headline,
         contactEmail: aiProfile.contactEmail || fallbackProfile.contactEmail,
+        contactPhone: aiProfile.contactPhone || fallbackProfile.contactPhone,
         city: aiProfile.city || fallbackProfile.city,
         seniorityLevel: aiProfile.seniorityLevel || fallbackProfile.seniorityLevel,
         summary: aiProfile.summary || fallbackProfile.summary,
@@ -282,6 +286,10 @@ function mapAnalyzeResponseToResult(
               ? aiProfile.skills.tools
               : fallbackProfile.skills.tools,
         },
+        languages:
+          aiProfile.languages && aiProfile.languages.length > 0
+            ? aiProfile.languages
+            : undefined,
         experiences:
           aiProfile.experiences && aiProfile.experiences.length > 0
             ? aiProfile.experiences
@@ -363,6 +371,16 @@ function mapAnalyzeResponseToResult(
       "Hapus elemen gambar/grafik atau ikon visual skill bar karena mesin ATS tidak dapat mengekstrak teks di dalam gambar.",
     DECORATIVE_SYMBOLS:
       "Ganti simbol dekoratif (★, ●, ▪, ✓) dengan bullet teks standar (- atau •) agar karakter terbaca bersih oleh parser ATS.",
+    UNSTRUCTURED_NO_BULLETS:
+      "Ubah paragraf deskripsi pengalaman menjadi 3–5 poin bullet standar (- atau •) yang ringkas dan mudah dipindai mesin ATS.",
+    NO_SECTION_HEADINGS:
+      "Gunakan heading seksi standar Harvard ATS secara terpisah (Education / Pendidikan, Experience / Pengalaman Kerja, Leadership & Activities, Skills & Interests).",
+    FIRST_PERSON_PRONOUNS:
+      "Hilangkan kata ganti orang pertama ('saya', 'aku', 'I'); tulis poin pencapaian langsung sebagai frasa kata kerja aksi.",
+    MISSING_GRADUATION_YEAR:
+      "Tambahkan tahun kelulusan atau estimasi tahun lulus pada riwayat pendidikan Anda sesuai format Harvard.",
+    MISSING_LEADERSHIP_SECTION:
+      "Tambahkan bagian Leadership & Activities (pengalaman organisasi, kepanitiaan, atau proyek mandiri) serta tautan portofolio/LinkedIn.",
     EMAIL_MISSING:
       "Cantumkan alamat email aktif di bagian paling atas badan dokumen (bukan hanya di Header/Footer Word).",
     CONTACT_IN_HEADER_FOOTER:

@@ -9,10 +9,21 @@ export interface HarvardExperienceEntry {
   bullets: string[];
 }
 
+export interface HarvardLeadershipEntry {
+  organization: string;
+  location: string;
+  roleTitle: string;
+  period: string;
+  bullets: string[];
+}
+
 export function cleanInstitutionName(raw: string): string {
   if (!raw) return "Perguruan Tinggi";
-  const firstPart = raw.split(/[.(;]/)[0]?.trim();
-  return firstPart && firstPart.length >= 4 ? firstPart : raw.trim();
+  const cleaned = raw
+    .split(/[\r\n;]/)[0]
+    ?.replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+  return cleaned && cleaned.length >= 3 ? cleaned : raw.trim();
 }
 
 export function formatDegreeAndField(
@@ -21,13 +32,25 @@ export function formatDegreeAndField(
   headline?: string
 ): string {
   const deg = (degreeRaw || "Sarjana (S1)").trim();
+  const degUpper = deg.toUpperCase();
   const degFormatted =
-    deg.toUpperCase() === "SARJANA" || deg.toUpperCase() === "S1"
+    degUpper === "SARJANA" || degUpper === "S1"
       ? "Sarjana (S1)"
+      : degUpper === "D3"
+      ? "Diploma III (D3)"
+      : degUpper === "D4"
+      ? "Sarjana Terapan (D4)"
+      : degUpper === "S2"
+      ? "Magister (S2)"
       : deg;
 
   const cleanField = (fieldRaw || "").trim();
-  if (!cleanField || cleanField.toLowerCase() === "bidang studi terkait") {
+  const isGenericField =
+    !cleanField ||
+    cleanField.toLowerCase() === "bidang studi terkait" ||
+    cleanField.toLowerCase() === "bidang terkait";
+
+  if (isGenericField) {
     const hl = (headline || "").toLowerCase();
     if (
       hl.includes("flutter") ||
@@ -48,31 +71,57 @@ export function formatDegreeAndField(
   return `${degFormatted}, ${cleanField}`;
 }
 
+export function splitExperienceBullets(description: string): string[] {
+  const normalized = (description || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/[•▪◦]/g, "\n")
+    .replace(/(?:^|\n)\s*\d+[.)]\s+/g, "\n")
+    .trim();
+
+  if (!normalized) return [];
+
+  const chunks = normalized
+    .split(/\n+/)
+    .flatMap((line) => line.split(/(?<=[a-z0-9)%]\.)\s+(?=[A-Z])/))
+    .map((s) => s.replace(/^[-*•\s]+/, "").trim())
+    .filter((s) => s.length > 4);
+
+  return chunks;
+}
+
+export function getHarvardContactItems(profile: CVProfileData): string[] {
+  const city = (profile.city || "Indonesia").trim();
+  const email = (profile.contactEmail || "").trim();
+  const phone = (profile.contactPhone || "").trim();
+  const headline = (profile.headline || "").trim();
+  const portfolioLink = (profile.portfolioProjects?.[0]?.link || "").trim();
+
+  return [city, email, phone, headline, portfolioLink].filter(Boolean);
+}
+
 export function buildHarvardExperiences(
   profile: CVProfileData
 ): HarvardExperienceEntry[] {
   const rawList = profile.experiences || [];
   const headline = profile.headline || "Software & Product Engineer";
+  const defaultLocation = (profile.city || "Indonesia").trim();
 
   const isLegacySkillBullets =
     rawList.length > 0 &&
-    rawList.every(
-      (e) =>
-        e.title.startsWith("Pencapaian & Pengalaman #") ||
-        e.organization === "Riwayat Pengalaman Kandidat" ||
-        /^(Bahasa & Framework|Backend & Database|Desain & UI\/UX):/i.test(
-          e.description.trim()
-        )
+    rawList.every((e) =>
+      /^(Bahasa & Framework|Backend & Database|Desain & UI\/UX):/i.test(
+        (e.description || "").trim()
+      )
     );
 
-  if (isLegacySkillBullets) {
+  if (rawList.length === 0 || isLegacySkillBullets) {
     const tech = profile.skills?.technical || [];
     const topTech =
       tech.slice(0, 5).join(", ") || "React, Next.js, TypeScript, Flutter";
     return [
       {
         organization: "Pengembangan Produk & Aplikasi Digital",
-        location: "Indonesia",
+        location: defaultLocation,
         roleTitle: headline,
         period: "2024 - Sekarang",
         bullets: [
@@ -83,7 +132,7 @@ export function buildHarvardExperiences(
       },
       {
         organization: "Proyek Kolaborasi & Riset Teknologi Kampus",
-        location: "Padang, Indonesia",
+        location: defaultLocation,
         roleTitle: "Fullstack & UI/UX Developer",
         period: "2023 - 2024",
         bullets: [
@@ -95,43 +144,42 @@ export function buildHarvardExperiences(
   }
 
   return rawList.map((exp, idx) => {
-    const isPlaceholderTitle = exp.title.startsWith("Pencapaian & Pengalaman #");
+    const isPlaceholderTitle =
+      !exp.title || exp.title.startsWith("Pencapaian & Pengalaman #");
     const isPlaceholderOrg =
+      !exp.organization ||
       exp.organization === "Riwayat Pengalaman Kandidat" ||
-      exp.organization === "Riwayat Kandidat";
+      exp.organization === "Riwayat Kandidat" ||
+      exp.organization === "Riwayat CV Kandidat";
 
     const roleTitle = isPlaceholderTitle
       ? idx === 0
         ? headline
-        : `Project Contributor & ${headline}`
-      : exp.title;
+        : `Kontributor Proyek & ${headline}`
+      : exp.title.trim();
 
     const organization = isPlaceholderOrg
-      ? "Proyek Pengembangan & Implementasi Sistem"
-      : exp.organization;
+      ? "Proyek Pengembangan & Implementasi"
+      : exp.organization.trim();
 
     const period =
       !exp.period || exp.period.toLowerCase() === "terbaru"
         ? idx === 0
           ? "2024 - Sekarang"
           : "2023 - 2024"
-        : exp.period;
+        : exp.period.trim();
 
-    const rawSentences = (exp.description || "")
-      .split(/(?:\r?\n|•|(?<=\.)\s+)/)
-      .map((s) => s.replace(/^[-*•\s]+/, "").trim())
-      .filter((s) => s.length > 4);
-
+    const parsedBullets = splitExperienceBullets(exp.description || "");
     const bullets =
-      rawSentences.length > 0
-        ? rawSentences
+      parsedBullets.length > 0
+        ? parsedBullets
         : [
             "Melaksanakan pengembangan solusi teknis dan kolaborasi tim secara terukur sesuai standar kebutuhan organisasi.",
           ];
 
     return {
       organization,
-      location: "Indonesia",
+      location: defaultLocation,
       roleTitle,
       period,
       bullets,
@@ -139,17 +187,60 @@ export function buildHarvardExperiences(
   });
 }
 
+export function buildHarvardLeadership(
+  profile: CVProfileData
+): HarvardLeadershipEntry {
+  const project = profile.portfolioProjects?.[0];
+  const defaultLocation = (profile.city || "Indonesia").trim();
+  const projectName =
+    project?.name?.trim() || "Pengembangan Portofolio & Proyek Mandiri";
+  const rawDesc = (project?.description || "").trim();
+  const isPlaceholderDesc =
+    !rawDesc || rawDesc.toLowerCase() === "tautan portofolio kandidat";
+
+  const bullets: string[] = [];
+  if (!isPlaceholderDesc) {
+    bullets.push(...splitExperienceBullets(rawDesc));
+  } else {
+    bullets.push(
+      "Membangun dan mendokumentasikan portofolio karya secara terstruktur dengan standar kualitas profesional serta kesiapan implementasi."
+    );
+  }
+
+  if (project?.link?.trim()) {
+    bullets.push(`Tautan Portofolio: ${project.link.trim()}`);
+  }
+
+  if (profile.skills?.soft && profile.skills.soft.length > 0) {
+    bullets.push(
+      `Menerapkan kompetensi ${profile.skills.soft.join(", ")} dalam kolaborasi tim maupun penyelesaian proyek lintas fungsi.`
+    );
+  }
+
+  return {
+    organization: projectName,
+    location: defaultLocation,
+    roleTitle:
+      project?.role?.trim() ||
+      profile.headline?.trim() ||
+      "Kontributor & Pengembang Mandiri",
+    period: project?.period?.trim() || "Aktif",
+    bullets,
+  };
+}
+
 function sanitizePdfText(str: string): string {
-  return str
+  return (str || "")
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
-    .replace(/•/g, "-")
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
+    .replace(/\u2022/g, "•")
+    .replace(/[^\x20-\x7E\xA0-\xFF\u2022]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-/** Generates a searchable 1-column Harvard ATS A4 PDF and immediately triggers browser download. */
+/** Generates a searchable 1-column Harvard ATS A4 PDF matching AtsCvPreview and triggers browser download. */
 export function downloadHarvardCvPdf(profile: CVProfileData): string {
   const doc = new jsPDF({
     orientation: "portrait",
@@ -159,29 +250,31 @@ export function downloadHarvardCvPdf(profile: CVProfileData): string {
 
   const pageWidth = 210;
   const pageHeight = 297;
-  const marginX = 16;
+  const marginX = 15;
+  const bottomLimit = pageHeight - 15;
   const contentWidth = pageWidth - marginX * 2;
-  let y = 18;
+  let y = 16.5;
 
   const ensureSpace = (neededMm: number) => {
-    if (y + neededMm > pageHeight - 15) {
+    if (y + neededMm > bottomLimit) {
       doc.addPage();
-      y = 18;
+      y = 16.5;
     }
   };
 
   const drawSectionHeading = (title: string) => {
-    ensureSpace(12);
-    y += 3;
+    // Keep section heading paired with at least the first lines of its content
+    ensureSpace(22);
+    y += 3.2;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(title.toUpperCase(), marginX, y);
-    y += 1.5;
+    doc.text(sanitizePdfText(title).toUpperCase(), marginX, y);
+    y += 1.6;
     doc.setDrawColor(100, 116, 139);
     doc.setLineWidth(0.35);
     doc.line(marginX, y, pageWidth - marginX, y);
-    y += 4.5;
+    y += 4.2;
   };
 
   const drawRowBetween = (
@@ -190,103 +283,221 @@ export function downloadHarvardCvPdf(profile: CVProfileData): string {
     style: "bold" | "italic" | "normal",
     fontSize = 9.5
   ) => {
-    ensureSpace(6);
-    doc.setFont("helvetica", style);
-    doc.setFontSize(fontSize);
-    doc.setTextColor(15, 23, 42);
     const cleanLeft = sanitizePdfText(leftText);
     const cleanRight = sanitizePdfText(rightText);
-    const rightWidth = cleanRight ? doc.getTextWidth(cleanRight) + 4 : 0;
-    const maxLeftWidth = Math.max(40, contentWidth - rightWidth);
+
+    // Measure right text with the exact font it will be drawn in
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(Math.min(fontSize, 9));
+    const rightWidth = cleanRight ? doc.getTextWidth(cleanRight) + 6 : 0;
+
+    doc.setFont("helvetica", style);
+    doc.setFontSize(fontSize);
+    const maxLeftWidth = Math.max(55, contentWidth - rightWidth);
     const wrappedLeft = doc.splitTextToSize(cleanLeft, maxLeftWidth) as string[];
+    const lineH = fontSize >= 9.5 ? 4.3 : 4.0;
+
+    ensureSpace(Math.max(1, wrappedLeft.length) * lineH + 1);
+    doc.setTextColor(15, 23, 42);
     doc.text(wrappedLeft, marginX, y);
+
     if (cleanRight) {
       doc.setFont("helvetica", "normal");
+      doc.setFontSize(Math.min(fontSize, 9));
+      doc.setTextColor(51, 65, 85);
       doc.text(cleanRight, pageWidth - marginX, y, { align: "right" });
     }
-    y += Math.max(1, wrappedLeft.length) * 4.3;
+
+    y += Math.max(1, wrappedLeft.length) * lineH;
   };
 
   const drawBullet = (text: string) => {
     const clean = sanitizePdfText(text);
     if (!clean) return;
+    const bulletIndent = 4.6;
+    const lineH = 4.0;
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+    doc.setFontSize(8.8);
     doc.setTextColor(30, 41, 59);
-    const lines = doc.splitTextToSize(clean, contentWidth - 6) as string[];
-    ensureSpace(lines.length * 4.1 + 1);
-    doc.text("-", marginX + 1.5, y);
-    doc.text(lines, marginX + 5.5, y);
-    y += lines.length * 4.1 + 0.8;
+    const lines = doc.splitTextToSize(
+      clean,
+      contentWidth - bulletIndent
+    ) as string[];
+    ensureSpace(lines.length * lineH + 1.2);
+    doc.text("\u2022", marginX + 1.4, y);
+    doc.text(lines, marginX + bulletIndent, y);
+    y += lines.length * lineH + 0.9;
   };
 
-  // 1. Header
+  const drawLabeledParagraph = (
+    label: string,
+    value: string,
+    fontSize = 8.9
+  ) => {
+    const cleanLabel = sanitizePdfText(label);
+    const cleanValue = sanitizePdfText(value);
+    if (!cleanLabel && !cleanValue) return;
+
+    const lineH = 4.1;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(fontSize);
+    const labelWithSpace = `${cleanLabel} `;
+    const labelWidth = doc.getTextWidth(labelWithSpace);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(fontSize);
+
+    const firstLineMaxWidth = Math.max(30, contentWidth - labelWidth);
+    const words = cleanValue.split(" ").filter(Boolean);
+    const firstLineWords: string[] = [];
+    let restStartIdx = words.length;
+
+    for (let i = 0; i < words.length; i += 1) {
+      const candidate = [...firstLineWords, words[i]].join(" ");
+      if (doc.getTextWidth(candidate) <= firstLineMaxWidth) {
+        firstLineWords.push(words[i]);
+      } else {
+        restStartIdx = i;
+        break;
+      }
+    }
+
+    // If even the first word didn't fit next to label, fall back to standard split
+    const firstLineText = firstLineWords.join(" ");
+    const remainingText = words.slice(restStartIdx).join(" ");
+    const overflowLines = remainingText
+      ? (doc.splitTextToSize(remainingText, contentWidth) as string[])
+      : [];
+
+    const totalLines = 1 + overflowLines.length;
+    ensureSpace(totalLines * lineH + 1.2);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(fontSize);
+    doc.setTextColor(15, 23, 42);
+    doc.text(labelWithSpace, marginX, y);
+
+    if (firstLineText) {
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(30, 41, 59);
+      doc.text(firstLineText, marginX + labelWidth, y);
+    }
+
+    y += lineH;
+
+    if (overflowLines.length > 0) {
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(30, 41, 59);
+      doc.text(overflowLines, marginX, y);
+      y += overflowLines.length * lineH;
+    }
+
+    y += 0.9;
+  };
+
+  // 1. Header: Name & Packed Centered Contact Lines (no dangling separators)
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
+  doc.setFontSize(15.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(
+  const nameLines = doc.splitTextToSize(
     sanitizePdfText(profile.fullName || "Kandidat Pasbana").toUpperCase(),
-    pageWidth / 2,
-    y,
-    { align: "center" }
-  );
-  y += 5.5;
-
-  const contactParts = [
-    "Indonesia",
-    profile.contactEmail || "",
-    profile.headline || "",
-    profile.portfolioProjects?.[0]?.link || "",
-  ]
-    .map((p) => sanitizePdfText(p))
-    .filter(Boolean);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(51, 65, 85);
-  const contactLines = doc.splitTextToSize(
-    contactParts.join("  |  "),
     contentWidth
   ) as string[];
-  doc.text(contactLines, pageWidth / 2, y, { align: "center" });
-  y += contactLines.length * 4 + 1.5;
+  doc.text(nameLines, pageWidth / 2, y, { align: "center" });
+  y += nameLines.length * 5.6;
 
+  const contactItems = getHarvardContactItems(profile).map((item) =>
+    sanitizePdfText(item)
+  );
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.8);
+  doc.setTextColor(51, 65, 85);
+
+  const separator = "  \u2022  ";
+  const packedContactLines: string[] = [];
+  let currentLineItems: string[] = [];
+
+  for (const item of contactItems) {
+    const candidate = [...currentLineItems, item].join(separator);
+    if (
+      currentLineItems.length > 0 &&
+      doc.getTextWidth(candidate) > contentWidth - 4
+    ) {
+      packedContactLines.push(currentLineItems.join(separator));
+      currentLineItems = [item];
+    } else {
+      currentLineItems.push(item);
+    }
+  }
+  if (currentLineItems.length > 0) {
+    packedContactLines.push(currentLineItems.join(separator));
+  }
+
+  for (const line of packedContactLines) {
+    if (doc.getTextWidth(line) > contentWidth) {
+      const broken = doc.splitTextToSize(line, contentWidth) as string[];
+      doc.text(broken, pageWidth / 2, y, { align: "center" });
+      y += broken.length * 3.9;
+    } else {
+      doc.text(line, pageWidth / 2, y, { align: "center" });
+      y += 3.9;
+    }
+  }
+
+  y += 1.2;
   doc.setDrawColor(15, 23, 42);
   doc.setLineWidth(0.5);
   doc.line(marginX, y, pageWidth - marginX, y);
-  y += 3;
+  y += 2.2;
 
   // 2. Education
+  const defaultLocation = sanitizePdfText(profile.city || "Indonesia");
   const educationList =
     profile.education && profile.education.length > 0
       ? profile.education
       : [
           {
-            institution: "Universitas Negeri Padang",
+            institution: "Perguruan Tinggi / Institusi Pendidikan",
             degree: "Sarjana (S1)",
-            field: "Teknik Informatika",
+            field: "Teknologi Informasi",
             graduationYear: "2026",
           },
         ];
 
   drawSectionHeading("Education");
   educationList.forEach((edu, idx) => {
-    drawRowBetween(cleanInstitutionName(edu.institution), "Indonesia", "bold", 9.5);
+    ensureSpace(14);
     drawRowBetween(
-      formatDegreeAndField(edu.degree, edu.field, profile.headline),
+      cleanInstitutionName(edu.institution),
+      defaultLocation,
+      "bold",
+      9.5
+    );
+    const degreeLabel = formatDegreeAndField(
+      edu.degree,
+      edu.field,
+      profile.headline
+    );
+    const gpaSuffix = edu.gpa?.trim() ? `. IPK ${edu.gpa.trim()}` : "";
+    drawRowBetween(
+      `${degreeLabel}${gpaSuffix}`,
       `Lulus ${edu.graduationYear || "2026"}`,
       "italic",
       9
     );
+    if (edu.coursework?.trim()) {
+      y += 0.4;
+      drawLabeledParagraph(
+        "Relevant Coursework / Honors:",
+        edu.coursework.trim(),
+        8.8
+      );
+    }
     if (idx === 0 && profile.summary) {
-      const sumText = sanitizePdfText(`Fokus & Kualifikasi: ${profile.summary}`);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(51, 65, 85);
-      const sumLines = doc.splitTextToSize(sumText, contentWidth) as string[];
-      ensureSpace(sumLines.length * 4.1 + 1);
-      doc.text(sumLines, marginX, y);
-      y += sumLines.length * 4.1 + 1.5;
+      y += 0.4;
+      drawLabeledParagraph("Fokus & Kualifikasi:", profile.summary, 8.8);
+    } else if (!edu.coursework?.trim()) {
+      y += 1.0;
     }
   });
 
@@ -295,66 +506,54 @@ export function downloadHarvardCvPdf(profile: CVProfileData): string {
   if (harvardExperiences.length > 0) {
     drawSectionHeading("Experience");
     harvardExperiences.forEach((exp) => {
+      ensureSpace(15);
       drawRowBetween(exp.organization, exp.location, "bold", 9.5);
       drawRowBetween(exp.roleTitle, exp.period, "italic", 9);
+      y += 0.6;
       exp.bullets.forEach((b) => drawBullet(b));
-      y += 1.5;
+      y += 1.4;
     });
   }
 
   // 4. Leadership & Activities
-  const portfolioLink = profile.portfolioProjects?.[0]?.link;
+  const leadership = buildHarvardLeadership(profile);
   drawSectionHeading("Leadership & Activities");
-  drawRowBetween(
-    profile.portfolioProjects?.[0]?.name ||
-      "Pengembangan Portofolio & Komunitas Teknologi",
-    portfolioLink || "Indonesia",
-    "bold",
-    9.5
-  );
-  drawRowBetween(
-    profile.headline || "Kontributor Teknis & Pengembang Mandiri",
-    "Aktif",
-    "italic",
-    9
-  );
-  drawBullet(
-    "Membangun dan mendokumentasikan proyek perangkat lunak dengan standar kode bersih (clean architecture) serta kesiapan produksi."
-  );
-  if (profile.skills?.soft && profile.skills.soft.length > 0) {
-    drawBullet(
-      `Aktif menerapkan kompetensi ${profile.skills.soft.join(", ")} dalam penyelesaian proyek tim maupun kolaborasi lintas fungsi.`
-    );
-  }
+  ensureSpace(15);
+  drawRowBetween(leadership.organization, leadership.location, "bold", 9.5);
+  drawRowBetween(leadership.roleTitle, leadership.period, "italic", 9);
+  y += 0.6;
+  leadership.bullets.forEach((b) => drawBullet(b));
+  y += 1.0;
 
   // 5. Skills & Interests
   if (profile.skills) {
     drawSectionHeading("Skills & Interests");
+    const languageLine =
+      profile.languages && profile.languages.length > 0
+        ? profile.languages.join(", ")
+        : "Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)";
+    const combinedInterests = [
+      ...(profile.interests || []),
+      ...(profile.skills.soft || []),
+    ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+
     const skillRows: Array<[string, string]> = [
       ["Technical:", profile.skills.technical?.join(", ") || "-"],
       ...(profile.skills.tools && profile.skills.tools.length > 0
-        ? ([["Tools & Software:", profile.skills.tools.join(", ")]] as Array<[string, string]>)
-        : []),
-      ["Language:", "Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)"],
-      ...(profile.skills.soft && profile.skills.soft.length > 0
         ? ([
-            [
-              "Competencies & Interests:",
-              profile.skills.soft.join(", "),
-            ],
+            ["Tools & Software:", profile.skills.tools.join(", ")],
+          ] as Array<[string, string]>)
+        : []),
+      ["Language:", languageLine],
+      ...(combinedInterests.length > 0
+        ? ([
+            ["Interests & Competencies:", combinedInterests.join(", ")],
           ] as Array<[string, string]>)
         : []),
     ];
 
     skillRows.forEach(([label, val]) => {
-      const fullLine = sanitizePdfText(`${label} ${val}`);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(30, 41, 59);
-      const lines = doc.splitTextToSize(fullLine, contentWidth) as string[];
-      ensureSpace(lines.length * 4.1 + 1);
-      doc.text(lines, marginX, y);
-      y += lines.length * 4.1 + 0.8;
+      drawLabeledParagraph(label, val, 8.9);
     });
   }
 

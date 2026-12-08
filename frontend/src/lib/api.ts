@@ -360,6 +360,8 @@ class ApiClient {
           fullName: data.fullName || "Kandidat Pasbana",
           headline: data.targetRole || "Fresh Graduate",
           contactEmail: data.email,
+          contactPhone: data.phone || undefined,
+          city: data.city || "Indonesia",
           summary: `Lulusan ${data.educationLevel} jurusan ${data.major || "Teknologi"} dari ${data.institution || "Perguruan Tinggi"}, dengan spesialisasi pada posisi ${data.targetRole || "bidang terkait"}. Berkomitmen menerapkan keahlian teknis untuk memberikan dampak nyata pada perusahaan.`,
           education: [
             {
@@ -367,13 +369,23 @@ class ApiClient {
               degree: data.educationLevel || "S1",
               field: data.major || "Teknologi Informasi",
               graduationYear: data.graduationYear || "2026",
+              ...(data.gpa ? { gpa: data.gpa } : {}),
+              ...(data.coursework ? { coursework: data.coursework } : {}),
             },
           ],
           skills: {
             technical: techSkills.length > 0 ? techSkills : ["TypeScript", "React", "Tailwind CSS"],
             soft: softSkills.length > 0 ? softSkills : ["Kolaborasi Tim", "Problem Solving"],
-            tools: ["Git", "GitHub"],
+            tools: data.toolsSkills
+              ? data.toolsSkills.split(",").map((s) => s.trim()).filter(Boolean)
+              : ["Git", "GitHub"],
           },
+          languages: data.languages
+            ? data.languages.split(",").map((s) => s.trim()).filter(Boolean)
+            : undefined,
+          interests: data.interests
+            ? data.interests.split(",").map((s) => s.trim()).filter(Boolean)
+            : undefined,
           experiences: [
             {
               title: `Proyek Utama: ${data.targetRole || "Penerapan Solusi"}`,
@@ -382,15 +394,18 @@ class ApiClient {
               description: data.experienceSummary || "Mengerjakan proyek pengembangan dan implementasi sistem dengan efektivitas kerja tim yang solid.",
             },
           ],
-          portfolioProjects: data.portfolioLink
-            ? [
-                {
-                  name: "Portofolio Utama",
-                  description: "Tautan portofolio dan repositori proyek",
-                  link: data.portfolioLink,
-                },
-              ]
-            : undefined,
+          portfolioProjects:
+            data.portfolioLink || data.leadershipOrg || data.leadershipDesc
+              ? [
+                  {
+                    name: data.leadershipOrg || "Portofolio & Aktivitas Utama",
+                    description: data.leadershipDesc || "Tautan portofolio dan repositori proyek",
+                    link: data.portfolioLink,
+                    role: data.leadershipRole || undefined,
+                    period: "Aktif",
+                  },
+                ]
+              : undefined,
         },
       };
       this.saveAnalysis(mockResult);

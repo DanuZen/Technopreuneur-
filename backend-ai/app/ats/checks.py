@@ -10,7 +10,7 @@ MAX_WORDS_ACCEPTABLE = 1200
 MAX_PAGES_ACCEPTABLE = 2
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-PHONE_RE = re.compile(r"(\+62|62|0)[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}")
+PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?|0)\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,5}")
 DECORATIVE_SYMBOLS_RE = re.compile(r"[★☆●■▪►✓✔◆◇]")
 
 

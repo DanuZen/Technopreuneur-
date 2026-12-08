@@ -34,9 +34,23 @@ export function EditCvDataModal({
   const [fullName, setFullName] = useState(profile.fullName || "");
   const [headline, setHeadline] = useState(profile.headline || "");
   const [contactEmail, setContactEmail] = useState(profile.contactEmail || "");
+  const [contactPhone, setContactPhone] = useState(profile.contactPhone || "");
+  const [city, setCity] = useState(profile.city || "Indonesia");
   const [summary, setSummary] = useState(profile.summary || "");
   const [portfolioLink, setPortfolioLink] = useState(
     profile.portfolioProjects?.[0]?.link || ""
+  );
+  const [leadershipName, setLeadershipName] = useState(
+    profile.portfolioProjects?.[0]?.name || ""
+  );
+  const [leadershipRole, setLeadershipRole] = useState(
+    profile.portfolioProjects?.[0]?.role || ""
+  );
+  const [leadershipPeriod, setLeadershipPeriod] = useState(
+    profile.portfolioProjects?.[0]?.period || "Aktif"
+  );
+  const [leadershipDesc, setLeadershipDesc] = useState(
+    profile.portfolioProjects?.[0]?.description || ""
   );
 
   const [techText, setTechText] = useState(
@@ -47,6 +61,12 @@ export function EditCvDataModal({
   );
   const [toolsText, setToolsText] = useState(
     (profile.skills?.tools || []).join(", ")
+  );
+  const [languagesText, setLanguagesText] = useState(
+    (profile.languages || []).join(", ")
+  );
+  const [interestsText, setInterestsText] = useState(
+    (profile.interests || []).join(", ")
   );
 
   const [experiences, setExperiences] = useState(
@@ -74,31 +94,41 @@ export function EditCvDataModal({
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedLink = portfolioLink.trim();
+    const cleanOrg = leadershipName.trim();
+    const cleanDesc = leadershipDesc.trim();
+    const hasLeadership = Boolean(cleanedLink || cleanOrg || cleanDesc);
+    const parsedLanguages = parseCsv(languagesText);
+    const parsedInterests = parseCsv(interestsText);
+
     const updated: CVProfileData = {
       ...profile,
       fullName: fullName.trim() || profile.fullName,
       headline: headline.trim(),
       contactEmail: contactEmail.trim(),
+      contactPhone: contactPhone.trim() || undefined,
+      city: city.trim() || "Indonesia",
       summary: summary.trim(),
       skills: {
         technical: parseCsv(techText),
         soft: parseCsv(softText),
         tools: parseCsv(toolsText),
       },
+      languages: parsedLanguages.length > 0 ? parsedLanguages : undefined,
+      interests: parsedInterests.length > 0 ? parsedInterests : undefined,
       experiences: experiences.filter(
         (ex) => ex.title.trim() || ex.description.trim()
       ),
       education: education.filter(
         (ed) => ed.institution.trim() || ed.degree.trim()
       ),
-      portfolioProjects: cleanedLink
+      portfolioProjects: hasLeadership
         ? [
             {
-              name: profile.portfolioProjects?.[0]?.name || "Portofolio Utama",
-              description:
-                profile.portfolioProjects?.[0]?.description ||
-                "Tautan portofolio kandidat",
-              link: cleanedLink,
+              name: cleanOrg || "Portofolio & Aktivitas Utama",
+              description: cleanDesc || "Tautan portofolio kandidat",
+              ...(cleanedLink ? { link: cleanedLink } : {}),
+              ...(leadershipRole.trim() ? { role: leadershipRole.trim() } : {}),
+              period: leadershipPeriod.trim() || "Aktif",
             },
           ]
         : undefined,
@@ -215,6 +245,30 @@ export function EditCvDataModal({
                 </div>
                 <div>
                   <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                    Nomor Telepon / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    placeholder="+62 812-3456-7890"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                    Domisili / Kota
+                  </label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Padang, Indonesia"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
                     Tautan Portofolio / LinkedIn
                   </label>
                   <input
@@ -272,7 +326,7 @@ export function EditCvDataModal({
               </div>
               <div>
                 <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
-                  Tools / Software
+                  Tools / Software / Laboratory
                 </label>
                 <textarea
                   rows={2}
@@ -281,6 +335,32 @@ export function EditCvDataModal({
                   placeholder="Git, GitHub, Figma, Docker"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56] resize-none"
                 />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                    Bahasa &amp; Kefasihan (Language)
+                  </label>
+                  <input
+                    type="text"
+                    value={languagesText}
+                    onChange={(e) => setLanguagesText(e.target.value)}
+                    placeholder="Bahasa Indonesia (Fasih), Bahasa Inggris (Profesional)"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] mb-1">
+                    Minat &amp; Ketertarikan (Interests)
+                  </label>
+                  <input
+                    type="text"
+                    value={interestsText}
+                    onChange={(e) => setInterestsText(e.target.value)}
+                    placeholder="Open Source, UI/UX Research, Badminton"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -379,6 +459,42 @@ export function EditCvDataModal({
                   />
                 </div>
               ))}
+
+              <div className="p-3.5 rounded-2xl bg-[#f4f7fb] border border-slate-200 space-y-2.5">
+                <span className="text-[11px] font-extrabold text-[#0f2c56] uppercase tracking-wider block">
+                  Leadership &amp; Activities (Organisasi / Portofolio Utama)
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    value={leadershipName}
+                    onChange={(e) => setLeadershipName(e.target.value)}
+                    placeholder="Organisasi / Nama Proyek"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
+                  />
+                  <input
+                    type="text"
+                    value={leadershipRole}
+                    onChange={(e) => setLeadershipRole(e.target.value)}
+                    placeholder="Peran / Jabatan"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
+                  />
+                  <input
+                    type="text"
+                    value={leadershipPeriod}
+                    onChange={(e) => setLeadershipPeriod(e.target.value)}
+                    placeholder="Periode (mis. Aktif / 2024 - 2025)"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={leadershipDesc}
+                  onChange={(e) => setLeadershipDesc(e.target.value)}
+                  placeholder="Uraikan kegiatan kepemimpinan, organisasi, atau proyek portofolio"
+                  className="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0f2c56] resize-none"
+                />
+              </div>
             </div>
           )}
 
@@ -471,6 +587,28 @@ export function EditCvDataModal({
                         setEducation(next);
                       }}
                       placeholder="Tahun Lulus (mis. 2026)"
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
+                    />
+                    <input
+                      type="text"
+                      value={edu.gpa || ""}
+                      onChange={(e) => {
+                        const next = [...education];
+                        next[idx] = { ...edu, gpa: e.target.value };
+                        setEducation(next);
+                      }}
+                      placeholder="IPK / GPA Opsional (mis. 3.78 / 4.00)"
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
+                    />
+                    <input
+                      type="text"
+                      value={edu.coursework || ""}
+                      onChange={(e) => {
+                        const next = [...education];
+                        next[idx] = { ...edu, coursework: e.target.value };
+                        setEducation(next);
+                      }}
+                      placeholder="Mata Kuliah / Penghargaan Opsional"
                       className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0f2c56]"
                     />
                   </div>

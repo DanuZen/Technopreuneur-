@@ -5,9 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  GraduationCap,
-  UserCheck,
-  ShieldCheck,
   Lock,
   User,
   Eye,
@@ -25,16 +22,14 @@ import { api } from "@/lib/api";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { getDashboardBasePath } from "@/lib/routes";
 
-const QUICK_ROLES = [
+const DEMO_ACCOUNTS = [
   {
     id: "user",
     label: "Pencari Kerja (User)",
     email: "wira@student.unp.ac.id",
     name: "Wira Fikri Ramadanu",
     role: "jobseeker",
-    desc: "Fresh Graduate • Evaluasi CV & Kuesioner ATS",
     path: "/user/dashboard",
-    icon: GraduationCap,
   },
   {
     id: "company",
@@ -42,9 +37,7 @@ const QUICK_ROLES = [
     email: "hr@nusantara.co.id",
     name: "PT Nusantara Inovasi",
     role: "employer",
-    desc: "Mitra Industri • Kelola Lowongan & Talenta",
     path: "/company/dashboard",
-    icon: UserCheck,
   },
   {
     id: "admin",
@@ -52,16 +45,14 @@ const QUICK_ROLES = [
     email: "admin@pasbana.ai",
     name: "Admin Pasbana",
     role: "admin",
-    desc: "Pengelola Sistem • Monitoring Platform & Pengguna",
     path: "/admin/dashboard",
-    icon: ShieldCheck,
   },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "Apakah perlu membuat akun terlebih dahulu?",
-    a: "Untuk kemudahan pengujian dan review, Anda cukup menekan salah satu tombol ikon role pada bagian Login Cepat di bawah tombol Masuk untuk langsung mengakses portal masing-masing.",
+    q: "Bagaimana cara mulai menggunakan Pasbana?",
+    a: "Silakan daftar melalui halaman Daftar Sekarang sebagai Pencari Kerja atau Perusahaan, verifikasi alamat email Anda, lalu masuk menggunakan email dan kata sandi yang terdaftar.",
   },
   {
     q: "Bagaimana jika saya belum memiliki berkas CV?",
@@ -291,47 +282,6 @@ export default function LoginPage() {
     });
   };
 
-  const handleQuickRoleLogin = async (role: (typeof QUICK_ROLES)[number]) => {
-    if (exitDirection || loading) return;
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await api.login({ email: role.email, password: "pasbana2026" });
-      const dest = getPostLoginTarget(
-        getDashboardBasePath(res.user.role),
-        res.user.role
-      );
-      triggerPortalTransition(dest, role.label, {
-        id: res.user.id,
-        name: res.user.name,
-        email: res.user.email,
-        role: res.user.role,
-        hasCompletedCvCheck: res.user.hasCompletedCvCheck,
-      });
-    } catch (err) {
-      const status = (err as Error & { status?: number })?.status;
-      if (status && status >= 400 && status < 500) {
-        setError(err instanceof Error ? err.message : "Gagal masuk menggunakan akun cepat.");
-        return;
-      }
-      const dest = getPostLoginTarget(role.path, role.role);
-      triggerPortalTransition(
-        dest,
-        role.label,
-        {
-          id: `demo-${role.id}`,
-          name: role.name,
-          email: role.email,
-          role: role.role,
-          hasCompletedCvCheck: true,
-        },
-        true
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (exitDirection || loading) return;
@@ -389,7 +339,7 @@ export default function LoginPage() {
       }
 
       // Hanya izinkan fallback offline jika persis kredensial akun demo yang valid
-      const exactDemoMatch = QUICK_ROLES.find(
+      const exactDemoMatch = DEMO_ACCOUNTS.find(
         (r) => val === r.email.toLowerCase() && password === "pasbana2026"
       );
 
@@ -619,45 +569,12 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Quick Role Icon-Only Buttons Below Submit Button */}
-            <div className="space-y-3 pt-1 animate-fade-in-up delay-300">
-              <div className="relative flex items-center justify-center">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <span className="relative bg-white px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  Login Cepat
-                </span>
-              </div>
-
-              <div className="flex items-center justify-center gap-3.5">
-                {QUICK_ROLES.map((role) => {
-                  const RoleIcon = role.icon;
-                  return (
-                    <button
-                      key={role.id}
-                      type="button"
-                      title={`${role.label} - ${role.name} (${role.email})`}
-                      aria-label={`Login cepat sebagai ${role.label}`}
-                      onClick={() => handleQuickRoleLogin(role)}
-                      className="morph-pill group relative w-11 h-11 rounded-xl border border-slate-200 hover:border-[#0f2c56] bg-slate-50 hover:bg-[#0f2c56] text-slate-600 hover:text-white flex items-center justify-center shadow-2xs hover:shadow-md hover:shadow-[#0f2c56]/25 hover:-translate-y-0.5 cursor-pointer"
-                    >
-                      <RoleIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-                      <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-[#0f2c56] text-white text-[10px] font-bold shadow-sm z-20">
-                        {role.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="text-center text-xs text-slate-500 pt-2">
-                Belum punya akun?{" "}
-                <Link href="/register" className="text-[#ce2731] font-bold hover:underline">
-                  Daftar Sekarang
-                </Link>
-              </p>
-            </div>
+            <p className="text-center text-xs text-slate-500 pt-1 animate-fade-in-up delay-300">
+              Belum punya akun?{" "}
+              <Link href="/register" className="text-[#ce2731] font-bold hover:underline">
+                Daftar Sekarang
+              </Link>
+            </p>
           </div>
 
           {/* Footer Note */}
