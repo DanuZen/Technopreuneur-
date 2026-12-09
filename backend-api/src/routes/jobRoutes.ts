@@ -1,6 +1,10 @@
 import { Router, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { getDb, saveDbAsync } from "../store/dataStore";
+import {
+  getDb,
+  normalizeJobApplicationRequirements,
+  saveDbAsync,
+} from "../store/dataStore";
 import {
   authenticateJWT,
   AuthenticatedRequest,
@@ -42,9 +46,16 @@ router.get("/recommendations", async (req: Request, res: Response) => {
     db.companies.map((c) => [c.id, c.keywords || ""])
   );
 
-  const activeJobs = db.jobs.filter(
-    (j) => j.active && (j.source !== "internal" || verifiedCompanyIds.has(j.companyId))
-  );
+  const activeJobs = db.jobs
+    .filter(
+      (j) => j.active && (j.source !== "internal" || verifiedCompanyIds.has(j.companyId))
+    )
+    .map((j) => ({
+      ...j,
+      applicationRequirements: normalizeJobApplicationRequirements(
+        j.applicationRequirements
+      ),
+    }));
 
   const cvText =
     latestCv?.cvTextExcerpt ||
@@ -83,9 +94,16 @@ router.get("/", async (req: Request, res: Response) => {
     db.companies.map((c) => [c.id, c.keywords || ""])
   );
 
-  let filtered = db.jobs.filter(
-    (j) => j.active && (j.source !== "internal" || verifiedCompanyIds.has(j.companyId))
-  );
+  let filtered = db.jobs
+    .filter(
+      (j) => j.active && (j.source !== "internal" || verifiedCompanyIds.has(j.companyId))
+    )
+    .map((j) => ({
+      ...j,
+      applicationRequirements: normalizeJobApplicationRequirements(
+        j.applicationRequirements
+      ),
+    }));
 
   if (keyword) {
     filtered = filtered.filter(
@@ -137,7 +155,12 @@ router.get("/:id", (req: Request, res: Response) => {
   if (!job) {
     return res.status(404).json({ message: "Lowongan tidak ditemukan atau sedang tidak aktif." });
   }
-  return res.json(job);
+  return res.json({
+    ...job,
+    applicationRequirements: normalizeJobApplicationRequirements(
+      job.applicationRequirements
+    ),
+  });
 });
 
 // POST /api/jobs (Employer terverifikasi membuat lowongan)
@@ -157,8 +180,15 @@ router.post(
       });
     }
 
-    const { title, location, workType, salaryRange, description, requiredSkills } =
-      req.body || {};
+    const {
+      title,
+      location,
+      workType,
+      salaryRange,
+      description,
+      requiredSkills,
+      applicationRequirements,
+    } = req.body || {};
     if (!title) {
       return res.status(400).json({ message: "Judul posisi lowongan wajib diisi." });
     }
@@ -193,6 +223,9 @@ router.post(
       requiredSkills: Array.isArray(requiredSkills)
         ? requiredSkills
         : companyKw.slice(0, 6),
+      applicationRequirements: normalizeJobApplicationRequirements(
+        applicationRequirements
+      ),
       active: true,
       postedAt: new Date().toISOString(),
     };

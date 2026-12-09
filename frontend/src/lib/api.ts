@@ -669,11 +669,75 @@ class ApiClient {
     return this.request<JobItem[]>(endpoint);
   }
 
-  async applyJob(jobId: string, coverLetter?: string): Promise<{ success: boolean }> {
+  async applyJob(
+    jobId: string,
+    payload?:
+      | string
+      | {
+          coverLetter?: string;
+          applicantPhone?: string;
+          applicantCity?: string;
+          portfolioUrl?: string;
+          certificateTitle?: string;
+          portfolioFile?: File | null;
+          certificateFile?: File | null;
+        }
+  ): Promise<{ success: boolean }> {
+    if (!payload || typeof payload === "string") {
+      return this.request<{ success: boolean }>("/applications", {
+        method: "POST",
+        body: JSON.stringify({ jobId, coverLetter: payload }),
+      });
+    }
+
+    const formData = new FormData();
+    formData.append("jobId", jobId);
+    if (payload.coverLetter) formData.append("coverLetter", payload.coverLetter);
+    if (payload.applicantPhone) formData.append("applicantPhone", payload.applicantPhone);
+    if (payload.applicantCity) formData.append("applicantCity", payload.applicantCity);
+    if (payload.portfolioUrl) formData.append("portfolioUrl", payload.portfolioUrl);
+    if (payload.certificateTitle) formData.append("certificateTitle", payload.certificateTitle);
+    if (payload.portfolioFile) formData.append("portfolioFile", payload.portfolioFile);
+    if (payload.certificateFile) formData.append("certificateFile", payload.certificateFile);
+
     return this.request<{ success: boolean }>("/applications", {
       method: "POST",
-      body: JSON.stringify({ jobId, coverLetter }),
+      body: formData,
     });
+  }
+
+  async openApplicationAttachment(
+    applicationId: string,
+    type: "portfolio" | "certificate",
+    fallbackFileName?: string
+  ): Promise<void> {
+    const endpoint = `/applications/${encodeURIComponent(
+      applicationId
+    )}/attachments/${type}`;
+    const meta = await this.request<{ url?: string | null; fileName?: string }>(
+      `${endpoint}?mode=url`
+    );
+    if (meta?.url) {
+      window.open(meta.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    const token = this.getToken();
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) {
+      throw new Error("Gagal mengunduh berkas lampiran pelamar.");
+    }
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = meta?.fileName || fallbackFileName || `${type}-lampiran`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
   }
 
   async getMyApplications(): Promise<MyApplicationItem[]> {
@@ -708,6 +772,13 @@ class ApiClient {
     salaryRange?: string;
     description?: string;
     requiredSkills?: string[] | string;
+    applicationRequirements?: {
+      requireCvCheck: boolean;
+      minAtsScore: number;
+      requirePortfolio: boolean;
+      requireCertificate: boolean;
+      documentNote?: string;
+    };
   }): Promise<T> {
     return this.request<T>("/company/jobs", {
       method: "POST",
@@ -724,6 +795,13 @@ class ApiClient {
       salaryRange?: string;
       description?: string;
       requiredSkills?: string[] | string;
+      applicationRequirements?: {
+        requireCvCheck: boolean;
+        minAtsScore: number;
+        requirePortfolio: boolean;
+        requireCertificate: boolean;
+        documentNote?: string;
+      };
       active?: boolean;
     }
   ): Promise<T> {

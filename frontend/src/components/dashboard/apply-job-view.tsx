@@ -23,13 +23,13 @@ import {
 import { api } from "@/lib/api";
 import { CVAnalysisResult, JobItem } from "@/types";
 import { DashboardPageHeading } from "@/components/dashboard/dashboard-page-heading";
+import { optimizeImageFile } from "@/lib/image-optimizer";
 import {
   JobApplicationRequirements,
   UploadedDocumentMeta,
   DEFAULT_JOB_REQUIREMENTS,
   getJobRequirements,
   formatFileSize,
-  buildApplicationPayloadText,
 } from "@/lib/job-requirements";
 
 interface ApplyJobViewProps {
@@ -57,9 +57,11 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
   const [certificateTitle, setCertificateTitle] = useState("");
   const [coverNote, setCoverNote] = useState("");
 
-  // Uploaded Supporting Files (Metadata + Local Validation)
+  // Uploaded Supporting Files (File binary + UI Metadata)
   const [portfolioFile, setPortfolioFile] = useState<UploadedDocumentMeta | null>(null);
+  const [portfolioRawFile, setPortfolioRawFile] = useState<File | null>(null);
   const [certificateFile, setCertificateFile] = useState<UploadedDocumentMeta | null>(null);
+  const [certificateRawFile, setCertificateRawFile] = useState<File | null>(null);
 
   const portfolioInputRef = useRef<HTMLInputElement | null>(null);
   const certificateInputRef = useRef<HTMLInputElement | null>(null);
@@ -108,20 +110,33 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
         .catch(() => {});
     }
 
+    const applyLoadedJob = (found: JobItem) => {
+      setJob(found);
+      if (found.applicationRequirements) {
+        setRequirements({
+          requireCvCheck: found.applicationRequirements.requireCvCheck,
+          minAtsScore: found.applicationRequirements.minAtsScore ?? 0,
+          requirePortfolio: found.applicationRequirements.requirePortfolio,
+          requireCertificate: found.applicationRequirements.requireCertificate,
+          documentNote: found.applicationRequirements.documentNote || "",
+        });
+      }
+    };
+
     const loadJob = async () => {
       try {
         if (user?.role === "jobseeker") {
           const recommended = await api.getRecommendedJobs().catch(() => []);
           const foundRec = recommended.find((j) => j.id === jobId);
           if (foundRec) {
-            setJob(foundRec);
+            applyLoadedJob(foundRec);
             return;
           }
         }
         const allJobs = await api.getJobs();
         const foundAll = allJobs.find((j) => j.id === jobId);
         if (foundAll) {
-          setJob(foundAll);
+          applyLoadedJob(foundAll);
           return;
         }
         setLoadError("Lowongan tidak ditemukan atau sudah tidak aktif.");
@@ -143,26 +158,29 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
     (requirements.minAtsScore <= 0 || atsScore >= requirements.minAtsScore);
   const isCvCheckSatisfied = !requirements.requireCvCheck || meetsMinScore;
 
-  const handleFilePick = (
+  const handleFilePick = async (
     file: File | undefined,
-    setter: (doc: UploadedDocumentMeta | null) => void,
+    setMeta: (doc: UploadedDocumentMeta | null) => void,
+    setRaw: (raw: File | null) => void,
     inputEl: HTMLInputElement | null
   ) => {
     if (!file) return;
-    if (file.size > MAX_ATTACHMENT_BYTES) {
+    const optimized = await optimizeImageFile(file);
+    if (optimized.size > MAX_ATTACHMENT_BYTES) {
       setSubmitError(
-        `Ukuran berkas "${file.name}" melebihi batas maksimal 5 MB (${formatFileSize(
-          file.size
+        `Ukuran berkas "${optimized.name}" melebihi batas maksimal 5 MB (${formatFileSize(
+          optimized.size
         )}).`
       );
       if (inputEl) inputEl.value = "";
       return;
     }
     setSubmitError(null);
-    setter({
-      name: file.name,
-      sizeBytes: file.size,
-      type: file.type || "application/octet-stream",
+    setRaw(optimized);
+    setMeta({
+      name: optimized.name,
+      sizeBytes: optimized.size,
+      type: optimized.type || "application/octet-stream",
     });
   };
 
@@ -206,17 +224,15 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
     setIsSubmitting(true);
 
     try {
-      const serializedCoverLetter = buildApplicationPayloadText({
-        phone: applicantPhone,
-        city: applicantCity,
-        portfolioUrl,
-        portfolioFile,
-        certificateTitle,
-        certificateFile,
-        coverNote,
+      await api.applyJob(job.id, {
+        coverLetter: coverNote.trim() || undefined,
+        applicantPhone: applicantPhone.trim() || undefined,
+        applicantCity: applicantCity.trim() || undefined,
+        portfolioUrl: portfolioUrl.trim() || undefined,
+        certificateTitle: certificateTitle.trim() || undefined,
+        portfolioFile: portfolioRawFile,
+        certificateFile: certificateRawFile,
       });
-
-      await api.applyJob(job.id, serializedCoverLetter || undefined);
       setIsSubmitted(true);
     } catch (err) {
       const status = (err as Error & { status?: number })?.status;
@@ -789,6 +805,7 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
                         handleFilePick(
                           e.target.files?.[0],
                           setPortfolioFile,
+                          setPortfolioRawFile,
                           portfolioInputRef.current
                         )
                       }
@@ -812,6 +829,7 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
                           type="button"
                           onClick={() => {
                             setPortfolioFile(null);
+                            setPortfolioRawFile(null);
                             if (portfolioInputRef.current) portfolioInputRef.current.value = "";
                           }}
                           className="p-1 rounded-md hover:bg-white text-slate-500 hover:text-[#ce2731] cursor-pointer"
@@ -858,6 +876,7 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
                         handleFilePick(
                           e.target.files?.[0],
                           setCertificateFile,
+                          setCertificateRawFile,
                           certificateInputRef.current
                         )
                       }
@@ -881,6 +900,7 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
                           type="button"
                           onClick={() => {
                             setCertificateFile(null);
+                            setCertificateRawFile(null);
                             if (certificateInputRef.current) certificateInputRef.current.value = "";
                           }}
                           className="p-1 rounded-md hover:bg-white text-slate-500 hover:text-[#ce2731] cursor-pointer"

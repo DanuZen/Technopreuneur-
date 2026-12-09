@@ -141,9 +141,10 @@ model Job {
   companyId      String?                 @map("company_id") @db.VarChar(64)
   companyName    String?                 @map("company_name") @db.VarChar(180)
   title          String                  @db.VarChar(200)
-  description    String                  @db.Text
-  requiredSkills Json                    @default("[]") @map("skills_required") @db.JsonB
-  location       String                  @db.VarChar(150)
+  description             String                       @db.Text
+  requiredSkills          Json                         @default("[]") @map("skills_required") @db.JsonB
+  applicationRequirements Json                         @default("{\"requireCvCheck\":true,\"minAtsScore\":0,\"requirePortfolio\":false,\"requireCertificate\":false,\"documentNote\":\"\"}") @map("application_requirements") @db.JsonB
+  location                String                       @db.VarChar(150)
   workType       String                  @default("full-time") @map("work_type") @db.VarChar(30)
   salaryRange    String?                 @map("salary_range") @db.VarChar(100)
   applyUrl       String?                 @map("apply_url") @db.Text
@@ -174,8 +175,16 @@ model Application {
   atsScore          Int      @default(80) @map("ats_score")
   matchScore        Int?     @map("match_score")
   matchReason       String   @default("") @map("match_reason") @db.Text
-  coverLetter       String?  @map("cover_letter") @db.Text
-  candidateSummary  Json?    @map("candidate_summary") @db.JsonB
+  coverLetter            String?  @map("cover_letter") @db.Text
+  applicantPhone         String?  @map("applicant_phone") @db.VarChar(40)
+  applicantCity          String?  @map("applicant_city") @db.VarChar(120)
+  portfolioUrl           String?  @map("portfolio_url") @db.Text
+  portfolioFileName      String?  @map("portfolio_file_name") @db.VarChar(255)
+  portfolioStoragePath   String?  @map("portfolio_storage_path") @db.Text
+  certificateTitle       String?  @map("certificate_title") @db.VarChar(180)
+  certificateFileName    String?  @map("certificate_file_name") @db.VarChar(255)
+  certificateStoragePath String?  @map("certificate_storage_path") @db.Text
+  candidateSummary       Json?    @map("candidate_summary") @db.JsonB
   status            String   @default("submitted") @db.VarChar(20)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   job               Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)

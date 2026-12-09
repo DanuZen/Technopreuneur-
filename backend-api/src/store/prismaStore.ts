@@ -1,17 +1,41 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/prisma";
-import type {
-  AdminStandards,
-  DatabaseState,
-  StoredApplication,
-  StoredCV,
-  StoredCompany,
-  StoredJob,
-  StoredProfile,
-  StoredSavedJob,
-  StoredUser,
-  UserRole,
+import {
+  normalizeJobApplicationRequirements,
+  type AdminStandards,
+  type DatabaseState,
+  type StoredApplication,
+  type StoredCV,
+  type StoredCompany,
+  type StoredJob,
+  type StoredProfile,
+  type StoredSavedJob,
+  type StoredUser,
+  type UserRole,
 } from "./dataStore";
+
+export async function ensureSchemaUpgrades(): Promise<void> {
+  try {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE jobs
+      ADD COLUMN IF NOT EXISTS application_requirements JSONB NOT NULL
+      DEFAULT '{"requireCvCheck":true,"minAtsScore":0,"requirePortfolio":false,"requireCertificate":false,"documentNote":""}'::jsonb
+    `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE applications
+      ADD COLUMN IF NOT EXISTS applicant_phone VARCHAR(40),
+      ADD COLUMN IF NOT EXISTS applicant_city VARCHAR(120),
+      ADD COLUMN IF NOT EXISTS portfolio_url TEXT,
+      ADD COLUMN IF NOT EXISTS portfolio_file_name VARCHAR(255),
+      ADD COLUMN IF NOT EXISTS portfolio_storage_path TEXT,
+      ADD COLUMN IF NOT EXISTS certificate_title VARCHAR(180),
+      ADD COLUMN IF NOT EXISTS certificate_file_name VARCHAR(255),
+      ADD COLUMN IF NOT EXISTS certificate_storage_path TEXT
+    `);
+  } catch (err) {
+    console.warn("[PrismaStore] Skip auto schema upgrade warning:", err);
+  }
+}
 
 function toJsonValue<T>(val: T): object {
   return JSON.parse(JSON.stringify(val)) as object;
@@ -198,6 +222,9 @@ export async function loadStateFromSupabase(
     externalUrl: j.applyUrl || undefined,
     description: j.description,
     requiredSkills: (j.requiredSkills as string[]) || [],
+    applicationRequirements: normalizeJobApplicationRequirements(
+      j.applicationRequirements
+    ),
     active: j.active,
     postedAt: j.postedAt.toISOString(),
     jobEmbedding: jobVecMap.get(j.id),
@@ -260,6 +287,14 @@ export async function loadStateFromSupabase(
     atsScore: a.atsScore,
     matchReason: a.matchReason,
     coverLetter: a.coverLetter || undefined,
+    applicantPhone: a.applicantPhone || undefined,
+    applicantCity: a.applicantCity || undefined,
+    portfolioUrl: a.portfolioUrl || undefined,
+    portfolioFileName: a.portfolioFileName || undefined,
+    portfolioStoragePath: a.portfolioStoragePath || undefined,
+    certificateTitle: a.certificateTitle || undefined,
+    certificateFileName: a.certificateFileName || undefined,
+    certificateStoragePath: a.certificateStoragePath || undefined,
     status: a.status as StoredApplication["status"],
     candidateSummary:
       (a.candidateSummary as StoredApplication["candidateSummary"]) || undefined,
@@ -491,6 +526,9 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             title: j.title,
             description: j.description,
             requiredSkills: toJsonValue(j.requiredSkills || []),
+            applicationRequirements: toJsonValue(
+              normalizeJobApplicationRequirements(j.applicationRequirements)
+            ),
             location: j.location,
             workType: j.workType,
             salaryRange: j.salaryRange || null,
@@ -506,6 +544,9 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             title: j.title,
             description: j.description,
             requiredSkills: toJsonValue(j.requiredSkills || []),
+            applicationRequirements: toJsonValue(
+              normalizeJobApplicationRequirements(j.applicationRequirements)
+            ),
             location: j.location,
             workType: j.workType,
             salaryRange: j.salaryRange || null,
@@ -618,6 +659,14 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             atsScore: Math.round(a.atsScore),
             matchReason: a.matchReason,
             coverLetter: a.coverLetter || null,
+            applicantPhone: a.applicantPhone || null,
+            applicantCity: a.applicantCity || null,
+            portfolioUrl: a.portfolioUrl || null,
+            portfolioFileName: a.portfolioFileName || null,
+            portfolioStoragePath: a.portfolioStoragePath || null,
+            certificateTitle: a.certificateTitle || null,
+            certificateFileName: a.certificateFileName || null,
+            certificateStoragePath: a.certificateStoragePath || null,
             candidateSummary: a.candidateSummary
               ? toJsonValue(a.candidateSummary)
               : undefined,
@@ -633,6 +682,14 @@ export async function syncStateToSupabase(state: DatabaseState): Promise<void> {
             atsScore: Math.round(a.atsScore),
             matchReason: a.matchReason,
             coverLetter: a.coverLetter || null,
+            applicantPhone: a.applicantPhone || null,
+            applicantCity: a.applicantCity || null,
+            portfolioUrl: a.portfolioUrl || null,
+            portfolioFileName: a.portfolioFileName || null,
+            portfolioStoragePath: a.portfolioStoragePath || null,
+            certificateTitle: a.certificateTitle || null,
+            certificateFileName: a.certificateFileName || null,
+            certificateStoragePath: a.certificateStoragePath || null,
             candidateSummary: a.candidateSummary
               ? toJsonValue(a.candidateSummary)
               : undefined,

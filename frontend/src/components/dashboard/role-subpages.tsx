@@ -24,6 +24,7 @@ import {
   Award,
   FolderGit2,
   Link2,
+  Download,
 } from "lucide-react";
 import { DashboardPageHeading } from "@/components/dashboard/dashboard-page-heading";
 import {
@@ -65,6 +66,16 @@ interface CompanyCandidateItem {
   matchReason: string;
   status: ApplicantStatus;
   coverLetter?: string;
+  applicantCity?: string;
+  applicantPhone?: string;
+  attachments?: {
+    portfolioUrl?: string;
+    portfolioFileName?: string;
+    hasPortfolioFile?: boolean;
+    certificateTitle?: string;
+    certificateFileName?: string;
+    hasCertificateFile?: boolean;
+  };
   candidateSummary?: {
     headline: string;
     education: string;
@@ -1006,13 +1017,33 @@ export function CompanyCandidatesSubpage() {
 
               {(() => {
                 const parsedApp = parseApplicationPayloadText(selected.coverLetter);
+                const city = selected.applicantCity || parsedApp.city;
+                const phone = selected.applicantPhone || parsedApp.phone;
+                const portfolioUrl =
+                  selected.attachments?.portfolioUrl || parsedApp.portfolioUrl;
+                const portfolioFileName =
+                  selected.attachments?.portfolioFileName ||
+                  parsedApp.portfolioFileLabel;
+                const canDownloadPortfolio = Boolean(
+                  selected.attachments?.hasPortfolioFile
+                );
+                const certificateTitle =
+                  selected.attachments?.certificateTitle ||
+                  parsedApp.certificateTitle;
+                const certificateFileName =
+                  selected.attachments?.certificateFileName ||
+                  parsedApp.certificateFileLabel;
+                const canDownloadCertificate = Boolean(
+                  selected.attachments?.hasCertificateFile
+                );
+
                 const hasDetails =
-                  Boolean(parsedApp.phone) ||
-                  Boolean(parsedApp.city) ||
-                  Boolean(parsedApp.portfolioUrl) ||
-                  Boolean(parsedApp.portfolioFileLabel) ||
-                  Boolean(parsedApp.certificateFileLabel) ||
-                  Boolean(parsedApp.certificateTitle) ||
+                  Boolean(phone) ||
+                  Boolean(city) ||
+                  Boolean(portfolioUrl) ||
+                  Boolean(portfolioFileName) ||
+                  Boolean(certificateFileName) ||
+                  Boolean(certificateTitle) ||
                   Boolean(parsedApp.coverNote);
 
                 if (!hasDetails) return null;
@@ -1022,32 +1053,77 @@ export function CompanyCandidatesSubpage() {
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
                       Berkas &amp; Lampiran Pelamar
                     </p>
-                    {(parsedApp.city || parsedApp.phone) && (
+                    {(city || phone) && (
                       <p className="text-[11px] text-slate-600">
-                        {[parsedApp.city, parsedApp.phone].filter(Boolean).join(" • ")}
+                        {[city, phone].filter(Boolean).join(" • ")}
                       </p>
                     )}
-                    {parsedApp.portfolioUrl && (
-                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5 truncate">
+                    {portfolioUrl && (
+                      <a
+                        href={portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] text-[#0f2c56] hover:text-[#ce2731] flex items-center gap-1.5 truncate font-semibold underline"
+                      >
                         <Link2 className="w-3 h-3 shrink-0 text-[#ce2731]" />
-                        <span className="truncate font-semibold">{parsedApp.portfolioUrl}</span>
-                      </p>
+                        <span className="truncate">{portfolioUrl}</span>
+                      </a>
                     )}
-                    {parsedApp.portfolioFileLabel && (
-                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5">
-                        <FolderGit2 className="w-3 h-3 shrink-0 text-[#0f2c56]" />
-                        <span className="truncate font-semibold">{parsedApp.portfolioFileLabel}</span>
-                      </p>
-                    )}
-                    {(parsedApp.certificateTitle || parsedApp.certificateFileLabel) && (
-                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5">
-                        <Award className="w-3 h-3 shrink-0 text-[#ce2731]" />
-                        <span className="truncate font-semibold">
-                          {[parsedApp.certificateTitle, parsedApp.certificateFileLabel]
-                            .filter(Boolean)
-                            .join(" — ")}
+                    {portfolioFileName && (
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#0f2c56]">
+                        <span className="flex items-center gap-1.5 truncate font-semibold">
+                          <FolderGit2 className="w-3 h-3 shrink-0 text-[#0f2c56]" />
+                          <span className="truncate">{portfolioFileName}</span>
                         </span>
-                      </p>
+                        {canDownloadPortfolio && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              api
+                                .openApplicationAttachment(
+                                  selected.id,
+                                  "portfolio",
+                                  portfolioFileName
+                                )
+                                .catch(() => {})
+                            }
+                            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0f2c56] hover:bg-[#ce2731] text-white text-[10px] font-bold transition-colors cursor-pointer"
+                          >
+                            <Download className="w-2.5 h-2.5" />
+                            <span>Unduh</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {(certificateTitle || certificateFileName) && (
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#0f2c56]">
+                        <span className="flex items-center gap-1.5 truncate font-semibold">
+                          <Award className="w-3 h-3 shrink-0 text-[#ce2731]" />
+                          <span className="truncate">
+                            {[certificateTitle, certificateFileName]
+                              .filter(Boolean)
+                              .join(" — ")}
+                          </span>
+                        </span>
+                        {canDownloadCertificate && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              api
+                                .openApplicationAttachment(
+                                  selected.id,
+                                  "certificate",
+                                  certificateFileName
+                                )
+                                .catch(() => {})
+                            }
+                            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0f2c56] hover:bg-[#ce2731] text-white text-[10px] font-bold transition-colors cursor-pointer"
+                          >
+                            <Download className="w-2.5 h-2.5" />
+                            <span>Unduh</span>
+                          </button>
+                        )}
+                      </div>
                     )}
                     {parsedApp.coverNote && (
                       <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-200/80 pt-1.5">

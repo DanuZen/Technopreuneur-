@@ -4,8 +4,15 @@ import {
   AuthenticatedRequest,
   requireRole,
 } from "../middlewares/auth";
-import { getDb, saveDb, saveDbAsync, StoredJob } from "../store/dataStore";
+import {
+  getDb,
+  normalizeJobApplicationRequirements,
+  saveDb,
+  saveDbAsync,
+  StoredJob,
+} from "../store/dataStore";
 import { embedTextsWithBackendAi } from "../services/aiService";
+import { deleteStoredCvObject } from "../services/storageService";
 import { moderateJobPosting } from "../utils/jobModeration";
 
 const router = Router();
@@ -64,6 +71,9 @@ function serializeCompanyJob(j: StoredJob, applicantsCount: number) {
     salaryRange: j.salaryRange || "",
     description: j.description,
     requiredSkills: j.requiredSkills || [],
+    applicationRequirements: normalizeJobApplicationRequirements(
+      j.applicationRequirements
+    ),
     applicants: applicantsCount,
     active: j.active,
     postedAt: j.postedAt,
@@ -105,8 +115,16 @@ router.post(
       });
     }
 
-    const { title, location, type, workType: rawWorkType, salaryRange, description, requiredSkills } =
-      req.body || {};
+    const {
+      title,
+      location,
+      type,
+      workType: rawWorkType,
+      salaryRange,
+      description,
+      requiredSkills,
+      applicationRequirements,
+    } = req.body || {};
     if (!title || !String(title).trim()) {
       return res.status(400).json({ message: "Nama posisi lowongan wajib diisi." });
     }
@@ -133,6 +151,9 @@ router.post(
           ? String(description).trim()
           : `Lowongan ${String(title).trim()} di ${company.companyName}. Membutuhkan kompetensi ${skills.join(", ")}.`,
       requiredSkills: skills,
+      applicationRequirements: normalizeJobApplicationRequirements(
+        applicationRequirements
+      ),
       active: true,
       postedAt: new Date().toISOString(),
     };
@@ -169,6 +190,7 @@ async function handleUpdateCompanyJob(req: AuthenticatedRequest, res: Response) 
     salaryRange,
     description,
     requiredSkills,
+    applicationRequirements,
     active,
   } = req.body || {};
 
@@ -210,6 +232,11 @@ async function handleUpdateCompanyJob(req: AuthenticatedRequest, res: Response) 
   if (requiredSkills !== undefined) {
     job.requiredSkills = parseSkillsInput(requiredSkills, company.keywords || "");
   }
+  if (applicationRequirements !== undefined) {
+    job.applicationRequirements = normalizeJobApplicationRequirements(
+      applicationRequirements
+    );
+  }
 
   if (typeof active === "boolean") {
     job.active = active;
@@ -221,7 +248,8 @@ async function handleUpdateCompanyJob(req: AuthenticatedRequest, res: Response) 
     workType === undefined &&
     salaryRange === undefined &&
     description === undefined &&
-    requiredSkills === undefined
+    requiredSkills === undefined &&
+    applicationRequirements === undefined
   ) {
     job.active = !job.active;
   }
@@ -270,6 +298,11 @@ router.delete(
     if (!target) {
       return res.status(404).json({ message: "Lowongan tidak ditemukan." });
     }
+    const relatedApps = db.applications.filter((a) => a.jobId === target.id);
+    for (const appItem of relatedApps) {
+      await deleteStoredCvObject(appItem.portfolioStoragePath);
+      await deleteStoredCvObject(appItem.certificateStoragePath);
+    }
     db.jobs = db.jobs.filter((j) => j.id !== target.id);
     db.applications = db.applications.filter((a) => a.jobId !== target.id);
     db.savedJobs = (db.savedJobs || []).filter((s) => s.jobId !== target.id);
@@ -303,10 +336,22 @@ router.get(
         const user = db.users.find((u) => u.id === a.userId);
         return {
           id: a.id,
+          jobId: a.jobId,
           codeName: blindMode ? a.codeName : user?.name || a.codeName,
           roleApplied: a.roleApplied,
           atsScore: a.atsScore,
           matchReason: a.matchReason,
+          coverLetter: a.coverLetter,
+          applicantCity: a.applicantCity,
+          applicantPhone: blindMode ? undefined : a.applicantPhone,
+          attachments: {
+            portfolioUrl: a.portfolioUrl,
+            portfolioFileName: a.portfolioFileName,
+            hasPortfolioFile: Boolean(a.portfolioStoragePath),
+            certificateTitle: a.certificateTitle,
+            certificateFileName: a.certificateFileName,
+            hasCertificateFile: Boolean(a.certificateStoragePath),
+          },
           status: a.status,
           candidateSummary: a.candidateSummary,
         };

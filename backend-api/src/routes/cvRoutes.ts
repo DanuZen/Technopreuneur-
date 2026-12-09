@@ -138,7 +138,7 @@ router.post(
         recommendations: mapped.recommendations,
         profile: profileWithUser,
         isScannedImageWarning: mapped.isScannedImageWarning,
-        cvTextExcerpt: mapped.sanitizedText.slice(0, 8000),
+        cvTextExcerpt: mapped.sanitizedText.replace(/\s+/g, " ").trim().slice(0, 4000),
         cvEmbedding: mapped.cvEmbedding,
         createdAt: new Date().toISOString(),
       };
@@ -630,7 +630,7 @@ router.post(
         weaknesses: mapped.weaknesses,
         recommendations: onboardingRecommendations.slice(0, 4),
         profile: structuredProfile,
-        cvTextExcerpt: lines.join("\n"),
+        cvTextExcerpt: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000),
         cvEmbedding: mapped.cvEmbedding,
         createdAt: new Date().toISOString(),
       };

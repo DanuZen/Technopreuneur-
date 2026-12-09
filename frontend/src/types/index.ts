@@ -120,6 +120,14 @@ export interface QuestionnaireData {
   portfolioLink?: string;
 }
 
+export interface JobApplicationRequirements {
+  requireCvCheck: boolean;
+  minAtsScore: number;
+  requirePortfolio: boolean;
+  requireCertificate: boolean;
+  documentNote?: string;
+}
+
 // Lowongan Kerja & Hasil Rekomendasi Matching
 export interface JobItem {
   id: string;
@@ -133,6 +141,7 @@ export interface JobItem {
   externalUrl?: string;
   description: string;
   requiredSkills: string[];
+  applicationRequirements?: JobApplicationRequirements;
   postedAt: string;
   matchScore?: number; // 0-100
   matchReason?: string[];

@@ -1,5 +1,8 @@
 node_modules
-# Keep environment variables out of version control
+# Keep environment variables and runtime vault data out of version control
 .env
+data/db.json
+data/uploads
+data/tmp_test_pdfs
 
 /src/generated/prisma

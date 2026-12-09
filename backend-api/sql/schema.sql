@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   external_url TEXT,
   description TEXT NOT NULL,
   required_skills JSONB NOT NULL DEFAULT '[]',
+  application_requirements JSONB NOT NULL DEFAULT '{"requireCvCheck":true,"minAtsScore":0,"requirePortfolio":false,"requireCertificate":false,"documentNote":""}',
   active BOOLEAN NOT NULL DEFAULT TRUE,
   job_embedding vector(1536),
   posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -86,6 +87,14 @@ CREATE TABLE IF NOT EXISTS applications (
   ats_score INTEGER NOT NULL DEFAULT 80,
   match_reason TEXT NOT NULL DEFAULT '',
   cover_letter TEXT,
+  applicant_phone VARCHAR(40),
+  applicant_city VARCHAR(120),
+  portfolio_url TEXT,
+  portfolio_file_name VARCHAR(255),
+  portfolio_storage_path TEXT,
+  certificate_title VARCHAR(180),
+  certificate_file_name VARCHAR(255),
+  certificate_storage_path TEXT,
   status VARCHAR(20) NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'reviewed', 'shortlisted', 'rejected')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

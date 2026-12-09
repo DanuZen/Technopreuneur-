@@ -3,11 +3,60 @@ import path from "path";
 import bcrypt from "bcryptjs";
 import { isPrismaAvailable, prisma } from "../config/prisma";
 import {
+  ensureSchemaUpgrades,
   loadStateFromSupabase,
   syncStateToSupabase,
 } from "./prismaStore";
+import {
+  deleteStoredCvObject,
+  pruneOrphanLocalUploads,
+} from "../services/storageService";
 
 export type UserRole = "jobseeker" | "employer" | "admin";
+
+export interface JobApplicationRequirements {
+  requireCvCheck: boolean;
+  minAtsScore: number;
+  requirePortfolio: boolean;
+  requireCertificate: boolean;
+  documentNote: string;
+}
+
+export const DEFAULT_JOB_REQUIREMENTS: JobApplicationRequirements = {
+  requireCvCheck: true,
+  minAtsScore: 0,
+  requirePortfolio: false,
+  requireCertificate: false,
+  documentNote: "",
+};
+
+export function normalizeJobApplicationRequirements(
+  raw: unknown
+): JobApplicationRequirements {
+  if (!raw || typeof raw !== "object") {
+    return { ...DEFAULT_JOB_REQUIREMENTS };
+  }
+  const obj = raw as Record<string, unknown>;
+  const requireCvCheck =
+    typeof obj.requireCvCheck === "boolean"
+      ? obj.requireCvCheck
+      : DEFAULT_JOB_REQUIREMENTS.requireCvCheck;
+  const rawScore = Number(obj.minAtsScore);
+  const minAtsScore =
+    requireCvCheck && Number.isFinite(rawScore)
+      ? Math.max(0, Math.min(100, Math.round(rawScore)))
+      : 0;
+  return {
+    requireCvCheck,
+    minAtsScore,
+    requirePortfolio: Boolean(obj.requirePortfolio),
+    requireCertificate: Boolean(obj.requireCertificate),
+    documentNote:
+      typeof obj.documentNote === "string"
+        ? obj.documentNote.trim().slice(0, 500)
+        : "",
+  };
+}
 
 export interface StoredUser {
   id: string;
@@ -114,6 +163,7 @@ export interface StoredJob {
   externalUrl?: string;
   description: string;
   requiredSkills: string[];
+  applicationRequirements?: JobApplicationRequirements;
   active: boolean;
   postedAt: string;
   jobEmbedding?: number[];
@@ -129,6 +179,14 @@ export interface StoredApplication {
   atsScore: number;
   matchReason: string;
   coverLetter?: string;
+  applicantPhone?: string;
+  applicantCity?: string;
+  portfolioUrl?: string;
+  portfolioFileName?: string;
+  portfolioStoragePath?: string;
+  certificateTitle?: string;
+  certificateFileName?: string;
+  certificateStoragePath?: string;
   status: "submitted" | "reviewed" | "shortlisted" | "rejected";
   candidateSummary?: {
     headline: string;
@@ -492,6 +550,99 @@ function ensureDirs(): void {
   }
 }
 
+function writeLocalVault(state: DatabaseState): void {
+  fs.writeFileSync(DB_FILE, JSON.stringify(state), "utf8");
+}
+
+function collectReferencedUploadPaths(state: DatabaseState): Set<string> {
+  const refs = new Set<string>();
+  for (const cv of state.cvs) {
+    if (cv.storedFilePath) refs.add(cv.storedFilePath);
+  }
+  for (const appItem of state.applications) {
+    if (appItem.portfolioStoragePath) refs.add(appItem.portfolioStoragePath);
+    if (appItem.certificateStoragePath) refs.add(appItem.certificateStoragePath);
+  }
+  return refs;
+}
+
+export async function runRetentionAndOrphanCleanup(
+  state: DatabaseState
+): Promise<boolean> {
+  let mutated = false;
+  const userIds = new Set(state.users.map((u) => u.id));
+  const jobIds = new Set(state.jobs.map((j) => j.id));
+
+  // 1. Bersihkan bookmark untuk lowongan atau akun yang sudah terhapus
+  if (Array.isArray(state.savedJobs)) {
+    const validSaved = state.savedJobs.filter(
+      (s) => userIds.has(s.userId) && jobIds.has(s.jobId)
+    );
+    if (validSaved.length !== state.savedJobs.length) {
+      state.savedJobs = validSaved;
+      mutated = true;
+    }
+  }
+
+  // 2. Pangkas excerpt teks CV berlebih di database (> 4000 karakter)
+  for (const cv of state.cvs) {
+    if (cv.cvTextExcerpt && cv.cvTextExcerpt.length > 4000) {
+      cv.cvTextExcerpt = cv.cvTextExcerpt.replace(/\s+/g, " ").trim().slice(0, 4000);
+      mutated = true;
+    }
+  }
+
+  // 3. Terapkan kebijakan retensi (retentionDays) untuk data kedaluwarsa & file fisiknya
+  const retentionDays = Number.parseInt(state.standards?.retentionDays || "0", 10);
+  if (Number.isFinite(retentionDays) && retentionDays > 0) {
+    const cutoffMs = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
+
+    // Hapus lamaran berstatus rejected yang melewati masa retensi
+    const keptApps: StoredApplication[] = [];
+    for (const appItem of state.applications) {
+      const createdMs = Date.parse(appItem.createdAt);
+      const expired =
+        appItem.status === "rejected" &&
+        Number.isFinite(createdMs) &&
+        createdMs < cutoffMs;
+      if (expired) {
+        await deleteStoredCvObject(appItem.portfolioStoragePath);
+        await deleteStoredCvObject(appItem.certificateStoragePath);
+        mutated = true;
+      } else {
+        keptApps.push(appItem);
+      }
+    }
+    state.applications = keptApps;
+
+    // Hapus CV lama yang melewati masa retensi apabila user masih memiliki CV lebih baru
+    const latestCvIdByUser = new Map<string, string>();
+    for (const cv of state.cvs) {
+      if (!latestCvIdByUser.has(cv.userId)) {
+        latestCvIdByUser.set(cv.userId, cv.cvId);
+      }
+    }
+    const keptCvs: StoredCV[] = [];
+    for (const cv of state.cvs) {
+      const createdMs = Date.parse(cv.createdAt);
+      const isLatest = latestCvIdByUser.get(cv.userId) === cv.cvId;
+      const expiredOldCv =
+        !isLatest && Number.isFinite(createdMs) && createdMs < cutoffMs;
+      if (expiredOldCv) {
+        await deleteStoredCvObject(cv.storedFilePath);
+        mutated = true;
+      } else {
+        keptCvs.push(cv);
+      }
+    }
+    state.cvs = keptCvs;
+  }
+
+  // 4. Hapus file yatim di folder uploads lokal yang tidak terhubung ke record mana pun
+  pruneOrphanLocalUploads(collectReferencedUploadPaths(state));
+  return mutated;
+}
+
 let cachedDb: DatabaseState | null = null;
 let supabaseActive = false;
 let syncQueue: Promise<void> = Promise.resolve();
@@ -507,7 +658,7 @@ function loadLocalJsonOrSeed(): DatabaseState {
     }
   }
   const seeded = buildInitialSeed();
-  fs.writeFileSync(DB_FILE, JSON.stringify(seeded, null, 2), "utf8");
+  writeLocalVault(seeded);
   return seeded;
 }
 
@@ -521,28 +672,50 @@ export async function initDataStore(): Promise<void> {
 
   if (!canUsePrisma) {
     supabaseActive = false;
+    await runRetentionAndOrphanCleanup(localState);
+    writeLocalVault(localState);
     cachedDb = localState;
     console.warn("[DataStore] Supabase/PostgreSQL tidak terjangkau; memakai local-json-vault.");
     return;
   }
 
   try {
+    await ensureSchemaUpgrades();
     const userCount = await prisma.user.count();
     if (userCount === 0) {
+      await runRetentionAndOrphanCleanup(localState);
       await syncStateToSupabase(localState);
       cachedDb = localState;
       console.log("[DataStore] Supabase kosong -> seed awal berhasil disinkronkan ke Supabase.");
     } else {
       cachedDb = await loadStateFromSupabase(localState.weeklyPipeline);
-      fs.writeFileSync(DB_FILE, JSON.stringify(cachedDb, null, 2), "utf8");
+      const cleaned = await runRetentionAndOrphanCleanup(cachedDb);
+      if (cleaned) {
+        await syncStateToSupabase(cachedDb);
+      }
+      writeLocalVault(cachedDb);
       console.log(`[DataStore] Terhubung ke Supabase PostgreSQL via Prisma (${cachedDb.users.length} users, ${cachedDb.jobs.length} jobs).`);
     }
     supabaseActive = true;
   } catch (err) {
     supabaseActive = false;
+    await runRetentionAndOrphanCleanup(localState);
     cachedDb = localState;
     console.error("[DataStore] Gagal inisialisasi Supabase, fallback ke local-json-vault:", err);
   }
+
+  // Jadwalkan pembersihan berkala harian tanpa menahan proses shutdown
+  setInterval(() => {
+    if (!cachedDb) return;
+    runRetentionAndOrphanCleanup(cachedDb)
+      .then((changed) => {
+        if (changed && cachedDb) {
+          return saveDbAsync(cachedDb);
+        }
+        return undefined;
+      })
+      .catch(() => {});
+  }, 24 * 60 * 60 * 1000).unref();
 }
 
 export function getDb(): DatabaseState {
@@ -556,7 +729,7 @@ export function getDb(): DatabaseState {
 export function saveDb(state: DatabaseState): void {
   ensureDirs();
   cachedDb = state;
-  fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2), "utf8");
+  writeLocalVault(state);
 
   if (supabaseActive) {
     const snapshot = JSON.parse(JSON.stringify(state)) as DatabaseState;
@@ -572,7 +745,7 @@ export function saveDb(state: DatabaseState): void {
 export async function saveDbAsync(state: DatabaseState): Promise<void> {
   ensureDirs();
   cachedDb = state;
-  fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2), "utf8");
+  writeLocalVault(state);
 
   if (!supabaseActive) return;
 

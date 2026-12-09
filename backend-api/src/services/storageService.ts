@@ -32,20 +32,14 @@ export interface StoredObjectResult {
 }
 
 /**
- * Menyimpan berkas CV ke Supabase Storage privat (jika kredensial memiliki izin)
- * serta menjaga salinan vault lokal agar proses tetap berjalan di lingkungan offline.
+ * Menyimpan berkas CV/lampiran ke Supabase Storage privat (jika kredensial memiliki izin)
+ * dan hanya menyimpan salinan lokal ketika Supabase nonaktif atau gagal dijangkau.
  */
 export async function storeCvBuffer(params: {
   objectName: string;
   buffer: Buffer;
   contentType: string;
 }): Promise<StoredObjectResult> {
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  }
-  const localPath = path.join(UPLOADS_DIR, path.basename(params.objectName));
-  fs.writeFileSync(localPath, params.buffer);
-
   const cfg = getSupabaseStorageConfig();
   if (cfg.enabled) {
     try {
@@ -62,6 +56,10 @@ export async function storeCvBuffer(params: {
         }
       );
       if (res.ok) {
+        const localMirror = path.join(UPLOADS_DIR, path.basename(params.objectName));
+        if (fs.existsSync(localMirror)) {
+          fs.unlinkSync(localMirror);
+        }
         return {
           storedPath: `supabase://${cfg.bucket}/${params.objectName}`,
           storageType: "supabase",
@@ -71,6 +69,12 @@ export async function storeCvBuffer(params: {
       // fallback ke vault lokal
     }
   }
+
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+  const localPath = path.join(UPLOADS_DIR, path.basename(params.objectName));
+  fs.writeFileSync(localPath, params.buffer);
 
   return { storedPath: localPath, storageType: "local" };
 }
@@ -116,7 +120,7 @@ export async function createSignedCvUrl(
   }
 }
 
-/** Menghapus berkas CV dari Supabase Storage maupun vault lokal. */
+/** Menghapus berkas CV/lampiran dari Supabase Storage maupun vault lokal. */
 export async function deleteStoredCvObject(storedPath?: string): Promise<void> {
   if (!storedPath) return;
 
@@ -152,4 +156,51 @@ export async function deleteStoredCvObject(storedPath?: string): Promise<void> {
   if (fs.existsSync(storedPath)) {
     fs.unlinkSync(storedPath);
   }
+}
+
+export function sanitizeStorageFileName(rawName: string): string {
+  const cleaned = path
+    .basename(rawName || "file")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_+/g, "_");
+  return cleaned.slice(-120) || "document";
+}
+
+export function resolveLocalObjectPath(storedPath?: string): string | null {
+  if (!storedPath) return null;
+  if (storedPath.startsWith("supabase://")) {
+    const withoutPrefix = storedPath.replace("supabase://", "");
+    const slashIdx = withoutPrefix.indexOf("/");
+    if (slashIdx < 0) return null;
+    const objectPath = withoutPrefix.slice(slashIdx + 1);
+    const localMirror = path.join(UPLOADS_DIR, path.basename(objectPath));
+    return fs.existsSync(localMirror) ? localMirror : null;
+  }
+  return fs.existsSync(storedPath) ? storedPath : null;
+}
+
+/** Menghapus berkas yatim di data/uploads yang sudah tidak dirujuk oleh CV atau lamaran mana pun. */
+export function pruneOrphanLocalUploads(referencedPaths: Set<string>): number {
+  if (!fs.existsSync(UPLOADS_DIR)) return 0;
+  const referencedNames = new Set<string>();
+  for (const p of referencedPaths) {
+    if (!p) continue;
+    referencedNames.add(path.basename(p));
+  }
+
+  let removed = 0;
+  for (const fileName of fs.readdirSync(UPLOADS_DIR)) {
+    if (!referencedNames.has(fileName)) {
+      const fullPath = path.join(UPLOADS_DIR, fileName);
+      try {
+        if (fs.statSync(fullPath).isFile()) {
+          fs.unlinkSync(fullPath);
+          removed += 1;
+        }
+      } catch {
+        // ignore single-file unlink failures
+      }
+    }
+  }
+  return removed;
 }

@@ -108,6 +108,10 @@ router.delete("/me", authenticateJWT, async (req: AuthenticatedRequest, res: Res
   for (const cv of db.cvs.filter((c) => c.userId === userId)) {
     await deleteStoredCvObject(cv.storedFilePath);
   }
+  for (const appItem of db.applications.filter((a) => a.userId === userId)) {
+    await deleteStoredCvObject(appItem.portfolioStoragePath);
+    await deleteStoredCvObject(appItem.certificateStoragePath);
+  }
 
   db.cvs = db.cvs.filter((c) => c.userId !== userId);
   db.profiles = db.profiles.filter((p) => p.userId !== userId);
