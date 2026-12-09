@@ -21,6 +21,9 @@ import {
   Pencil,
   Eye,
   Trash2,
+  Award,
+  FolderGit2,
+  Link2,
 } from "lucide-react";
 import { DashboardPageHeading } from "@/components/dashboard/dashboard-page-heading";
 import {
@@ -29,6 +32,13 @@ import {
 } from "@/components/dashboard/dashboard-diagrams";
 import { api } from "@/lib/api";
 import { ModalShell } from "@/components/ui/modal-shell";
+import {
+  JobApplicationRequirements,
+  DEFAULT_JOB_REQUIREMENTS,
+  getJobRequirements,
+  saveJobRequirements,
+  parseApplicationPayloadText,
+} from "@/lib/job-requirements";
 
 type ApplicantStatus = "submitted" | "reviewed" | "shortlisted" | "rejected";
 
@@ -41,6 +51,7 @@ interface CompanyJobItem {
   salaryRange?: string;
   description?: string;
   requiredSkills?: string[];
+  applicationRequirements?: JobApplicationRequirements;
   applicants: number;
   active: boolean;
   postedAt?: string;
@@ -53,6 +64,7 @@ interface CompanyCandidateItem {
   atsScore: number;
   matchReason: string;
   status: ApplicantStatus;
+  coverLetter?: string;
   candidateSummary?: {
     headline: string;
     education: string;
@@ -151,6 +163,11 @@ export function CompanyJobsSubpage() {
   const [salaryRange, setSalaryRange] = useState("");
   const [description, setDescription] = useState("");
   const [skillsText, setSkillsText] = useState("");
+  const [requireCvCheck, setRequireCvCheck] = useState(true);
+  const [minAtsScore, setMinAtsScore] = useState<number>(0);
+  const [requirePortfolio, setRequirePortfolio] = useState(false);
+  const [requireCertificate, setRequireCertificate] = useState(false);
+  const [documentNote, setDocumentNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -172,6 +189,11 @@ export function CompanyJobsSubpage() {
     setSalaryRange("");
     setDescription("");
     setSkillsText("");
+    setRequireCvCheck(DEFAULT_JOB_REQUIREMENTS.requireCvCheck);
+    setMinAtsScore(DEFAULT_JOB_REQUIREMENTS.minAtsScore);
+    setRequirePortfolio(DEFAULT_JOB_REQUIREMENTS.requirePortfolio);
+    setRequireCertificate(DEFAULT_JOB_REQUIREMENTS.requireCertificate);
+    setDocumentNote("");
     setFormError(null);
   };
 
@@ -181,6 +203,7 @@ export function CompanyJobsSubpage() {
   };
 
   const openEditForm = (job: CompanyJobItem) => {
+    const reqs = job.applicationRequirements || getJobRequirements(job.id);
     setEditingJobId(job.id);
     setTitle(job.title);
     setLocation(job.location);
@@ -188,6 +211,11 @@ export function CompanyJobsSubpage() {
     setSalaryRange(job.salaryRange || "");
     setDescription(job.description || "");
     setSkillsText((job.requiredSkills || []).join(", "));
+    setRequireCvCheck(reqs.requireCvCheck);
+    setMinAtsScore(reqs.minAtsScore);
+    setRequirePortfolio(reqs.requirePortfolio);
+    setRequireCertificate(reqs.requireCertificate);
+    setDocumentNote(reqs.documentNote || "");
     setFormError(null);
     setDetailJob(null);
     setShowForm(true);
@@ -199,6 +227,14 @@ export function CompanyJobsSubpage() {
     setFormError(null);
     setSaving(true);
 
+    const requirementConfig: JobApplicationRequirements = {
+      requireCvCheck,
+      minAtsScore: requireCvCheck ? Math.max(0, Math.min(100, Number(minAtsScore) || 0)) : 0,
+      requirePortfolio,
+      requireCertificate,
+      documentNote: documentNote.trim(),
+    };
+
     const payload = {
       title: title.trim(),
       location: location.trim() || "Indonesia (Remote)",
@@ -209,15 +245,22 @@ export function CompanyJobsSubpage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
+      applicationRequirements: requirementConfig,
     };
 
     try {
       if (editingJobId) {
         const updated = await api.updateCompanyJob<CompanyJobItem>(editingJobId, payload);
-        setJobs((prev) => prev.map((j) => (j.id === editingJobId ? updated : j)));
+        saveJobRequirements(updated.id || editingJobId, requirementConfig);
+        setJobs((prev) =>
+          prev.map((j) =>
+            j.id === editingJobId ? { ...updated, applicationRequirements: requirementConfig } : j
+          )
+        );
       } else {
         const created = await api.createCompanyJob<CompanyJobItem>(payload);
-        setJobs((prev) => [created, ...prev]);
+        saveJobRequirements(created.id, requirementConfig);
+        setJobs((prev) => [{ ...created, applicationRequirements: requirementConfig }, ...prev]);
       }
       resetJobForm();
       setShowForm(false);
@@ -432,13 +475,105 @@ export function CompanyJobsSubpage() {
                 Deskripsi &amp; Kualifikasi Pekerjaan
               </span>
               <textarea
-                rows={4}
+                rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Jelaskan tanggung jawab peran, lingkungan tim, serta kualifikasi kandidat yang diharapkan..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-[#0f2c56] leading-relaxed focus:outline-none focus:border-[#0f2c56] resize-none"
               />
             </label>
+
+            {/* Pengaturan Syarat Berkas & Cek CV Pelamar */}
+            <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56] flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#ce2731]" />
+                  Syarat Dokumen &amp; Evaluasi CV Pelamar
+                </span>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requireCvCheck}
+                    onChange={(e) => setRequireCvCheck(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-[#0f2c56] focus:ring-[#0f2c56]"
+                  />
+                  <div className="flex-1">
+                    <span className="font-bold text-[#0f2c56] block">
+                      Wajib Cek CV ATS Sebelum Melamar
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Kandidat harus sudah mengevaluasi CV di sistem agar profil ATS terlampir.
+                    </span>
+                  </div>
+                </label>
+
+                {requireCvCheck && (
+                  <label className="flex items-center justify-between gap-3 pl-6 pt-0.5">
+                    <span className="text-[11px] font-semibold text-slate-600">
+                      Skor ATS Minimal (0 = tanpa batas)
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={minAtsScore}
+                      onChange={(e) => setMinAtsScore(Number(e.target.value) || 0)}
+                      className="w-20 px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-mono font-bold text-[#0f2c56] text-center focus:outline-none focus:border-[#0f2c56]"
+                    />
+                  </label>
+                )}
+
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requirePortfolio}
+                    onChange={(e) => setRequirePortfolio(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-[#0f2c56] focus:ring-[#0f2c56]"
+                  />
+                  <div>
+                    <span className="font-bold text-[#0f2c56] block">
+                      Wajib Unggah Berkas Portofolio
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Pelamar wajib mengunggah file portofolio (PDF / ZIP / Gambar).
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requireCertificate}
+                    onChange={(e) => setRequireCertificate(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-[#0f2c56] focus:ring-[#0f2c56]"
+                  />
+                  <div>
+                    <span className="font-bold text-[#0f2c56] block">
+                      Wajib Unggah Berkas Sertifikat Pendukung
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Meminta sertifikat kompetensi, bootcamp, atau pelatihan terkait.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="block space-y-1 pt-1">
+                  <span className="text-[11px] font-bold uppercase text-slate-500">
+                    Catatan Khusus Berkas (Opsional)
+                  </span>
+                  <input
+                    type="text"
+                    value={documentNote}
+                    onChange={(e) => setDocumentNote(e.target.value)}
+                    placeholder="Contoh: Sertakan studi kasus API atau sertifikat cloud terbaru"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
+                  />
+                </label>
+              </div>
+            </div>
           </div>
         </ModalShell>
       )}
@@ -524,6 +659,34 @@ export function CompanyJobsSubpage() {
                 </div>
               </div>
             )}
+
+            {(() => {
+              const reqs =
+                detailJob.applicationRequirements || getJobRequirements(detailJob.id);
+              return (
+                <div className="p-3 rounded-2xl bg-[#edf2f9] space-y-2">
+                  <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                    Syarat Dokumen Pelamar
+                  </span>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-white text-[#0f2c56]">
+                      {reqs.requireCvCheck
+                        ? `Wajib Cek CV${reqs.minAtsScore > 0 ? ` (Min. ${reqs.minAtsScore})` : ""}`
+                        : "Cek CV Opsional"}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-white text-[#0f2c56]">
+                      Portofolio: {reqs.requirePortfolio ? "Wajib" : "Opsional"}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-white text-[#0f2c56]">
+                      Sertifikat: {reqs.requireCertificate ? "Wajib" : "Opsional"}
+                    </span>
+                  </div>
+                  {reqs.documentNote && (
+                    <p className="text-[11px] text-slate-600">{reqs.documentNote}</p>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </ModalShell>
       )}
@@ -569,6 +732,28 @@ export function CompanyJobsSubpage() {
                   {job.description}
                 </p>
               )}
+              {(() => {
+                const reqs = job.applicationRequirements || getJobRequirements(job.id);
+                return (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {reqs.requireCvCheck && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#edf2f9] text-[#0f2c56] text-[10px] font-bold">
+                        Wajib Cek CV{reqs.minAtsScore > 0 ? ` (${reqs.minAtsScore}+)` : ""}
+                      </span>
+                    )}
+                    {reqs.requirePortfolio && (
+                      <span className="px-2 py-0.5 rounded-md bg-red-50 text-[#ce2731] text-[10px] font-bold">
+                        Wajib Portofolio
+                      </span>
+                    )}
+                    {reqs.requireCertificate && (
+                      <span className="px-2 py-0.5 rounded-md bg-red-50 text-[#ce2731] text-[10px] font-bold">
+                        Wajib Sertifikat
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -818,6 +1003,60 @@ export function CompanyCandidatesSubpage() {
                   )}
                 </div>
               )}
+
+              {(() => {
+                const parsedApp = parseApplicationPayloadText(selected.coverLetter);
+                const hasDetails =
+                  Boolean(parsedApp.phone) ||
+                  Boolean(parsedApp.city) ||
+                  Boolean(parsedApp.portfolioUrl) ||
+                  Boolean(parsedApp.portfolioFileLabel) ||
+                  Boolean(parsedApp.certificateFileLabel) ||
+                  Boolean(parsedApp.certificateTitle) ||
+                  Boolean(parsedApp.coverNote);
+
+                if (!hasDetails) return null;
+
+                return (
+                  <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 space-y-2">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0f2c56]">
+                      Berkas &amp; Lampiran Pelamar
+                    </p>
+                    {(parsedApp.city || parsedApp.phone) && (
+                      <p className="text-[11px] text-slate-600">
+                        {[parsedApp.city, parsedApp.phone].filter(Boolean).join(" • ")}
+                      </p>
+                    )}
+                    {parsedApp.portfolioUrl && (
+                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5 truncate">
+                        <Link2 className="w-3 h-3 shrink-0 text-[#ce2731]" />
+                        <span className="truncate font-semibold">{parsedApp.portfolioUrl}</span>
+                      </p>
+                    )}
+                    {parsedApp.portfolioFileLabel && (
+                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5">
+                        <FolderGit2 className="w-3 h-3 shrink-0 text-[#0f2c56]" />
+                        <span className="truncate font-semibold">{parsedApp.portfolioFileLabel}</span>
+                      </p>
+                    )}
+                    {(parsedApp.certificateTitle || parsedApp.certificateFileLabel) && (
+                      <p className="text-[11px] text-[#0f2c56] flex items-center gap-1.5">
+                        <Award className="w-3 h-3 shrink-0 text-[#ce2731]" />
+                        <span className="truncate font-semibold">
+                          {[parsedApp.certificateTitle, parsedApp.certificateFileLabel]
+                            .filter(Boolean)
+                            .join(" — ")}
+                        </span>
+                      </p>
+                    )}
+                    {parsedApp.coverNote && (
+                      <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-200/80 pt-1.5">
+                        {parsedApp.coverNote}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
