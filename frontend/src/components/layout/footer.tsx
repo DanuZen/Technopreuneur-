@@ -103,11 +103,11 @@ export function Footer() {
               </li>
               <li className="pt-1">
                 <span className="font-semibold text-white">M. Gilang Ramadhan</span>
-                <span className="block text-[11px] text-slate-400">23346013 · Backend Lead</span>
+                <span className="block text-[11px] text-slate-400">23346013 · Backend AI Lead</span>
               </li>
               <li className="pt-1">
                 <span className="font-semibold text-white">Florensius Panca Gati</span>
-                <span className="block text-[11px] text-slate-400">23343006 · Backend AI Lead</span>
+                <span className="block text-[11px] text-slate-400">23343006 · Backend Lead</span>
               </li>
             </ul>
           </div>

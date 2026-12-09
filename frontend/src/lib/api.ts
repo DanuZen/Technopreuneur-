@@ -21,6 +21,23 @@ class ApiClient {
     return null;
   }
 
+  public getSessionUser(): User | null {
+    if (typeof window === "undefined") return null;
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const raw = localStorage.getItem("cm_user");
+      if (!raw) return null;
+      return JSON.parse(raw) as User;
+    } catch {
+      return null;
+    }
+  }
+
+  public isAuthenticated(): boolean {
+    return Boolean(this.getSessionUser());
+  }
+
   public setToken(token: string): void {
     if (typeof window !== "undefined") {
       localStorage.setItem("cm_token", token);

@@ -1530,7 +1530,23 @@ export default function HomePage() {
               >
                 Tutup
               </button>
-              {selectedLiveJob.externalUrl ? (
+              {!api.isAuthenticated() ? (
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/user/dashboard/lowongan/apply/${selectedLiveJob.id}`)}`}
+                  className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#0f2c56] hover:bg-[#ce2731] text-white text-xs font-bold transition-colors"
+                >
+                  <span>Masuk untuk Melamar</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : api.getSessionUser()?.role !== "jobseeker" ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold cursor-not-allowed"
+                >
+                  <span>Khusus Akun Pencari Kerja</span>
+                </button>
+              ) : selectedLiveJob.externalUrl ? (
                 <a
                   href={selectedLiveJob.externalUrl}
                   target="_blank"
@@ -1542,7 +1558,7 @@ export default function HomePage() {
                 </a>
               ) : (
                 <Link
-                  href={`/apply/${selectedLiveJob.id}`}
+                  href={`/user/dashboard/lowongan/apply/${selectedLiveJob.id}`}
                   className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors"
                 >
                   <span>Kirim Lamaran Cepat</span>

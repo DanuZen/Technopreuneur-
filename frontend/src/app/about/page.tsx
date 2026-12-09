@@ -17,17 +17,17 @@ const TEAM_MEMBERS = [
   },
   {
     name: "Muhammad Gilang Ramadhan",
-    role: "Backend Lead",
+    role: "Backend AI Lead",
     nim: "23346013",
     photo: "/gilang.png",
-    focus: "REST API, autentikasi pengguna, dan integrasi data lowongan kerja.",
+    focus: "Pipeline NLP, penilaian CV 5 dimensi, dan pencocokan berbasis pgvector.",
   },
   {
     name: "Florensius Panca Gati",
-    role: "Backend AI Lead",
+    role: "Backend Lead",
     nim: "23343006",
     photo: "/team-panca-v2.png",
-    focus: "Pipeline NLP, penilaian CV 5 dimensi, dan pencocokan berbasis pgvector.",
+    focus: "REST API, autentikasi pengguna, dan integrasi data lowongan kerja.",
   },
 ];
 

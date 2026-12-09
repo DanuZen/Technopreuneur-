@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   MapPin,
@@ -15,14 +16,17 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
   ChevronRight,
+  Lock,
+  Sparkles,
 } from "lucide-react";
-import { JobItem } from "@/types";
+import { JobItem, User } from "@/types";
 import { api } from "@/lib/api";
 import { ModalShell } from "@/components/ui/modal-shell";
 
 const TOTAL_SLIDES = 2;
 
 export default function JobsPage() {
+  const router = useRouter();
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
   const [workType, setWorkType] = useState("");
@@ -31,13 +35,72 @@ export default function JobsPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [appliedIds, setAppliedIds] = useState<string[]>([]);
+  const [sessionUser, setSessionUser] = useState<User | null>(null);
+  const [hasOwnCv, setHasOwnCv] = useState(false);
 
-  useEffect(() => {
-    setSavedIds(api.getSavedJobIds());
-    api.syncSavedJobIds().then(setSavedIds).catch(() => {});
+  const isLoggedIn = Boolean(sessionUser);
+  const isJobseeker = sessionUser?.role === "jobseeker";
+  const canShowMatchPercent = isJobseeker && hasOwnCv;
+
+  const syncAuthAndUserData = useCallback(async () => {
+    const user = api.getSessionUser();
+    setSessionUser(user);
+
+    if (!user) {
+      setHasOwnCv(false);
+      setSavedIds([]);
+      setAppliedIds([]);
+      return;
+    }
+
+    if (user.role === "jobseeker") {
+      setSavedIds(api.getSavedJobIds());
+      const localAnalysis = api.getCurrentAnalysis();
+      if (localAnalysis) {
+        setHasOwnCv(true);
+      }
+
+      const [syncedSaved, syncedCvs, myApps] = await Promise.allSettled([
+        api.syncSavedJobIds(),
+        api.syncMyCVs(),
+        api.getMyApplications(),
+      ]);
+
+      if (syncedSaved.status === "fulfilled") {
+        setSavedIds(syncedSaved.value);
+      }
+      if (syncedCvs.status === "fulfilled") {
+        setHasOwnCv(syncedCvs.value.length > 0 || Boolean(api.getCurrentAnalysis()));
+      }
+      if (myApps.status === "fulfilled") {
+        setAppliedIds(myApps.value.map((a) => a.jobId));
+      }
+    } else {
+      setHasOwnCv(false);
+      setSavedIds([]);
+      setAppliedIds([]);
+    }
   }, []);
 
+  useEffect(() => {
+    syncAuthAndUserData();
+    const onRefresh = () => {
+      syncAuthAndUserData();
+    };
+    window.addEventListener("storage", onRefresh);
+    window.addEventListener("pasbana:user-updated", onRefresh);
+    return () => {
+      window.removeEventListener("storage", onRefresh);
+      window.removeEventListener("pasbana:user-updated", onRefresh);
+    };
+  }, [syncAuthAndUserData]);
+
   const handleToggleSave = (jobId: string) => {
+    if (!isLoggedIn) {
+      router.push("/login?next=/jobs");
+      return;
+    }
     const updated = api.toggleSavedJob(jobId);
     setSavedIds(updated);
   };
@@ -64,21 +127,25 @@ export default function JobsPage() {
   const touchStartYRef = useRef<number | null>(null);
   const activeSlideRef = useRef<number>(0);
 
-  const fetchJobs = async () => {
+  const fetchJobs = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await api.getJobs({ keyword, location, workType });
       setJobs(Array.isArray(data) ? data : []);
     } catch {
-      setJobs(SAMPLE_JOBS);
+      setJobs([]);
+      setError(
+        "Gagal memuat data lowongan dari server. Pastikan koneksi Anda aktif lalu coba muat ulang."
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, [keyword, location, workType]);
 
   useEffect(() => {
     fetchJobs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -231,6 +298,10 @@ export default function JobsPage() {
     }
   };
 
+  const displayedJobs = jobs.map((job) =>
+    canShowMatchPercent ? job : { ...job, matchScore: undefined }
+  );
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -268,7 +339,7 @@ export default function JobsPage() {
             </h1>
 
             <p className={`text-xs sm:text-base text-slate-600 max-w-lg leading-[1.7] sm:leading-relaxed ${getTextRevealClass(0, "delay-200")}`}>
-              Temukan lowongan dari mitra perusahaan terverifikasi, lengkap dengan analisis kesesuaian keahlian Pasbana.
+              Temukan lowongan aktif dari mitra perusahaan terverifikasi di database Pasbana{canShowMatchPercent ? ", lengkap dengan persentase kecocokan AI terhadap CV Anda" : ""}.
             </p>
 
             <div className={`pt-0.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto ${getTextRevealClass(0, "delay-300")}`}>
@@ -277,14 +348,16 @@ export default function JobsPage() {
                 onClick={() => goToSlide(1)}
                 className="px-3.5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-[#0f2c56] hover:bg-[#163861] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
-                <span className="truncate">Lihat {jobs.length} Lowongan</span>
+                <span className="truncate">
+                  {loading ? "Memuat Lowongan..." : `Lihat ${displayedJobs.length} Lowongan`}
+                </span>
                 <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               </button>
               <Link
-                href="/evaluate"
+                href={isLoggedIn ? "/evaluate" : "/login?next=/jobs"}
                 className="px-3.5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-[#ce2731] hover:bg-[#b01e27] text-white text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center text-center"
               >
-                Cek Kecocokan CV
+                {isLoggedIn ? "Cek Kecocokan CV" : "Masuk untuk Cocokkan CV"}
               </Link>
             </div>
           </div>
@@ -337,6 +410,7 @@ export default function JobsPage() {
                     <option value="full-time">Full-time</option>
                     <option value="part-time">Part-time</option>
                     <option value="internship">Magang (Internship)</option>
+                    <option value="contract">Kontrak (Contract)</option>
                     <option value="remote">Remote</option>
                   </select>
                 </div>
@@ -364,7 +438,7 @@ export default function JobsPage() {
                 Lowongan Terkurasi
               </span>
               <h2 className={`text-lg sm:text-3xl font-extrabold text-white leading-tight ${getTextRevealClass(1, "delay-150")}`}>
-                Menampilkan {jobs.length} Peluang Aktif
+                Menampilkan {displayedJobs.length} Peluang Aktif
               </h2>
             </div>
 
@@ -380,6 +454,40 @@ export default function JobsPage() {
             </div>
           </div>
 
+          {!isLoggedIn && (
+            <div className="shrink-0 rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-white/90">
+                <Lock className="w-3.5 h-3.5 text-[#ce2731] shrink-0" aria-hidden="true" />
+                <span>
+                  Masuk akun Pencari Kerja &amp; lengkapi CV untuk melihat persentase kecocokan AI dan mengirim lamaran.
+                </span>
+              </div>
+              <Link
+                href="/login?next=/jobs"
+                className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-[#ce2731] hover:bg-white hover:text-[#0f2c56] text-white font-bold text-[11px] transition-colors shrink-0"
+              >
+                Masuk Sekarang
+              </Link>
+            </div>
+          )}
+
+          {isLoggedIn && isJobseeker && !hasOwnCv && (
+            <div className="shrink-0 rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-white/90">
+                <Sparkles className="w-3.5 h-3.5 text-[#ce2731] shrink-0" aria-hidden="true" />
+                <span>
+                  Unggah CV atau isi kuesioner ATS Anda agar sistem dapat menghitung persentase kecocokan AI di setiap lowongan.
+                </span>
+              </div>
+              <Link
+                href="/user/dashboard/evaluasi"
+                className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-white text-[#0f2c56] hover:bg-[#ce2731] hover:text-white font-bold text-[11px] transition-colors shrink-0"
+              >
+                Unggah / Susun CV
+              </Link>
+            </div>
+          )}
+
           <div
             data-jobs-scroll="true"
             className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2.5 sm:space-y-4 select-text"
@@ -387,34 +495,46 @@ export default function JobsPage() {
             {loading && (
               <div className="h-full flex flex-col items-center justify-center gap-3 py-12">
                 <Loader2 className="w-8 h-8 text-white animate-spin" aria-hidden="true" />
-                <p className="text-sm text-white/80 font-medium">Memuat data lowongan kerja...</p>
+                <p className="text-sm text-white/80 font-medium">Memuat data lowongan kerja aktual...</p>
               </div>
             )}
 
             {!loading && error && (
-              <div className="p-5 bg-[#ce2731] text-white rounded-[24px] text-sm font-medium flex items-center gap-3">
-                <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span>{error}</span>
+              <div className="p-5 bg-[#ce2731] text-white rounded-[24px] text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchJobs}
+                  className="px-4 py-2 rounded-xl bg-white text-[#0f2c56] text-xs font-extrabold cursor-pointer shrink-0"
+                >
+                  Muat Ulang
+                </button>
               </div>
             )}
 
-            {!loading && !error && jobs.length === 0 && (
+            {!loading && !error && displayedJobs.length === 0 && (
               <div className="py-16 text-center space-y-3 bg-white text-[#0f2c56] rounded-[28px] p-8">
                 <Briefcase className="w-12 h-12 text-[#0f2c56] mx-auto" aria-hidden="true" />
                 <h3 className="text-base font-bold">Tidak ada lowongan yang sesuai kriteria</h3>
                 <p className="text-xs text-slate-600 max-w-sm mx-auto">
-                  Coba ubah kata kunci pencarian atau bersihkan filter lokasi untuk melihat lowongan lainnya.
+                  Coba ubah kata kunci pencarian atau bersihkan filter lokasi untuk melihat lowongan aktif di database.
                 </p>
               </div>
             )}
 
-            {!loading && !error && jobs.length > 0 && (
+            {!loading && !error && displayedJobs.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4 pb-2">
-                {jobs.map((job) => (
+                {displayedJobs.map((job) => (
                   <JobCard
                     key={job.id}
                     job={job}
+                    isLoggedIn={isLoggedIn}
+                    isJobseeker={isJobseeker}
                     saved={savedIds.includes(job.id)}
+                    applied={appliedIds.includes(job.id)}
                     onToggleSave={() => handleToggleSave(job.id)}
                     onSelect={() => setSelectedJob(job)}
                   />
@@ -426,17 +546,19 @@ export default function JobsPage() {
       </section>
 
       {selectedJob && (() => {
+        const effectiveScore = canShowMatchPercent ? selectedJob.matchScore : undefined;
         const isModalSaved = savedIds.includes(selectedJob.id);
+        const isModalApplied = appliedIds.includes(selectedJob.id);
         return (
           <ModalShell
             onClose={() => setSelectedJob(null)}
             ariaLabel={`Detail lowongan ${selectedJob.title}`}
             size="lg"
             badge={
-              selectedJob.matchScore !== undefined
-                ? selectedJob.matchScore >= 40
-                  ? `${selectedJob.matchScore}% Cocok`
-                  : `Belum Cocok (${selectedJob.matchScore}%)`
+              effectiveScore !== undefined
+                ? effectiveScore >= 40
+                  ? `${effectiveScore}% Cocok`
+                  : `Belum Cocok (${effectiveScore}%)`
                 : "Lowongan Terbuka"
             }
             headerPills={
@@ -473,20 +595,38 @@ export default function JobsPage() {
             }
             footer={
               <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSave(selectedJob.id)}
-                  className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    isModalSaved
-                      ? "bg-[#0f2c56] border-[#0f2c56] text-white"
-                      : "bg-white border-slate-200 text-[#0f2c56] hover:border-[#0f2c56]"
-                  }`}
-                >
-                  <Bookmark className={`w-3.5 h-3.5 ${isModalSaved ? "fill-current" : ""}`} />
-                  <span>{isModalSaved ? "Tersimpan" : "Simpan"}</span>
-                </button>
+                {isLoggedIn && isJobseeker && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSave(selectedJob.id)}
+                    className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      isModalSaved
+                        ? "bg-[#0f2c56] border-[#0f2c56] text-white"
+                        : "bg-white border-slate-200 text-[#0f2c56] hover:border-[#0f2c56]"
+                    }`}
+                  >
+                    <Bookmark className={`w-3.5 h-3.5 ${isModalSaved ? "fill-current" : ""}`} />
+                    <span>{isModalSaved ? "Tersimpan" : "Simpan"}</span>
+                  </button>
+                )}
 
-                {selectedJob.externalUrl ? (
+                {!isLoggedIn ? (
+                  <Link
+                    href={`/login?next=${encodeURIComponent(`/user/dashboard/lowongan/apply/${selectedJob.id}`)}`}
+                    className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#0f2c56] hover:bg-[#ce2731] text-white text-xs font-bold transition-colors"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Masuk untuk Melamar</span>
+                  </Link>
+                ) : !isJobseeker ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold cursor-not-allowed"
+                  >
+                    <span>Khusus Akun Pencari Kerja</span>
+                  </button>
+                ) : selectedJob.externalUrl ? (
                   <a
                     href={selectedJob.externalUrl}
                     target="_blank"
@@ -496,9 +636,18 @@ export default function JobsPage() {
                     <span>Lamar di Sumber Asli</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
+                ) : isModalApplied ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-default"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Lamaran Sudah Terkirim</span>
+                  </button>
                 ) : (
                   <Link
-                    href={`/apply/${selectedJob.id}`}
+                    href={`/user/dashboard/lowongan/apply/${selectedJob.id}`}
                     className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors"
                   >
                     <span>Kirim Lamaran Cepat</span>
@@ -541,12 +690,18 @@ export default function JobsPage() {
 
 function JobCard({
   job,
+  isLoggedIn,
+  isJobseeker,
   saved,
+  applied,
   onToggleSave,
   onSelect,
 }: {
   job: JobItem;
+  isLoggedIn: boolean;
+  isJobseeker: boolean;
   saved: boolean;
+  applied: boolean;
   onToggleSave: () => void;
   onSelect: () => void;
 }) {
@@ -561,89 +716,110 @@ function JobCard({
           onSelect();
         }
       }}
-      className="p-3.5 sm:p-5 bg-white text-[#0f2c56] border border-slate-200 hover:border-[#0f2c56] rounded-[20px] sm:rounded-[24px] space-y-2 sm:space-y-3 transition-colors cursor-pointer group"
+      className="p-3.5 sm:p-5 bg-white text-[#0f2c56] border border-slate-200 hover:border-[#0f2c56] rounded-[20px] sm:rounded-[24px] space-y-2 sm:space-y-3 transition-colors cursor-pointer group flex flex-col justify-between"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="space-y-0.5 sm:space-y-1 min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <h3 className="text-sm sm:text-lg font-extrabold text-[#0f2c56] leading-snug">{job.title}</h3>
-            <span
-              className={`text-[9px] sm:text-[10px] px-2 py-0.5 sm:px-2.5 rounded-full font-bold shrink-0 ${
-                job.source === "internal"
-                  ? "bg-[#0f2c56] text-white"
-                  : "border border-slate-200 text-[#0f2c56] bg-white"
+      <div className="space-y-2 sm:space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5 sm:space-y-1 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h3 className="text-sm sm:text-lg font-extrabold text-[#0f2c56] leading-snug">{job.title}</h3>
+              <span
+                className={`text-[9px] sm:text-[10px] px-2 py-0.5 sm:px-2.5 rounded-full font-bold shrink-0 ${
+                  job.source === "internal"
+                    ? "bg-[#0f2c56] text-white"
+                    : "border border-slate-200 text-[#0f2c56] bg-white"
+                }`}
+              >
+                {job.source === "internal" ? "Mitra Terverifikasi" : "Jooble"}
+              </span>
+            </div>
+
+            <p className="text-[11px] sm:text-sm font-bold text-slate-700 truncate">{job.companyName}</p>
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:gap-2.5 text-[11px] sm:text-xs text-slate-600 pt-0.5">
+              <span className="flex items-center gap-1 font-semibold">
+                <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ce2731] shrink-0" aria-hidden="true" />
+                {job.location}
+              </span>
+              <span>•</span>
+              <span className="capitalize font-semibold">{job.workType}</span>
+              {job.salaryRange && (
+                <>
+                  <span>•</span>
+                  <span className="font-bold text-[#0f2c56]">{job.salaryRange}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {job.matchScore !== undefined && (
+            <div
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 text-white rounded-full text-[10px] sm:text-[11px] font-bold self-start shrink-0 ${
+                job.matchScore >= 40 ? "bg-[#ce2731]" : "bg-[#0f2c56]"
               }`}
             >
-              {job.source === "internal" ? "Mitra Terverifikasi" : "Jooble"}
-            </span>
-          </div>
-
-          <p className="text-[11px] sm:text-sm font-bold text-slate-700 truncate">{job.companyName}</p>
-
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:gap-2.5 text-[11px] sm:text-xs text-slate-600 pt-0.5">
-            <span className="flex items-center gap-1 font-semibold">
-              <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ce2731] shrink-0" aria-hidden="true" />
-              {job.location}
-            </span>
-            <span>•</span>
-            <span className="capitalize font-semibold">{job.workType}</span>
-            {job.salaryRange && (
-              <>
-                <span>•</span>
-                <span className="font-bold text-[#0f2c56]">{job.salaryRange}</span>
-              </>
-            )}
-          </div>
+              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" aria-hidden="true" />
+              <span>
+                {job.matchScore >= 40
+                  ? `${job.matchScore}% Cocok`
+                  : `Belum Cocok (${job.matchScore}%)`}
+              </span>
+            </div>
+          )}
         </div>
 
-        {job.matchScore !== undefined && (
-          <div
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 text-white rounded-full text-[10px] sm:text-[11px] font-bold self-start shrink-0 ${
-              job.matchScore >= 40 ? "bg-[#ce2731]" : "bg-[#0f2c56]"
-            }`}
-          >
-            <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" aria-hidden="true" />
-            <span>
-              {job.matchScore >= 40
-                ? `${job.matchScore}% Cocok`
-                : `Belum Cocok (${job.matchScore}%)`}
+        <p className="text-[11px] sm:text-xs text-slate-600 line-clamp-2 leading-snug sm:leading-relaxed">{job.description}</p>
+
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          {job.requiredSkills.map((skill, idx) => (
+            <span
+              key={idx}
+              className="text-[10px] sm:text-[11px] px-2 py-0.5 sm:px-2.5 rounded-md sm:rounded-lg border border-slate-200 bg-white text-[#0f2c56] font-bold"
+            >
+              {skill}
             </span>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
 
-      <p className="text-[11px] sm:text-xs text-slate-600 line-clamp-2 leading-snug sm:leading-relaxed">{job.description}</p>
-
-      <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-        {job.requiredSkills.map((skill, idx) => (
-          <span
-            key={idx}
-            className="text-[10px] sm:text-[11px] px-2 py-0.5 sm:px-2.5 rounded-md sm:rounded-lg border border-slate-200 bg-white text-[#0f2c56] font-bold"
+      <div className="flex items-center justify-between gap-2 pt-2 sm:pt-2.5 border-t border-slate-100">
+        {isLoggedIn && isJobseeker ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave();
+            }}
+            className={`text-[11px] sm:text-xs font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border transition-colors flex items-center gap-1.5 cursor-pointer ${
+              saved
+                ? "bg-[#0f2c56] border-[#0f2c56] text-white"
+                : "bg-white border-slate-200 text-[#0f2c56] hover:border-[#0f2c56]"
+            }`}
+            aria-label={saved ? "Hapus dari simpanan" : "Simpan lowongan ini"}
           >
-            {skill}
+            <Bookmark className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${saved ? "fill-white text-white" : ""}`} aria-hidden="true" />
+            {saved ? "Disimpan" : "Simpan"}
+          </button>
+        ) : (
+          <span className="text-[11px] font-semibold text-slate-400">
+            Detail Lowongan
           </span>
-        ))}
-      </div>
+        )}
 
-      <div className="flex items-center justify-between pt-2 sm:pt-2.5 border-t border-slate-100">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSave();
-          }}
-          className={`text-[11px] sm:text-xs font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border transition-colors flex items-center gap-1.5 cursor-pointer ${
-            saved
-              ? "bg-[#0f2c56] border-[#0f2c56] text-white"
-              : "bg-white border-slate-200 text-[#0f2c56] hover:border-[#0f2c56]"
-          }`}
-          aria-label={saved ? "Hapus dari simpanan" : "Simpan lowongan ini"}
-        >
-          <Bookmark className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${saved ? "fill-white text-white" : ""}`} aria-hidden="true" />
-          {saved ? "Disimpan" : "Simpan"}
-        </button>
-
-        {job.externalUrl ? (
+        {!isLoggedIn ? (
+          <Link
+            href={`/login?next=${encodeURIComponent(`/user/dashboard/lowongan/apply/${job.id}`)}`}
+            onClick={(e) => e.stopPropagation()}
+            className="text-[11px] sm:text-xs font-bold px-3.5 py-1.5 sm:px-4 sm:py-2 bg-[#0f2c56] hover:bg-[#ce2731] text-white rounded-lg sm:rounded-xl transition-colors inline-flex items-center gap-1.5"
+          >
+            <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+            <span>Masuk untuk Melamar</span>
+          </Link>
+        ) : !isJobseeker ? (
+          <span className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-500">
+            Khusus Pencari Kerja
+          </span>
+        ) : job.externalUrl ? (
           <a
             href={job.externalUrl}
             target="_blank"
@@ -654,9 +830,14 @@ function JobCard({
             Lamar di Sumber Asli
             <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
           </a>
+        ) : applied ? (
+          <span className="text-[11px] sm:text-xs font-bold px-3.5 py-1.5 sm:px-4 sm:py-2 bg-emerald-600 text-white rounded-lg sm:rounded-xl inline-flex items-center gap-1.5">
+            <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+            Sudah Dilamar
+          </span>
         ) : (
           <Link
-            href={`/apply/${job.id}`}
+            href={`/user/dashboard/lowongan/apply/${job.id}`}
             onClick={(e) => e.stopPropagation()}
             className="text-[11px] sm:text-xs font-bold px-3.5 py-1.5 sm:px-4 sm:py-2 bg-[#ce2731] hover:bg-[#b01e27] text-white rounded-lg sm:rounded-xl transition-colors inline-flex items-center"
           >
@@ -667,45 +848,3 @@ function JobCard({
     </article>
   );
 }
-
-const SAMPLE_JOBS: JobItem[] = [
-  {
-    id: "job-1",
-    title: "Junior Frontend Developer",
-    companyName: "PT Teknologi Berdaya Nusantara",
-    location: "Jakarta (Hybrid)",
-    workType: "full-time",
-    salaryRange: "Rp 6.000.000 - Rp 9.000.000",
-    source: "internal",
-    description: "Kami mencari fresh graduate atau talenta muda dengan kemahiran React, TypeScript, dan Tailwind CSS untuk bergabung dengan tim produk web kami.",
-    requiredSkills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Git"],
-    postedAt: "2026-11-10",
-    matchScore: 92,
-  },
-  {
-    id: "job-2",
-    title: "Web UI Engineer Intern",
-    companyName: "PT Solusi Kreasi Bangsa",
-    location: "Bandung (Remote)",
-    workType: "internship",
-    salaryRange: "Rp 3.500.000 (Uang Saku)",
-    source: "internal",
-    description: "Program magang intensif 6 bulan untuk mahasiswa tingkat akhir / fresh graduate yang ingin mengasah kemampuan arsitektur UI dan implementasi desain Figma.",
-    requiredSkills: ["HTML/CSS", "JavaScript", "Figma to Code", "Responsive Layout"],
-    postedAt: "2026-11-08",
-    matchScore: 85,
-  },
-  {
-    id: "job-3",
-    title: "Junior Backend Developer",
-    companyName: "PT Data Presisi Solusindo",
-    location: "Surabaya",
-    workType: "full-time",
-    salaryRange: "Rp 6.500.000 - Rp 9.500.000",
-    source: "internal",
-    description: "Tanggung jawab mencakup pengembangan API RESTful menggunakan Node.js Express atau Python FastAPI serta integrasi database PostgreSQL.",
-    requiredSkills: ["Node.js", "Express", "PostgreSQL", "REST API"],
-    postedAt: "2026-11-09",
-    matchScore: 78,
-  },
-];

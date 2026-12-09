@@ -20,45 +20,6 @@ import { DashboardPageHeading } from "@/components/dashboard/dashboard-page-head
 import { LowonganPageSkeleton } from "@/components/ui/dashboard-skeleton";
 import { ModalShell } from "@/components/ui/modal-shell";
 
-const DEFAULT_RECOMMENDED_JOBS: JobItem[] = [
-  {
-    id: "rec-1",
-    title: "Junior Frontend Developer",
-    companyName: "PT Teknologi Berdaya Nusantara",
-    location: "Jakarta (Hybrid)",
-    workType: "full-time",
-    salaryRange: "Rp 6.000.000 - Rp 9.000.000",
-    source: "internal",
-    description: "Mencari fresh graduate dengan kemahiran React, TypeScript, dan Tailwind CSS.",
-    requiredSkills: ["React", "TypeScript", "Tailwind CSS", "Git"],
-    postedAt: "2026-11-10",
-  },
-  {
-    id: "rec-2",
-    title: "Web UI Engineer Intern",
-    companyName: "PT Solusi Kreasi Bangsa",
-    location: "Bandung (Remote)",
-    workType: "internship",
-    salaryRange: "Rp 3.500.000 (Uang Saku)",
-    source: "internal",
-    description: "Program magang intensif pengembangan antarmuka web modern dengan Next.js.",
-    requiredSkills: ["React", "HTML/CSS", "JavaScript", "Responsive Layout"],
-    postedAt: "2026-11-08",
-  },
-  {
-    id: "rec-3",
-    title: "Junior Web Developer",
-    companyName: "PT Data Presisi Solusindo",
-    location: "Surabaya",
-    workType: "full-time",
-    salaryRange: "Rp 6.500.000 - Rp 9.500.000",
-    source: "internal",
-    description: "Integrasi antarmuka web dengan REST API dan PostgreSQL.",
-    requiredSkills: ["TypeScript", "Next.js", "REST API", "Git"],
-    postedAt: "2026-11-09",
-  },
-];
-
 const SKILL_DISPLAY_MAP: Record<string, string> = {
   html_css: "HTML/CSS",
   rest_api: "REST API",
@@ -174,7 +135,7 @@ const APP_STATUS_META: Record<
 export default function LowonganCocokPage() {
   const [loading, setLoading] = useState(true);
   const [analysis, setAnalysis] = useState<CVAnalysisResult | null>(null);
-  const [jobs, setJobs] = useState<JobItem[]>(DEFAULT_RECOMMENDED_JOBS);
+  const [jobs, setJobs] = useState<JobItem[]>([]);
   const [applications, setApplications] = useState<MyApplicationItem[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"all" | "matched" | "unmatched" | "saved" | "applied">("all");
@@ -192,7 +153,7 @@ export default function LowonganCocokPage() {
         api.syncMyCVs().catch(() => api.getHistory()),
         api
           .getRecommendedJobs()
-          .catch(() => api.getJobs().catch(() => DEFAULT_RECOMMENDED_JOBS)),
+          .catch(() => api.getJobs().catch(() => [] as JobItem[])),
         api.getMyApplications().catch(() => []),
         api.syncSavedJobIds().catch(() => api.getSavedJobIds()),
       ]);
@@ -587,7 +548,7 @@ export default function LowonganCocokPage() {
                     </button>
                   ) : (
                     <Link
-                      href={`/apply/${job.id}`}
+                      href={`/user/dashboard/lowongan/apply/${job.id}`}
                       onClick={(e) => e.stopPropagation()}
                       className="w-full inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors"
                     >
@@ -731,7 +692,7 @@ export default function LowonganCocokPage() {
                   </button>
                 ) : (
                   <Link
-                    href={`/apply/${selectedJob.id}`}
+                    href={`/user/dashboard/lowongan/apply/${selectedJob.id}`}
                     className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#ce2731] hover:bg-[#0f2c56] text-white text-xs font-bold transition-colors"
                   >
                     <span>Kirim Lamaran Profil</span>
