@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     url: "https://pasbana.dann.studio",
     siteName: "Pasbana",
     title: "Pasbana: Evaluasi CV & Rekomendasi Karir Presisi",
-    description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
+    description: "Evaluasi CV 5 dimensi instan, ekspor PDF Harvard ATS, dan rekomendasi lowongan presisi.",
     images: [
       {
         url: "https://pasbana.dann.studio/og-image.jpg",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Pasbana: Evaluasi CV & Rekomendasi Karir Presisi",
-    description: "Evaluasi CV 5 dimensi instan, ekspor Harvard ATS PDF, dan rekomendasi lowongan kerja presisi untuk fresh graduate.",
+    description: "Evaluasi CV 5 dimensi instan, ekspor PDF Harvard ATS, dan rekomendasi lowongan presisi.",
     images: ["https://pasbana.dann.studio/og-image.jpg"],
   },
   icons: {
