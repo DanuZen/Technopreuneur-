@@ -1,4 +1,7 @@
 import nodemailer from "nodemailer";
+import { PASBANA_LOGO_PNG_BASE64 } from "../utils/emailLogoBase64";
+
+const LOGO_CID = "pasbana-logo";
 
 export interface SendVerificationEmailParams {
   email: string;
@@ -68,21 +71,25 @@ function buildBrandedEmailHtml(opts: {
   )
     .trim()
     .replace(/\/+$/, "");
-  const safeLogoUrl = escapeHtml(opts.logoUrl || `${publicOrigin}/icon.png`);
+  const safeLogoUrl = escapeHtml(opts.logoUrl || `cid:${LOGO_CID}`);
 
   const headingFont =
     "'Poppins','Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   const bodyFont =
     "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
 
-  const detailRowsHtml = opts.detailRows
-    .filter((r) => r.value)
-    .map(
-      (r) => `<tr>
-        <td style="padding:4px 0;font-family:${bodyFont};font-size:12px;color:#64748b;font-weight:600;width:128px;">${escapeHtml(r.label)}</td>
-        <td style="padding:4px 0;font-family:${bodyFont};font-size:12.5px;color:#0f2c56;font-weight:700;word-break:break-all;">${escapeHtml(r.value)}</td>
-      </tr>`
-    )
+  const filteredRows = opts.detailRows.filter((r) => r.value);
+  const detailRowsHtml = filteredRows
+    .map((r, idx) => {
+      const borderStyle =
+        idx < filteredRows.length - 1 ? "border-bottom:1px solid #e2e8f0;" : "";
+      return `<tr>
+        <td style="padding:10px 0;${borderStyle}">
+          <div style="font-family:${bodyFont};font-size:10.5px;line-height:1.3;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px;">${escapeHtml(r.label)}</div>
+          <div style="font-family:${bodyFont};font-size:13.5px;line-height:1.45;color:#0f2c56;font-weight:700;word-break:normal;overflow-wrap:anywhere;">${escapeHtml(r.value)}</div>
+        </td>
+      </tr>`;
+    })
     .join("");
 
   return `<!DOCTYPE html>
@@ -96,20 +103,20 @@ function buildBrandedEmailHtml(opts: {
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body style="margin:0;padding:0;background-color:#edf2f9;font-family:${bodyFont};color:#0f2c56;-webkit-font-smoothing:antialiased;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#edf2f9;padding:32px 16px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#edf2f9;padding:16px 10px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#ffffff;border-radius:24px;overflow:hidden;border:1px solid #dbe3ee;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;width:100%;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #dbe3ee;">
           <!-- Header Navy (Selaras ModalShell Pasbana) -->
           <tr>
-            <td style="background-color:#0f2c56;padding:24px 32px 26px 32px;text-align:left;">
+            <td style="background-color:#0f2c56;padding:20px 20px 22px 20px;text-align:left;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
-                  <td style="padding-bottom:16px;">
-                    <span style="display:inline-block;background-color:#ce2731;color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;padding:5px 12px;border-radius:999px;">
+                  <td style="padding-bottom:14px;">
+                    <span style="display:inline-block;background-color:#ce2731;color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;margin-right:6px;margin-bottom:4px;">
                       ${escapeHtml(opts.primaryBadge)}
                     </span>
-                    <span style="display:inline-block;margin-left:6px;background-color:rgba(255,255,255,0.14);color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:700;letter-spacing:0.9px;text-transform:uppercase;padding:5px 11px;border-radius:999px;">
+                    <span style="display:inline-block;background-color:rgba(255,255,255,0.16);color:#ffffff;font-family:${bodyFont};font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap;margin-bottom:4px;">
                       ${escapeHtml(opts.secondaryBadge)}
                     </span>
                   </td>
@@ -118,14 +125,16 @@ function buildBrandedEmailHtml(opts: {
                   <td>
                     <table role="presentation" cellspacing="0" cellpadding="0">
                       <tr>
-                        <td valign="middle" style="padding-right:14px;">
-                          <img src="${safeLogoUrl}" width="50" height="50" alt="Logo Pasbana" style="display:block;width:50px;height:50px;border-radius:14px;border:1.5px solid rgba(255,255,255,0.22);background-color:#0f2c56;" />
+                        <td valign="middle" style="padding-right:12px;">
+                          <div style="width:46px;height:46px;border-radius:12px;background-color:#ffffff;padding:4px;box-sizing:border-box;">
+                            <img src="${safeLogoUrl}" width="38" height="38" alt="Pasbana" style="display:block;width:38px;height:38px;border:0;outline:none;text-decoration:none;" />
+                          </div>
                         </td>
                         <td valign="middle">
-                          <h1 style="margin:0 0 2px 0;font-family:${headingFont};font-size:23px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-0.025em;">
+                          <h1 style="margin:0 0 2px 0;font-family:${headingFont};font-size:21px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">
                             Pasbana
                           </h1>
-                          <p style="margin:0;font-family:${bodyFont};font-size:12.5px;line-height:1.4;color:#cbd5e1;font-weight:600;">
+                          <p style="margin:0;font-family:${bodyFont};font-size:12px;line-height:1.35;color:#cbd5e1;font-weight:600;">
                             Kerja Pas, Karir Naik Class
                           </p>
                         </td>
@@ -142,18 +151,18 @@ function buildBrandedEmailHtml(opts: {
 
           <!-- Body Content -->
           <tr>
-            <td style="padding:30px 32px 28px 32px;">
-              <h2 style="margin:0 0 10px 0;font-family:${headingFont};font-size:19px;line-height:1.3;font-weight:700;color:#0f2c56;letter-spacing:-0.02em;">
+            <td style="padding:24px 20px 22px 20px;">
+              <h2 style="margin:0 0 10px 0;font-family:${headingFont};font-size:18px;line-height:1.3;font-weight:700;color:#0f2c56;letter-spacing:-0.02em;">
                 Halo, ${safeName}!
               </h2>
-              <p style="margin:0 0 20px 0;font-family:${bodyFont};font-size:14px;line-height:1.65;color:#334155;">
+              <p style="margin:0 0 18px 0;font-family:${bodyFont};font-size:13.5px;line-height:1.6;color:#334155;">
                 ${opts.introHtml}
               </p>
 
-              <!-- Detail Ringkas -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f7fb;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:24px;">
+              <!-- Detail Ringkas (Stacked Mobile-Friendly) -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f7fb;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:22px;">
                 <tr>
-                  <td style="padding:14px 18px;">
+                  <td style="padding:4px 16px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       ${detailRowsHtml}
                     </table>
@@ -162,13 +171,13 @@ function buildBrandedEmailHtml(opts: {
               </table>
 
               <!-- CTA Button -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px 0;">
                 <tr>
                   <td align="center">
-                    <table role="presentation" cellspacing="0" cellpadding="0">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       <tr>
                         <td align="center" style="border-radius:12px;background-color:#ce2731;">
-                          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:14px 32px;font-family:${headingFont};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;letter-spacing:-0.01em;">
+                          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:block;padding:14px 20px;font-family:${headingFont};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;letter-spacing:-0.01em;text-align:center;">
                             ${escapeHtml(opts.ctaLabel)}
                           </a>
                         </td>
@@ -179,14 +188,16 @@ function buildBrandedEmailHtml(opts: {
               </table>
 
               <!-- Fallback Link Box -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;margin-bottom:18px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;margin-bottom:16px;">
                 <tr>
-                  <td style="padding:14px 18px;">
-                    <p style="margin:0 0 5px 0;font-family:${headingFont};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#0f2c56;">
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0 0 6px 0;font-family:${headingFont};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:#0f2c56;">
                       Tombol tidak berfungsi?
                     </p>
-                    <p style="margin:0;font-family:${bodyFont};font-size:12px;line-height:1.55;color:#475569;word-break:break-all;">
-                      Salin dan buka tautan berikut di browser Anda:<br />
+                    <p style="margin:0 0 6px 0;font-family:${bodyFont};font-size:12px;line-height:1.5;color:#475569;">
+                      Salin dan buka tautan berikut di browser Anda:
+                    </p>
+                    <p style="margin:0;font-family:${bodyFont};font-size:11.5px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;">
                       <a href="${safeLink}" style="color:#ce2731;font-weight:600;text-decoration:underline;">${safeLink}</a>
                     </p>
                   </td>
@@ -201,7 +212,7 @@ function buildBrandedEmailHtml(opts: {
 
           <!-- Footer -->
           <tr>
-            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 32px;text-align:center;">
+            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 20px;text-align:center;">
               <p style="margin:0 0 4px 0;font-family:${headingFont};font-size:11.5px;font-weight:700;color:#0f2c56;">
                 Pasbana &bull; Evaluasi CV Objektif &amp; Pencocokan Karir AI
               </p>
@@ -336,6 +347,13 @@ async function sendViaResend(params: {
         subject: params.subject,
         html: params.html,
         text: params.text,
+        attachments: [
+          {
+            filename: "pasbana-logo.png",
+            content: PASBANA_LOGO_PNG_BASE64,
+            content_id: LOGO_CID,
+          },
+        ],
       }),
     });
     if (res.ok) {
@@ -391,6 +409,14 @@ async function sendViaSmtp(params: {
       subject: params.subject,
       html: params.html,
       text: params.text,
+      attachments: [
+        {
+          filename: "pasbana-logo.png",
+          content: Buffer.from(PASBANA_LOGO_PNG_BASE64, "base64"),
+          cid: LOGO_CID,
+          contentType: "image/png",
+        },
+      ],
     });
     return { sent: true, provider: "smtp" };
   } catch (err) {

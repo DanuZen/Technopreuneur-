@@ -96,6 +96,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verifyBanner, setVerifyBanner] = useState<string | null>(null);
+  const [pendingVerifyEmail, setPendingVerifyEmail] = useState<string | null>(null);
   const [verifyEmailModal, setVerifyEmailModal] = useState<{
     open: boolean;
     email: string;
@@ -169,14 +170,18 @@ export default function LoginPage() {
       const resetFlag = params.get("reset");
 
       if (registered === "1") {
+        const wasSent = params.get("sent") === "1";
         if (registeredEmail) {
           setIdentifier(registeredEmail);
+          if (wasSent) {
+            setPendingVerifyEmail(registeredEmail);
+          }
         }
         setPassword("");
         setVerifyEmailModal({
           open: true,
           email: registeredEmail,
-          emailSent: params.get("sent") === "1",
+          emailSent: wasSent,
           resendMsg: null,
           resending: false,
         });
@@ -186,6 +191,7 @@ export default function LoginPage() {
           .then((res) => {
             if (res.email) setIdentifier(res.email);
             setPassword("");
+            setPendingVerifyEmail(null);
             setVerifyBanner(
               res.message ||
                 "Email Anda berhasil diverifikasi. Silakan masuk menggunakan akun Anda."
@@ -432,6 +438,7 @@ export default function LoginPage() {
       };
       if (typedErr.requiresEmailVerification) {
         const targetEmail = typedErr.email || identifier.trim();
+        setPendingVerifyEmail(targetEmail);
         setVerifyEmailModal({
           open: true,
           email: targetEmail,
@@ -586,6 +593,51 @@ export default function LoginPage() {
                 <span className="font-semibold">{verifyBanner}</span>
               </div>
             )}
+
+            {pendingVerifyEmail && !verifyBanner && (() => {
+              const webmail = getWebmailTarget(pendingVerifyEmail);
+              return (
+                <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs rounded-xl space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <Mail className="w-4 h-4 shrink-0 text-[#ce2731] mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-extrabold text-[#0f2c56]">
+                          Status Verifikasi Email: Belum Diverifikasi
+                        </p>
+                        <p className="text-[11px] text-slate-700 leading-relaxed">
+                          Cek kotak masuk <span className="font-bold text-[#0f2c56]">{pendingVerifyEmail}</span> (atau folder Spam/Promosi) dan klik tombol verifikasi agar akun aktif sebelum login.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <a
+                      href={webmail.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ce2731] hover:bg-[#0f2c56] text-white text-[11px] font-bold transition-colors"
+                    >
+                      <span>{webmail.label}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleResendVerification}
+                      disabled={verifyEmailModal.resending}
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:border-[#0f2c56] text-[#0f2c56] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {verifyEmailModal.resending ? "Mengirim..." : "Kirim Ulang Email"}
+                    </button>
+                  </div>
+                  {verifyEmailModal.resendMsg && (
+                    <p className="text-[11px] font-semibold text-emerald-700">
+                      {verifyEmailModal.resendMsg}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
 
             {error && (
               <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs flex items-center gap-2 shadow-2xs">
@@ -799,7 +851,7 @@ export default function LoginPage() {
                     }
                     className="min-h-[42px] px-4 py-2 rounded-xl bg-[#edf2f9] hover:bg-slate-200 text-[#0f2c56] text-xs font-bold cursor-pointer transition-colors"
                   >
-                    Lanjut Masuk
+                    {verifyEmailModal.emailSent ? "Saya Sudah Verifikasi" : "Lanjut Masuk"}
                   </button>
                   <a
                     href={webmail.url}
@@ -819,16 +871,29 @@ export default function LoginPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#0f2c56] text-white flex items-center justify-center shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
-                <div className="space-y-1 min-w-0">
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Email Terdaftar
-                  </p>
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                      Email Terdaftar
+                    </p>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                        verifyEmailModal.emailSent
+                          ? "bg-amber-100 text-amber-800 border border-amber-200"
+                          : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                      }`}
+                    >
+                      {verifyEmailModal.emailSent
+                        ? "Status: Belum Diverifikasi"
+                        : "Siap Masuk"}
+                    </span>
+                  </div>
                   <p className="text-sm font-extrabold text-[#0f2c56] truncate">
                     {verifyEmailModal.email || identifier}
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     {verifyEmailModal.emailSent
-                      ? "Tautan verifikasi email resmi telah dikirimkan. Buka kotak masuk (atau folder Spam / Promosi) pada email di atas, klik Verifikasi Email Sekarang, lalu masuk kembali di halaman ini."
+                      ? "Wajib cek kotak masuk email Anda (atau folder Spam / Promosi) terlebih dahulu untuk memastikan email sudah diverifikasi. Klik tombol Verifikasi Email Sekarang di dalam email tersebut sebelum masuk ke portal Pasbana."
                       : "Akun Anda telah tersimpan permanen di database. Buka kotak masuk email Anda untuk konfirmasi atau langsung klik Lanjut Masuk menggunakan email dan kata sandi yang baru didaftarkan."}
                   </p>
                 </div>
