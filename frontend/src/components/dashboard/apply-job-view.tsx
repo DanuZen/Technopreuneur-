@@ -698,7 +698,7 @@ export function ApplyJobView({ jobId }: ApplyJobViewProps) {
                     required
                     value={applicantName}
                     onChange={(e) => setApplicantName(e.target.value)}
-                    placeholder="Contoh: Wira Fikri Ramadanu"
+                    placeholder="Masukkan nama lengkap Anda"
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-[#0f2c56] focus:outline-none focus:border-[#0f2c56]"
                   />
                 </label>

@@ -322,7 +322,7 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={role === "employer" ? "PT Nusantara Inovasi" : "Wira Fikri Ramadanu"}
+                  placeholder={role === "employer" ? "PT Nusantara Inovasi" : "Masukkan nama lengkap Anda"}
                   className="w-full text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-300 bg-transparent focus:outline-none"
                 />
                 {name.trim() && (

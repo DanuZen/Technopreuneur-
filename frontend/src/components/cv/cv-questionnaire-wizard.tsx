@@ -136,7 +136,7 @@ export function CVQuestionnaireWizard({ onComplete }: CVQuestionnaireWizardProps
                 type="text"
                 value={formData.fullName}
                 onChange={(e) => updateField("fullName", e.target.value)}
-                placeholder="Contoh: Wira Fikri Ramadanu"
+                placeholder="Contoh: Budi Santoso"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>

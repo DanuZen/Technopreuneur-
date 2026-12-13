@@ -383,7 +383,7 @@ export function AtsOnboardingWizard({
                 type="text"
                 value={formData.fullName}
                 onChange={(e) => updateField("fullName", e.target.value)}
-                placeholder="Contoh: Wira Fikri Ramadanu"
+                placeholder="Contoh: Budi Santoso"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#f8fafc] border border-slate-200 rounded-xl text-[#0f2c56] font-medium focus:outline-none focus:border-[#0f2c56]"
               />
             </div>

@@ -90,8 +90,8 @@ function getWebmailTarget(email: string): { label: string; url: string } {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("wira@student.unp.ac.id");
-  const [password, setPassword] = useState("pasbana2026");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
