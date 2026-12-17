@@ -74,7 +74,8 @@ def get_provider() -> FallbackProvider:
     chain = []
     if GEMINI_API_KEY:
         chain.append(GeminiProvider(GEMINI_API_KEY, GEMINI_MODEL))
-    if not chain and LLM_ALLOW_MOCK:
+    if LLM_ALLOW_MOCK:
+        # Mock selalu jadi pilihan terakhir, supaya tetap menjawab saat Gemini gagal (kuota habis).
         from app.llm.mock_provider import MockLLMProvider
         chain.append(MockLLMProvider())
     return FallbackProvider(chain)
